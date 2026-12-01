@@ -118,6 +118,27 @@ _SIGNAL_INFO: dict[str, dict[str, str]] = {
             "kapanış fiyatını yapay olarak süslemenin tipik bir izidir."
         ),
     },
+    "sig_evt": {
+        "short": "Kuyruk aşımı (EVT)",
+        "title": "Kuyruk aşımı (EVT) — bu hareket 'nadir uçlar' bölgesinde mi?",
+        "what": (
+            "Piyasa getirileri çan eğrisi değildir; uçlarda beklenenden çok daha sık "
+            "hareket görülür. Bu sinyal, hissenin geçmişindeki en büyük %10'luk hareketleri "
+            "ayrı bir istatistiksel modelle (Genelleştirilmiş Pareto Dağılımı) öğrenir ve "
+            "bugünkü hareketin bu kuyrukta ne kadar derine düştüğünü ölçer. Puan yalnızca "
+            "eşiği aşan günlerde yükselir; sıradan günlerde sıfırdır."
+        ),
+    },
+    "sig_changepoint": {
+        "short": "Rejim kırılması (BOCPD)",
+        "title": "Rejim kırılması (BOCPD) — hissenin davranışı kalıcı olarak değişti mi?",
+        "what": (
+            "Bir hisse aylarca sakin seyredip sonra haftalarca farklı davranmaya "
+            "başlayabilir. Bu sinyal, 'davranışın istatistiksel olarak değiştiği gün' "
+            "olasılığını ölçer. Tek günlük sıçramayı değil, kalıcı bir rejim değişimini "
+            "yakalar; bu yüzden tek günlük gürültüde düşük, yapısal değişimde yüksektir."
+        ),
+    },
 }
 
 
@@ -308,6 +329,24 @@ def detailed_reasons(signal_row: pd.Series, fusion_row: pd.Series) -> list[dict]
             + ("Birkaç gündür süren, hacimle beslenen bir hareket var."
                if abs(car5) > 0.08 else "Sürekli bir desen zayıf."),
             pts("sig_pump_pattern"), _level(abs(car5) / 0.04))
+
+    # --- EVT kuyruk asimi ---
+    evt = signal_row.get("sig_evt")
+    if evt is not None and np.isfinite(evt) and evt > 0.05:
+        add("sig_evt",
+            f"Bugünkü hareket hissenin geçmişindeki en büyük %10'luk hareketlerin de "
+            f"ötesinde (kuyruk aşım puanı {evt:.2f}); bu büyüklükte bir gün 'nadir uç' "
+            "bölgesindedir.",
+            pts("sig_evt"), _level((evt - 0.5) * 3))
+
+    # --- BOCPD rejim kirilmasi ---
+    cp = signal_row.get("sig_changepoint")
+    if cp is not None and np.isfinite(cp):
+        add("sig_changepoint",
+            f"Davranış değişimi (rejim kırılması) olasılığı {cp:.2f} "
+            + ("— hissenin olağan seyri kalıcı biçimde değişmiş görünüyor."
+               if cp > 0.5 else "— kalıcı bir yapısal değişim işareti zayıf."),
+            pts("sig_changepoint"), _level((cp - 0.5) * 3))
 
     # --- Tahta baglami ---
     tier = signal_row.get("liquidity_tier")

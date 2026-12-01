@@ -1,0 +1,1952 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MARS — Detaylı Teknik Doküman</title>
+<style>
+  :root{
+    --ink:#17202a; --muted:#5b6573; --faint:#7c8794; --line:#d9e0e8; --soft:#f6f8fb;
+    --tamer:#1d4ed8; --tamer-tint:#eef4ff;
+    --ali:#047857; --ali-tint:#ecfdf5;
+    --mehmet:#6d28d9; --mehmet-tint:#f4efff;
+    --kerem:#b45309; --kerem-tint:#fff6e8;
+    --ortak:#475569; --ortak-tint:#f1f5f9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif;
+    color:var(--ink); font-size:10.2pt; line-height:1.55;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  @page{ size:A4; margin:16mm 14mm 17mm 14mm; }
+  @page:first{ margin:0; }
+  h1,h2,h3,h4{font-weight:700; line-height:1.22; margin:0}
+  h1{font-size:22pt}
+  h2{font-size:13.2pt; margin:16pt 0 6pt; color:var(--owner,#334155); border-bottom:1px solid var(--line); padding-bottom:3pt}
+  h3{font-size:11pt; margin:12pt 0 4pt; color:var(--owner,#334155)}
+  h4{font-size:10pt; margin:9pt 0 3pt; color:var(--ink)}
+  p{margin:0 0 7pt; text-align:justify}
+  ul,ol{margin:3pt 0 8pt 18pt; padding:0}
+  li{margin:2pt 0}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace; font-size:8.7pt; background:#f1f3f7; padding:1px 4px; border-radius:3px; color:#243044}
+  pre{font-family:"SF Mono",Menlo,Consolas,monospace; font-size:8.4pt; line-height:1.45; background:#0f172a; color:#e7edf7; padding:10pt 11pt; border-radius:6px; white-space:pre-wrap; page-break-inside:avoid; margin:7pt 0 9pt}
+  table{width:100%; border-collapse:collapse; margin:6pt 0 10pt; font-size:8.7pt; page-break-inside:auto}
+  thead{display:table-header-group}
+  th{background:#eef1f6; color:#263244; text-align:left; font-weight:700; border:1px solid var(--line); padding:4.5pt 5pt; vertical-align:top}
+  td{border:1px solid var(--line); padding:4.5pt 5pt; vertical-align:top}
+  tr{page-break-inside:avoid}
+  .small{font-size:8.6pt}
+  .muted{color:var(--muted)}
+  .faint{color:var(--faint)}
+  .mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+  .cover{
+    width:210mm; height:297mm; background:#0b1019; color:#eef2f8;
+    padding:30mm 24mm 22mm; position:relative; overflow:hidden;
+  }
+  .cover:before{content:""; position:absolute; right:-60mm; top:-50mm; width:180mm; height:180mm; border:1px solid rgba(247,148,29,.32); border-radius:50%;}
+  .cover:after{content:""; position:absolute; right:-20mm; bottom:-70mm; width:150mm; height:150mm; background:radial-gradient(circle,rgba(247,148,29,.20),rgba(247,148,29,0) 66%);}
+  .cover-top{font-size:9pt; letter-spacing:3px; color:#f7941d; font-weight:700; margin-bottom:16mm}
+  .cover h1{font-size:58pt; letter-spacing:2px; line-height:1; margin:0; color:#ffffff}
+  .cover .rule{width:46mm; height:3px; background:#f7941d; margin:9mm 0 8mm}
+  .cover .sub{font-size:18pt; font-weight:600; max-width:150mm; line-height:1.35; color:#dbe3ee}
+  .cover .desc{font-size:10.5pt; max-width:140mm; color:#aab6c8; margin-top:9mm; line-height:1.7}
+  .cover-meta{position:absolute; left:24mm; bottom:22mm; right:24mm; display:flex; justify-content:space-between; gap:10mm; border-top:1px solid rgba(255,255,255,.18); padding-top:6mm; font-size:8.6pt; color:#9fabbd}
+  .cover-meta b{display:block; color:#eef2f8; font-size:9.4pt; margin-bottom:2px}
+  .cover-team{display:flex; gap:5mm; margin-top:17mm; flex-wrap:wrap}
+  .cover-person{flex:1 1 34mm; border-top:3px solid; padding-top:4mm; font-size:8.4pt; color:#aab6c8}
+  .cover-person b{display:block; color:#fff; font-size:9.2pt; margin-bottom:2px}
+  .sec{page-break-before:always; --owner:var(--ortak); --tint:var(--ortak-tint)}
+  .owner-tamer{--owner:var(--tamer); --tint:var(--tamer-tint)}
+  .owner-ali{--owner:var(--ali); --tint:var(--ali-tint)}
+  .owner-mehmet{--owner:var(--mehmet); --tint:var(--mehmet-tint)}
+  .owner-kerem{--owner:var(--kerem); --tint:var(--kerem-tint)}
+  .owner-ortak{--owner:var(--ortak); --tint:var(--ortak-tint)}
+  .sec-head{background:var(--tint); border-left:8px solid var(--owner); padding:10pt 12pt 9pt 12pt; margin:0 0 12pt; border-radius:0 5px 5px 0;}
+  .secno{font-size:8pt; letter-spacing:2px; font-weight:700; color:var(--owner); text-transform:uppercase}
+  .sec-head h1{font-size:21pt; color:var(--owner); margin-top:2pt}
+  .owner-line{font-size:8.6pt; color:var(--muted); margin-top:4pt}
+  .owner-line b{color:var(--owner)}
+  .badge{display:inline-block; font-size:7.6pt; font-weight:700; letter-spacing:.3px; padding:2px 7px; border-radius:999px; color:var(--owner); background:#fff; border:1px solid var(--owner); margin-left:6px; vertical-align:middle}
+  .callout{border-left:4px solid var(--owner,#475569); background:var(--soft); padding:7pt 9pt; margin:7pt 0 9pt; font-size:9.2pt; border-radius:0 4px 4px 0; page-break-inside:avoid}
+  .callout b{color:var(--owner,#334155)}
+  .warn{border-left:4px solid #b91c1c; background:#fef2f2}
+  .warn b{color:#b91c1c}
+  .formula{background:#f3f5f9; border:1px solid var(--line); border-radius:5px; padding:8pt 11pt; margin:7pt 0 9pt; font-family:"SF Mono",Menlo,Consolas,monospace; font-size:9.2pt; line-height:1.65; page-break-inside:avoid}
+  .formula .lbl{font-family:"Helvetica Neue",Arial,sans-serif; font-size:7.8pt; font-weight:700; color:var(--muted); letter-spacing:.5px; display:block; margin-bottom:3pt; text-transform:uppercase}
+  .flow{display:flex; align-items:stretch; gap:5px; margin:8pt 0 10pt; page-break-inside:avoid}
+  .flow-node{flex:1; border:1px solid var(--line); border-top:3px solid var(--owner,#475569); background:#fbfcfe; border-radius:4px; padding:6pt 6pt; font-size:7.7pt; line-height:1.35}
+  .flow-node b{display:block; font-size:8.4pt; color:#1f2937; margin-bottom:2px}
+  .flow-arrow{align-self:center; color:var(--faint); font-size:12pt}
+  .front{page-break-after:always}
+  .front h1{font-size:24pt; color:#111827; margin-bottom:4pt}
+  .front .lead{font-size:10.8pt; color:var(--muted); margin-bottom:14pt}
+  .legend{display:flex; gap:6pt; flex-wrap:wrap; margin:5pt 0 12pt}
+  .legend-item{border:1px solid var(--line); border-left:6px solid; background:#fff; padding:5pt 7pt; font-size:8.3pt; flex:1 1 40mm; border-radius:0 4px 4px 0}
+  .legend-item b{display:block; font-size:8.8pt; margin-bottom:1px}
+  .toc td:first-child{width:8mm; font-weight:700; color:var(--muted)}
+  .toc td:nth-child(2){width:auto}
+  .toc td:nth-child(3){width:32mm; font-size:8.2pt}
+  .toc td:nth-child(4){width:17mm; text-align:right; font-family:"SF Mono",Menlo,Consolas,monospace}
+  .toc tr.grp td{background:#f1f5f9; font-weight:700; color:#334155}
+  .kpi-grid{display:flex; gap:7pt; margin:8pt 0 10pt}
+  .kpi{flex:1; border:1px solid var(--line); background:#fbfcfe; border-radius:4px; padding:7pt 8pt}
+  .kpi .l{font-size:7.4pt; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; font-weight:700}
+  .kpi .v{font-size:15pt; font-weight:800; color:#111827; margin-top:2pt}
+  .kpi .s{font-size:7.6pt; color:var(--faint)}
+  a{color:inherit; text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-top">MARS · TEKNİK DOKÜMAN · v1.0</div>
+  <h1>MARS</h1>
+  <div class="rule"></div>
+  <div class="sub">BIST Piyasa Anomali ve Açıklanabilir Risk Skorlama Sistemi</div>
+  <div class="desc">
+    Fiyat, hacim, oynaklık, likidite ve BIST 100 ayrışmasını çok boyutlu robust istatistik,
+    makine öğrenmesi ve haber güvenilirliği ile birleştiren; her skoru bileşenlerine ayırarak
+    açıklayan karar-destek sistemi.
+  </div>
+  <div class="cover-team">
+    <div class="cover-person" style="border-color:#1d4ed8"><b>Tamer Yılmaz</b>Veri ve Araştırma · Literatür, veri envanteri, temizleme ve lisanslar</div>
+    <div class="cover-person" style="border-color:#047857"><b>Ali Talip Semiz</b>Matematiksel Modelleme · Özellik mühendisliği, baseline ve skor formülü</div>
+    <div class="cover-person" style="border-color:#6d28d9"><b>Mehmet Efe Aytaş</b>ML ve Deneyler · Isolation Forest, karşılaştırma, ablation ve hata analizi</div>
+    <div class="cover-person" style="border-color:#b45309"><b>Kerem Taha Yurtlu</b>Uygulama ve Entegrasyon · Dashboard, entegrasyon, demo ve paketleme</div>
+  </div>
+  <div class="cover-meta">
+    <div><b>Doküman türü</b>Detaylı teknik referans</div>
+    <div><b>Kapsam</b>Mimari · algoritmalar · API · arayüz · testler</div>
+    <div><b>Dil / lisans</b>Türkçe / AGPL-3.0-only</div>
+    <div><b>Tarih</b>20 Ekim 2026</div>
+  </div>
+</div>
+
+<div class="front">
+  <h1>İçindekiler ve Sorumluluk Haritası</h1>
+  <p class="lead">
+    Bu doküman, MARS kod tabanının uçtan uca teknik referansıdır. Her bölümün başlık rengi,
+    o bölümü <b>ekip içinde en iyi bilmesi gereken kişiyi</b> gösterir. Sayfa numaraları
+    PDF çıktısındaki gerçek sayfalardır.
+  </p>
+
+  <div class="legend">
+    <div class="legend-item" style="border-color:#1d4ed8"><b style="color:#1d4ed8">Tamer Yılmaz</b>Veri ve araştırma: literatür, veri envanteri, temizleme, lisanslar, haber güvenilirliği</div>
+    <div class="legend-item" style="border-color:#047857"><b style="color:#047857">Ali Talip Semiz</b>Matematiksel modelleme: özellikler, sinyaller, robust istatistik, skor formülü</div>
+    <div class="legend-item" style="border-color:#6d28d9"><b style="color:#6d28d9">Mehmet Efe Aytaş</b>ML ve deneyler: Isolation Forest, ML katmanı, test protokolü, ablation ve hata analizi</div>
+    <div class="legend-item" style="border-color:#b45309"><b style="color:#b45309">Kerem Taha Yurtlu</b>Uygulama ve entegrasyon: açıklama katmanı, API, dashboard, CLI, kurulum ve paketleme</div>
+  </div>
+
+  <table class="toc">
+    <thead><tr><th>#</th><th>Bölüm</th><th>Sorumlu / İş paketi</th><th>Sayfa aralığı</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">Ana Metin</td></tr>
+      <tr><td>01</td><td>Yönetici Özeti, Kapsam ve Sistem Sınırları</td><td>Ortak</td><td>4–5</td></tr>
+      <tr><td>02</td><td>Literatür, Araştırma Temeli ve Veri Envanteri</td><td>Tamer Yılmaz · Veri ve Araştırma</td><td>6–8</td></tr>
+      <tr><td>03</td><td>Veri Katmanı: Alım, Önbellek, Hizalama ve Kalite</td><td>Tamer Yılmaz · Veri ve Araştırma</td><td>9–10</td></tr>
+      <tr><td>04</td><td>Özellik Mühendisliği ve Nedensel Pencereler</td><td>Ali Talip Semiz · Matematiksel Modelleme</td><td>11–12</td></tr>
+      <tr><td>05</td><td>Sinyal Katmanı ve Normalizasyon</td><td>Ali Talip Semiz · Matematiksel Modelleme</td><td>13–14</td></tr>
+      <tr><td>06</td><td>Anomali Yöntemleri: MCD, Market Model, EVT, BOCPD</td><td>Ali Talip Semiz · Matematiksel Modelleme</td><td>15–16</td></tr>
+      <tr><td>07</td><td>Isolation Forest ve Denetimsiz Karşılaştırma</td><td>Mehmet Efe Aytaş · ML ve Deneyler</td><td>17–18</td></tr>
+      <tr><td>08</td><td>Füzyon, Şüphe Skoru ve Ağırlıklandırma</td><td>Ali Talip Semiz · Matematiksel Modelleme</td><td>19–21</td></tr>
+      <tr><td>09</td><td>Denetimli ML Katmanı ve Sentetik Etiketleme</td><td>Mehmet Efe Aytaş · ML ve Deneyler</td><td>22–23</td></tr>
+      <tr><td>10</td><td>Haber Veri Katmanı, Filtreleme ve Güvenilirlik</td><td>Tamer Yılmaz · Veri ve Araştırma</td><td>24–25</td></tr>
+      <tr><td>11</td><td>Açıklanabilirlik Katmanı ve Sinyal Kataloğu</td><td>Kerem Taha Yurtlu · Uygulama ve Entegrasyon</td><td>26–27</td></tr>
+      <tr><td>12</td><td>HTTP API ve Backend Entegrasyonu</td><td>Kerem Taha Yurtlu · Uygulama ve Entegrasyon</td><td>28–29</td></tr>
+      <tr><td>13</td><td>React Terminal Arayüzü</td><td>Kerem Taha Yurtlu · Uygulama ve Entegrasyon</td><td>30–31</td></tr>
+      <tr><td>14</td><td>CLI ve Streamlit Alternatifi</td><td>Kerem Taha Yurtlu · Uygulama ve Entegrasyon</td><td>32</td></tr>
+      <tr><td>15</td><td>Konfigürasyon, Kurulum ve Dağıtım</td><td>Kerem Taha Yurtlu · Uygulama ve Entegrasyon</td><td>33–34</td></tr>
+      <tr><td>16</td><td>Test ve Deney Protokolü</td><td>Mehmet Efe Aytaş · ML ve Deneyler</td><td>35–36</td></tr>
+      <tr><td>17</td><td>Deneysel Sonuçlar, Ablation ve Hata Analizi</td><td>Mehmet Efe Aytaş · ML ve Deneyler</td><td>37–38</td></tr>
+      <tr><td>18</td><td>Güvenlik, Dürüst Sınırlar, Bakım Notları ve Yol Haritası</td><td>Ortak</td><td>39–40</td></tr>
+      <tr class="grp"><td colspan="4">Ekler</td></tr>
+      <tr><td>A</td><td>Sinyal, Ağırlık ve Parametre Sözlüğü</td><td>Ortak</td><td>41–42</td></tr>
+      <tr><td>B</td><td>API İstek / Yanıt Örnekleri</td><td>Kerem Taha Yurtlu · Uygulama ve Entegrasyon</td><td>43–44</td></tr>
+      <tr><td>C</td><td>Formül Özeti</td><td>Ali Talip Semiz · Matematiksel Modelleme</td><td>45</td></tr>
+      <tr><td>D</td><td>Kaynakça ve Lisans Notları</td><td>Tamer Yılmaz · Veri ve Araştırma</td><td>46</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <b>Sunum önerisi.</b> Tamer bölüm 02, 03 ve 10'u; Ali bölüm 04, 05, 06, 08 ve Ek C'yi;
+    Mehmet bölüm 07, 09, 16 ve 17'yi; Kerem bölüm 11, 12, 13, 14, 15 ve Ek B'yi
+    savunmaya hazırlayabilir. Bölüm 01 ve 18 ortak açılış/kapanış için ayrılmıştır.
+  </div>
+</div>
+
+<section class="sec owner-ortak" id="p01">
+  <div class="sec-head">
+    <div class="secno">Bölüm 01 · Ortak</div>
+    <h1>Yönetici Özeti, Kapsam ve Sistem Sınırları <span class="badge">Ortak</span></h1>
+    <div class="owner-line">Sorumlu: <b>Tüm ekip</b> · Giriş ve kapanışta birlikte anlatılmalı</div>
+  </div>
+
+  <h2>1.1 Problem tanımı</h2>
+  <p>
+    BIST pay piyasasında tek bir fiyat sıçraması manipülasyon kanıtı değildir. Meşru bir şirket
+    haberi, sektör hareketi veya sığ tahtada düşük likidite de benzer fiyat davranışı üretir.
+    Tekil eşik kuralları (yalnızca hacim, yalnızca RSI/MACD veya yalnızca getiri) bu nedenle
+    yüksek yanlış pozitif üretir. MARS'ın araştırma sorusu şudur:
+  </p>
+  <div class="callout">
+    <b>Araştırma sorusu.</b> Çok boyutlu robust istatistik ve makine öğrenmesi sinyallerini,
+    doğrulanabilir kaynaklardan gelen haber sinyalleriyle birleştirerek yanlış pozitif oranını
+    düşürebilir ve her skoru bileşenlerine ayırarak açıklayabilir miyiz?
+  </div>
+
+  <h2>1.2 Çözümün kısa özeti</h2>
+  <p>
+    MARS bir <b>karar-destek</b> sistemidir; hukuki hüküm vermez, yatırım tavsiyesi değildir.
+    Günlük OHLCV ve BIST 100 verisinden on bir sinyal üretir; bunları kısıtlı ağırlıklı füzyonla
+    0–100 arası bir şüphe skoruna dönüştürür. Her sinyalin skora kaç puan kattığı ayrı ayrı
+    hesaplanır. Haberler iki eksende modellenir: <b>güvenilirlik</b> (VeriShield / sezgisel
+    fallback) ve <b>polarite-şiddet</b> (BERT / lexicon / LLM). Doğrulanmış ve hareketle aynı
+    yöndeki haber skoru düşürür; çelişen güvenilir haber hafifçe artırır.
+  </p>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="l">Sinyal</div><div class="v">9</div><div class="s">8 denetimsiz + 1 ML</div></div>
+    <div class="kpi"><div class="l">Sepet</div><div class="v">52</div><div class="s">BIST sembolü</div></div>
+    <div class="kpi"><div class="l">Test</div><div class="v">76</div><div class="s">ağsız pytest</div></div>
+    <div class="kpi"><div class="l">ML AUC</div><div class="v">0.9927</div><div class="s">sentetik holdout</div></div>
+  </div>
+
+  <h2>1.3 Uçtan uca veri akışı</h2>
+  <div class="flow">
+    <div class="flow-node"><b>1. Veri alımı</b>yfinance .IS + XU100.IS, Parquet cache, örnek arşiv</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>2. Temizleme</b>şema normalizasyonu, takvim hizalama, eksik gün</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>3. Özellikler</b>log getiri, MAD z, Amihud, CLV, up-streak</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>4. Sinyaller</b>MCD, iForest, market model, desen, ML</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>5. Füzyon</b>kısıtlı ağırlık, haber ve tahta düzeltmesi</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>6. Açıklama</b>şelale, sade gerekçe, LLM, terminal UI</div>
+  </div>
+
+  <h2>1.4 Temel tasarım ilkeleri</h2>
+  <ul>
+    <li><b>Nedensellik.</b> Tüm özellik ve sinyaller yalnızca geçmiş pencereyi kullanır; ileriye bakmaz.</li>
+    <li><b>Robustluk.</b> Kalın kuyruklu getiri dağılımında ortalama/std yerine medyan/MAD ve MCD kullanılır.</li>
+    <li><b>Açıklanabilirlik.</b> Skor, doğrusal füzyon sayesinde katkı paylarına ayrıştırılabilir; metinler istatistik bilmeyen okuyucuya göre yazılır.</li>
+    <li><b>Zarif bozulma.</b> ML modeli, VeriShield, BERT veya LLM yoksa sistem çalışmaya devam eder; eksik sinyalin ağırlığı diğerlerine dağıtılır.</li>
+    <li><b>Dürüstlük.</b> Ground truth olmadığı için uydurma F1/doğruluk iddia edilmez; sentetik metrikler açıkça etiketlenir.</li>
+  </ul>
+
+  <h2>1.5 Teknoloji yığını</h2>
+  <table>
+    <thead><tr><th>Katman</th><th>Teknoloji</th><th>Rol</th></tr></thead>
+    <tbody>
+      <tr><td>Veri / hesaplama</td><td>Python 3.12, pandas, NumPy, SciPy, scikit-learn</td><td>Veri hattı, robust istatistik, ML</td></tr>
+      <tr><td>Depolama</td><td>Parquet, SQLite (VeriShield embedded), JSON</td><td>OHLCV cache, model artefaktı, yerel ayarlar</td></tr>
+      <tr><td>Backend</td><td>FastAPI + Uvicorn</td><td>JSON API ve SPA servisi</td></tr>
+      <tr><td>Frontend</td><td>React 18, TypeScript, Vite, lightweight-charts</td><td>Terminal arayüzü</td></tr>
+      <tr><td>NLP</td><td>BERTurk sentiment, lexicon, OpenAI-uyumlu LLM</td><td>Haber polaritesi ve açıklama</td></tr>
+      <tr><td>Güvenilirlik</td><td>VeriShield Core (git submodule, AGPL-3.0)</td><td>6 kanallı haber doğrulama</td></tr>
+      <tr><td>Alternatif UI</td><td>Streamlit + Plotly</td><td>Hızlı demo</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.6 Dokümanın sınırı</h2>
+  <p>
+    Bu doküman mevcut kodun davranışını açıklar; gelecekteki sürümler için sözleşme değildir.
+    Özellikle <code>docs/results.md</code> ve ML artefaktı zaman damgalıdır. Sayısal sonuçlar
+    yeniden üretim komutlarıyla güncellenmelidir. Ayrıntılı bakım notları Bölüm 18'dedir.
+  </p>
+</section>
+
+<section class="sec owner-tamer" id="p02">
+  <div class="sec-head">
+    <div class="secno">Bölüm 02 · Tamer Yılmaz</div>
+    <h1>Literatür, Araştırma Temeli ve Veri Envanteri <span class="badge">Tamer</span></h1>
+    <div class="owner-line">Sorumlu: <b>Tamer Yılmaz</b> · Veri ve Araştırma · Literatür taraması, veri envanteri, temizleme ve lisanslar</div>
+  </div>
+
+  <h2>2.1 Araştırma konumlandırması</h2>
+  <p>
+    MARS, finansal piyasalarda anomali tespitini üç literatür hattı üzerine kurar:
+    (i) robust istatistik ve çok değişkenli aykırılık, (ii) olay çalışması / market model,
+    (iii) kanıt füzyonu ve açıklanabilir makine öğrenmesi. Haber tarafında ise kaynak
+    güvenilirliği ile metin polaritesi ayrı eksenler olarak modellenir. Bu ayrım, "haber var"
+    bilgisinin tek başına yeterli olmadığı; haberin <b>doğrulanabilirliği</b> ve <b>yönü</b>
+    kadar <b>hareketle tutarlılığının</b> da önemli olduğu varsayımına dayanır.
+  </p>
+
+  <h2>2.2 Yöntem–kaynak eşleşmesi</h2>
+  <table>
+    <thead><tr><th>Rol</th><th>Yöntem</th><th>Birincil kaynak</th><th>Kod</th></tr></thead>
+    <tbody>
+      <tr><td>Robust normalizasyon</td><td>Medyan + MAD</td><td>Rousseeuw &amp; Hubert (2011)</td><td><code>features.py</code></td></tr>
+      <tr><td>Çok değişkenli aykırılık</td><td>Robust Mahalanobis / MCD</td><td>Rousseeuw (1984)</td><td><code>anomaly/robust_stats.py</code></td></tr>
+      <tr><td>Aykırılık (ML)</td><td>Isolation Forest</td><td>Liu, Ting, Zhou (2008)</td><td><code>anomaly/iforest.py</code></td></tr>
+      <tr><td>Endeks ayrışması</td><td>Event Study / Market Model (AR, CAR)</td><td>MacKinlay (1997)</td><td><code>models/market_model.py</code></td></tr>
+      <tr><td>Füzyon</td><td>Kısıtlı ağırlıklı toplam + Dempster-Shafer</td><td>Shafer (1976)</td><td><code>fusion/weighted.py</code>, <code>fusion/evidence.py</code></td></tr>
+      <tr><td>Kuyruk eşiği</td><td>EVT / Peaks-Over-Threshold (GPD)</td><td>McNeil &amp; Frey (2000)</td><td><code>anomaly/evt.py</code></td></tr>
+      <tr><td>Rejim kırılması</td><td>Bayesian Online Change-Point Detection</td><td>Adams &amp; MacKay (2007)</td><td><code>anomaly/changepoint.py</code></td></tr>
+      <tr><td>Likidite bağlamı</td><td>Tahta riski önseli</td><td>Aggarwal &amp; Wu (2006); Khwaja &amp; Mian (2005)</td><td><code>anomaly/tahta.py</code></td></tr>
+      <tr><td>Açıklanabilirlik</td><td>Katkı şelalesi, SHAP (opsiyonel)</td><td>Ribeiro (2016); Lundberg &amp; Lee (2017)</td><td><code>explain.py</code></td></tr>
+      <tr><td>Likidite vekili</td><td>Amihud illiquidity</td><td>Amihud (2002)</td><td><code>features.py</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 Tasarım kararları ve gerekçeleri</h2>
+  <table>
+    <thead><tr><th>Karar</th><th>Seçim</th><th>Gerekçe</th><th>Risk / önlem</th></tr></thead>
+    <tbody>
+      <tr><td>Veri kaynağı</td><td>yfinance (.IS) + yerel Parquet arşiv</td><td>Hızlı MVP, düşük kurulum maliyeti</td><td>Lisans/erişim riski; cache ve örnek arşiv fallback</td></tr>
+      <tr><td>VeriShield</td><td>Gömülü kütüphane (AGPL-3.0)</td><td>6 kanallı doğrulama, aynı yazar ekosistemi</td><td>Submodule yoksa sezgisel fallback</td></tr>
+      <tr><td>Matematik</td><td>Katmanlı: zorunlu çekirdek + opsiyonel ileri yöntem</td><td>10 haftalık takvimde risk yönetimi</td><td>v4: EVT ve BOCPD ana skora dahil (ağırlık 0.04 + 0.04)</td></tr>
+      <tr><td>Duygu modeli</td><td>BERTurk + lexicon + opsiyonel LLM</td><td>Çevrimdışı determinizm, zor örneklerde esneklik</td><td>Ağır bağımlılık; <code>auto</code> modda zarif düşüş</td></tr>
+      <tr><td>Dil</td><td>Türkçe doküman, İngilizce kod</td><td>Ekip okunabilirliği + uluslararası kod standardı</td><td>Terim tutarlılığı için katalog tek kaynak</td></tr>
+      <tr><td>Füzyon</td><td>Doğrusal ağırlıklı + D-S alternatifi</td><td>Katkı payları doğrudan açıklanabilir</td><td>Ağırlıklar uzman sezgisi; kalibrasyon öneri niteliğinde</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.4 Veri envanteri</h2>
+  <table>
+    <thead><tr><th>Veri seti</th><th>Kaynak</th><th>Frekans / kapsam</th><th>Kullanım</th><th>Durum</th></tr></thead>
+    <tbody>
+      <tr><td>Hisse OHLCV</td><td>yfinance <code>.IS</code></td><td>Günlük, varsayılan 400 gün</td><td>Özellik, sinyal, grafik</td><td>Parquet cache</td></tr>
+      <tr><td>BIST 100 endeksi</td><td><code>XU100.IS</code></td><td>Günlük, hisseyle hizalı</td><td>Market model / AR / CAR</td><td>Parquet cache</td></tr>
+      <tr><td>RSS haberleri</td><td>BloombergHT, CNN Türk Ekonomi</td><td>Canlı, varsayılan 60 öğe</td><td>Filtre, eşleme, polarite, güvenilirlik</td><td>TTL cache</td></tr>
+      <tr><td>VeriShield çıktısı</td><td>Gömülü motor / HTTP</td><td>Haber başına 0–100</td><td>Haber güvenilirliği</td><td>Fallback: heuristic</td></tr>
+      <tr><td>ML modeli</td><td><code>data/models/mars_ml.joblib</code></td><td>30 seed × 3 senaryo × 400 gün</td><td><code>sig_ml</code> olasılığı</td><td>Artefakt + JSON meta</td></tr>
+      <tr><td>Yerel ayarlar</td><td><code>data/settings.local.json</code></td><td>Kullanıcı değişkenleri</td><td><code>.env</code> override</td><td>Git dışı, sır içerebilir</td></tr>
+      <tr><td>Sentetik veri</td><td><code>synthetic.py</code></td><td>Test/deney, 300–400 gün</td><td>Etiketli karşılaştırma</td><td>Gerçek veri değildir</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.5 Temizleme ve kalite kuralları</h2>
+  <ul>
+    <li>yfinance çıktısındaki <code>MultiIndex</code> sütunlar düzleştirilir; sütun adları küçük harfe çevrilir.</li>
+    <li>Yalnızca <code>open, high, low, close, volume</code> tutulur; tarih indeksi saat dilimsiz ve tekilleştirilmiş olur.</li>
+    <li>Tamamen boş satırlar atılır; hisse ve endeks <b>iç birleşim</b> ile hizalanır.</li>
+    <li>Cache yalnızca TTL içindeyse ve istenen tarih aralığını kapsıyorsa kabul edilir; aksi halde yeniden indirilir.</li>
+    <li>Bayat cache son çare olarak kullanılır; pipeline hizalama boşsa <code>force_refresh</code> ile bir kez daha dener.</li>
+  </ul>
+
+  <h2>2.6 Lisans ve uyum notları</h2>
+  <table>
+    <thead><tr><th>Bileşen</th><th>Lisans</th><th>Yükümlülük / not</th></tr></thead>
+    <tbody>
+      <tr><td>MARS çekirdeği</td><td>AGPL-3.0-only</td><td>Kaynak dağıtımında aynı lisans korunmalı.</td></tr>
+      <tr><td>VeriShield Core</td><td>AGPL-3.0</td><td>Git submodule; telif Mehmet Efe Aytaş. Gömülü dağıtımda lisans uyumu gerekir.</td></tr>
+      <tr><td>yfinance</td><td>Apache-2.0 (paket)</td><td>Veri sağlayıcı şartları ayrıca geçerlidir; ticari kullanım öncesi kontrol edilmeli.</td></tr>
+      <tr><td>RSS kaynakları</td><td>Kaynak sitesine bağlı</td><td>Yalnızca başlık/özet ve bağlantı kullanılır; tam metin arşivlenmez.</td></tr>
+      <tr><td>BERTurk modeli</td><td>Model kartına bağlı</td><td>Varsayılan <code>savasy/bert-base-turkish-sentiment-cased</code>.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <b>Uyarı.</b> Anomali skoru manipülasyon kanıtı değildir. Haber güvenilirliği ve duygu
+    çıktıları da otomatik doğrulama değildir; nihai değerlendirme insan uzmanlığına aittir.
+  </div>
+</section>
+
+<section class="sec owner-tamer" id="p03">
+  <div class="sec-head">
+    <div class="secno">Bölüm 03 · Tamer Yılmaz</div>
+    <h1>Veri Katmanı: Alım, Önbellek, Hizalama ve Kalite <span class="badge">Tamer</span></h1>
+    <div class="owner-line">Sorumlu: <b>Tamer Yılmaz</b> · <code>src/mars/ingestion.py</code></div>
+  </div>
+
+  <h2>3.1 Bileşenler ve sözleşme</h2>
+  <p>
+    Veri katmanı üç genel API sunar: <code>load_ohlcv()</code>, <code>load_bist100()</code> ve
+    <code>align_stock_market()</code>. Her yükleme bir <code>LoadResult</code> döndürür:
+    <code>frame</code> (pandas DataFrame), <code>source</code> ve <code>ticker</code>.
+    <code>source</code> değerleri <code>network</code>, <code>cache</code>,
+    <code>cache-stale</code> veya <code>synthetic</code> olabilir.
+  </p>
+
+  <h2>3.2 OHLCV şeması</h2>
+  <table>
+    <thead><tr><th>Sütun</th><th>Tip</th><th>Açıklama</th></tr></thead>
+    <tbody>
+      <tr><td><code>date</code></td><td>DatetimeIndex</td><td>İşlem günü; saat dilimi yok, artan sıralı, tekil</td></tr>
+      <tr><td><code>open</code></td><td>float</td><td>Açılış fiyatı (auto_adjust=True)</td></tr>
+      <tr><td><code>high</code></td><td>float</td><td>Gün içi en yüksek</td></tr>
+      <tr><td><code>low</code></td><td>float</td><td>Gün içi en düşük</td></tr>
+      <tr><td><code>close</code></td><td>float</td><td>Kapanış</td></tr>
+      <tr><td><code>volume</code></td><td>float</td><td>İşlem hacmi (adet)</td></tr>
+      <tr><td><code>market_close</code></td><td>float</td><td>Hizalama sonrası BIST 100 kapanışı</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.3 Yükleme akışı</h2>
+  <div class="flow">
+    <div class="flow-node"><b>1</b><code>start/end</code> belirle: varsayılan <code>lookback_days=400</code></div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>2</b>Cache oku; TTL ve tarih kapsamı geçerliyse dön</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>3</b>Ağdan indir; normalize et; cache ile birleştir</div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-node"><b>4</b>Hata olursa bayat cache; o da yoksa kontrollü hata</div>
+  </div>
+
+  <h2>3.4 Önbellek algoritması</h2>
+  <p>
+    Cache dosyası <code>data/raw/{TICKER}.parquet</code> biçimindedir; nokta ve eğik çizgi
+    alt çizgiye çevrilir (ör. <code>THYAO_IS.parquet</code>). TTL varsayılanı 12 saattir.
+    Kritik nokta <b>kapsam kontrolüdür</b>: aynı ticker için farklı tarih aralıkları aynı
+    dosyaya yazıldığından, cache istenen başlangıcı/bitişi kapsamıyorsa reddedilir. Tolerans
+    ±7 gündür; bu, hafta sonu ve resmi tatilleri tolere eder.
+  </p>
+  <div class="formula">
+    <span class="lbl">Kapsam koşulu</span>
+    cache.min_date ≤ istenen_start + 7 gün  ve  cache.max_date ≥ istenen_end − 7 gün
+  </div>
+  <p>
+    Yeni veri yazılırken eski cache ile <b>union</b> yapılır; aynı tarih varsa son gelen kayıt
+    kazanır (<code>keep="last"</code>). Ağ hatasında kapsam dışı olsa bile bayat cache
+    (<code>cache-stale</code>) döndürülerek analiz sürdürülür.
+  </p>
+
+  <h2>3.5 Takvim hizalaması</h2>
+  <p>
+    <code>align_stock_market()</code> hisse OHLCV'sini endeksin <code>close</code> sütunuyla
+    <b>inner join</b> eder ve <code>market_close</code> olarak yeniden adlandırır. Yalnızca iki
+    seride de kapanışı olan günler kalır. Kesişim boşsa anlaşılır bir hata üretilir; pipeline
+    bu hatayı yakalayıp cache'i atlayarak ağdan taze veriyle bir kez daha dener.
+  </p>
+
+  <h2>3.6 Hata ve kenar durumları</h2>
+  <table>
+    <thead><tr><th>Durum</th><th>Davranış</th><th>Kullanıcı etkisi</th></tr></thead>
+    <tbody>
+      <tr><td>yfinance boş sonuç</td><td><code>RuntimeError</code>; cache varsa bayat veri</td><td>Analiz devam eder, kaynak <code>cache-stale</code> görünür</td></tr>
+      <tr><td>Cache bozuk Parquet</td><td>Okuma hatası yutulur, ağ denenir</td><td>Şeffaf yenileme</td></tr>
+      <tr><td>Hisse/endeks kesişimi boş</td><td>Pipeline force-refresh</td><td>Tek seferlik yeniden indirme</td></tr>
+      <tr><td>MAD = 0</td><td>Standart sapmaya düşer; o da 0 ise 1.0</td><td>Sıfıra bölme yok</td></tr>
+      <tr><td>Yetersiz örnek</td><td>MCD/iForest NaN üretir; füzyon ağırlığı dağıtır</td><td>Skor diğer sinyallerle hesaplanır</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.7 Dizin düzeni</h2>
+<pre>data/
+  raw/            # {TICKER}_IS.parquet + XU100_IS.parquet
+  processed/      # ayrılmış; mevcut akışta boş
+  sample/         # örnek arşiv fallback için ayrılmış
+  models/         # mars_ml.joblib + mars_ml.json
+  settings.local.json   # git dışı, kullanıcı ayarları</pre>
+
+  <div class="callout">
+    <b>Operasyon notu.</b> İlk sepet taraması 52 sembol için veri indirdiğinden dakikalar
+    sürebilir. Sonraki taramalar TTL içinde cache'den hızlı döner. TTL düşürülürse daha güncel
+    ama daha yavaş; yükseltilirse daha hızlı ama daha bayat veri elde edilir.
+  </div>
+</section>
+
+<section class="sec owner-ali" id="p04">
+  <div class="sec-head">
+    <div class="secno">Bölüm 04 · Ali Talip Semiz</div>
+    <h1>Özellik Mühendisliği ve Nedensel Pencereler <span class="badge">Ali Talip</span></h1>
+    <div class="owner-line">Sorumlu: <b>Ali Talip Semiz</b> · <code>src/mars/features.py</code></div>
+  </div>
+
+  <h2>4.1 Nedensellik ilkesi</h2>
+  <p>
+    Tüm özellikler yalnızca <b>geçmiş ve bugünü</b> kullanır. Rolling hesaplamalarda
+    <code>min_periods</code> ile erken dönemde NaN üretilir; bu, geleceğe bakmadığının
+    garantisidir. <code>rolling_robust_z</code>, <code>rolling(window).median()</code> ve
+    <code>rolling.std()</code> kullanır; merkezleme yoktur.
+  </p>
+
+  <h2>4.2 Robust z-skoru</h2>
+  <div class="formula">
+    <span class="lbl">Medyan / MAD</span>
+    MAD(x) = median(|x − median(x)|)<br>
+    Z<sub>robust</sub> = (x − median(x)) / (1.4826 · MAD(x))
+  </div>
+  <p>
+    1.4826 katsayısı, normal dağılımda MAD'yi standart sapmaya yaklaştırır. Kodda
+    <code>scale=settings.mad_scale</code> varsayılanı 1.4826'dır. MAD sıfırsa standart sapma,
+    o da sıfırsa 1.0 kullanılır. Rolling varyantında pencere <code>rolling_window=60</code>,
+    minimum gözlem <code>max(5, window/3)</code>'tür.
+  </p>
+
+  <h2>4.3 Özellik tablosu</h2>
+  <table>
+    <thead><tr><th>Özellik</th><th>Formül / tanım</th><th>Pencere</th><th>Yorum</th></tr></thead>
+    <tbody>
+      <tr><td><code>log_ret</code></td><td>ln(close<sub>t</sub> / close<sub>t−1</sub>)</td><td>1 gün</td><td>Temel getiri</td></tr>
+      <tr><td><code>vol_z</code></td><td>rolling robust z(volume)</td><td>60</td><td>Hacim sapması</td></tr>
+      <tr><td><code>norm_range</code></td><td>(high − low) / close</td><td>1 gün</td><td>Gün içi aralık</td></tr>
+      <tr><td><code>norm_range_z</code></td><td>rolling robust z(norm_range)</td><td>60</td><td>Aralık sapması</td></tr>
+      <tr><td><code>volatility</code></td><td>std(log_ret)</td><td>60</td><td>Oynaklık</td></tr>
+      <tr><td><code>volatility_z</code></td><td>rolling robust z(volatility)</td><td>60</td><td>Oynaklık patlaması</td></tr>
+      <tr><td><code>illiquidity</code></td><td>|log_ret| / (close · volume) · 10<sup>9</sup></td><td>1 gün</td><td>Amihud vekili</td></tr>
+      <tr><td><code>illiquidity_z</code></td><td>rolling robust z(illiquidity)</td><td>60</td><td>Likidite şoku</td></tr>
+      <tr><td><code>dollar_volume</code></td><td>close · volume</td><td>1 gün</td><td>TL hacmi</td></tr>
+      <tr><td><code>adv_dollar</code></td><td>median(dollar_volume)</td><td>60</td><td>Tahta derinliği vekili</td></tr>
+      <tr><td><code>clv</code></td><td>(2·close − high − low) / (high − low)</td><td>1 gün</td><td>Kapanış konumu, [−1, 1]</td></tr>
+      <tr><td><code>clv_z</code></td><td>rolling robust z(clv)</td><td>60</td><td>Kapanış sapması</td></tr>
+      <tr><td><code>up_streak</code></td><td>Ardışık pozitif gün sayısı</td><td>—</td><td>Birikim evresi</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.4 Amihud illikidite</h2>
+  <div class="formula">
+    <span class="lbl">Amihud (2002)</span>
+    ILLIQ<sub>t</sub> = |R<sub>t</sub>| / DollarVolume<sub>t</sub> · 10<sup>9</sup>
+  </div>
+  <p>
+    Sıfır hacim NaN'a çevrilir. Ölçek katsayısı yalnızca sayısal okunabilirlik içindir; robust z
+    dönüşümü ölçekten bağımsızdır. Yüksek değer, küçük hacimle büyük fiyat hareketi anlamına
+    gelir ve sığ tahta göstergesidir.
+  </p>
+
+  <h2>4.5 Kapanış konumu (CLV)</h2>
+  <p>
+    CLV, kapanışın gün içi aralıktaki yerini ölçer. +1'e yakın değer günün zirvesinde kapanış
+    (alıcı baskısı), −1'e yakın değer dip kapanış (satıcı baskısı) demektir. Aralık sıfırsa NaN
+    üretilir. Literatürde <i>marking the close</i> / kapanış fiyatı manipülasyonu izi olarak
+    değerlendirilir.
+  </p>
+
+  <h2>4.6 Özellik matrisi</h2>
+  <p>
+    <code>FEATURE_COLUMNS = [log_ret, vol_z, norm_range, volatility_z, illiquidity_z, clv]</code>.
+    MCD ve Isolation Forest bu altı özellik üzerinde çalışır. <code>build_feature_matrix()</code>
+    NaN satırlarını düşürür; bu nedenle erken dönem günleri çok değişkenli sinyallerde yer almaz.
+  </p>
+
+  <div class="callout">
+    <b>Savunma notu.</b> Bu bölümde anlatılması gereken kritik nokta, her özelliğin neden
+    robust ve neden nedensel olduğudur. Özellikle MAD'in aykırı değerden etkilenmemesi,
+    tek bir sıçramanın "normal seviye"yi bozmasını engeller.
+  </div>
+</section>
+
+<section class="sec owner-ali" id="p05">
+  <div class="sec-head">
+    <div class="secno">Bölüm 05 · Ali Talip Semiz</div>
+    <h1>Sinyal Katmanı ve Normalizasyon <span class="badge">Ali Talip</span></h1>
+    <div class="owner-line">Sorumlu: <b>Ali Talip Semiz</b> · <code>src/mars/signals.py</code></div>
+  </div>
+
+  <h2>5.1 Sinyal sözleşmesi</h2>
+  <p>
+    <code>compute_signals()</code>, hizalanmış OHLCV çerçevesini alır; her gün için [0,1]
+    aralığında normalize sinyaller üretir. Yüksek değer daha anormal demektir. Çıktı
+    <code>SignalFrame</code> içinde <code>frame</code>, <code>feature_columns</code> ve
+    <code>ml_available</code> bulunur. Sinyal sütunları:
+  </p>
+  <div class="formula">
+    <span class="lbl">Sinyal seti</span>
+    sig_volume · sig_volatility · sig_liquidity · sig_index_divergence · sig_mahalanobis ·<br>
+    sig_isolation_forest · sig_close_location · sig_pump_pattern · sig_ml
+  </div>
+
+  <h2>5.2 Normalizasyon fonksiyonu</h2>
+  <div class="formula">
+    <span class="lbl">Sigmoid sıkıştırma (k = 1)</span>
+    s(z) = 1 / (1 + exp(−k · (z − 3)))
+  </div>
+  <p>
+    Robust z değeri 3 civarında 0.5'e, 6 civarında 0.95'e yaklaşır. Böylece "3 sigma"
+    geleneksel eşiği yumuşak bir geçişe dönüşür; sert eşik yerine olasılıksal bir sinyal elde
+    edilir. Değerler NaN ise NaN korunur ve füzyonda ağırlık yeniden dağıtılır.
+  </p>
+
+  <h2>5.3 Sinyal tanımları</h2>
+  <table>
+    <thead><tr><th>Sinyal</th><th>Girdi</th><th>Üretim</th><th>Yorum</th></tr></thead>
+    <tbody>
+      <tr><td><code>sig_volume</code></td><td><code>vol_z</code></td><td>squash(robust z)</td><td>Hacim normalin kaç sigma üstünde</td></tr>
+      <tr><td><code>sig_volatility</code></td><td><code>volatility_z</code></td><td>squash(robust z)</td><td>Oynaklık patlaması</td></tr>
+      <tr><td><code>sig_liquidity</code></td><td><code>illiquidity_z</code></td><td>squash(robust z)</td><td>Likidite şoku / sığ tahta</td></tr>
+      <tr><td><code>sig_index_divergence</code></td><td><code>abnormal_ret</code></td><td>squash(robust z(AR))</td><td>Endeksle açıklanamayan fazla getiri</td></tr>
+      <tr><td><code>sig_mahalanobis</code></td><td>6 özellikli matris</td><td>1 − χ² üst kuyruk</td><td>Çok değişkenli genel aykırılık</td></tr>
+      <tr><td><code>sig_isolation_forest</code></td><td>6 özellikli matris</td><td>1 − minmax(score_samples)</td><td>Günlerden kolay ayrılma</td></tr>
+      <tr><td><code>sig_close_location</code></td><td><code>clv_z</code></td><td>squash(robust z)</td><td>Kapanış konumu sapması</td></tr>
+      <tr><td><code>sig_pump_pattern</code></td><td>AR, hacim, up_streak</td><td>0.55·CAR + 0.45·hacim oranı</td><td>Çok günlük pump deseni</td></tr>
+      <tr><td><code>sig_ml</code></td><td>8 temel sinyal</td><td>LogisticRegression olasılığı</td><td>Öğrenilmiş şüphe</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.4 Endeks ayrışması sinyali</h2>
+  <p>
+    <code>abnormal_ret</code>, kayan market model ile üretilir (Bölüm 6.2). Sinyal, anormal
+    getirinin tüm örneklem üzerindeki robust z'sinin sigmoid sıkıştırmasıdır. Burada dikkat
+    edilmesi gereken nokta, sinyalin <b>mutlak yön</b> değil <b>büyüklük</b> olmasıdır; hem
+    aşırı pozitif hem aşırı negatif ayrışma şüphe üretir.
+  </p>
+
+  <h2>5.5 Çok günlük pump deseni</h2>
+  <div class="formula">
+    <span class="lbl">Desen bileşimi</span>
+    car5 = Σ<sub>i=t−4..t</sub> AR<sub>i</sub><br>
+    volrat = mean(volume, 5) / mean(volume, 60)<br>
+    base = 0.55 · squash(z(|car5|)) + 0.45 · squash(z(volrat))<br>
+    sig_pump_pattern = clip(base · (1 + 0.08 · clip(up_streak, 0, 7)), 0, 1)
+  </div>
+  <p>
+    Amaç, tek günlük sıçrama yerine "birikim → yükseltme" evresini yakalamaktır. CAR5 kalıcı
+    ayrışmayı, hacim oranı sürekliliği, up_streak ise yön ısrarını temsil eder. Bu sinyal
+    özellikle sığ tahtalarda tek günlük hacim eşiğinin kaçırdığı desenleri yakalamak için
+    eklenmiştir.
+  </p>
+
+  <h2>5.6 Tahta bağlamı ve likidite önseli</h2>
+  <p>
+    <code>adv_dollar</code> medyanı log10 uzayında ankrajlar arasında doğrusal interpole edilir.
+    Önsel <code>tahta_prior ∈ [0.15, 1.0]</code> değerini alır; düşük değer likit/derin tahta,
+    yüksek değer sığ tahta demektir. Bu bir <b>puan sinyali değil</b>, füzyonda ağırlık
+    modülasyonu için kullanılan bir bağlam değişkenidir.
+  </p>
+  <table>
+    <thead><tr><th>log10 medyan TL hacim</th><th>Yaklaşık hacim</th><th>tahta_prior</th><th>Etiket</th></tr></thead>
+    <tbody>
+      <tr><td>7.0</td><td>10 milyon TL</td><td>1.00</td><td>Çok sığ</td></tr>
+      <tr><td>7.7</td><td>50 milyon TL</td><td>0.90</td><td>Çok sığ / sığ</td></tr>
+      <tr><td>8.3</td><td>200 milyon TL</td><td>0.70</td><td>Sığ</td></tr>
+      <tr><td>8.9</td><td>800 milyon TL</td><td>0.50</td><td>Orta</td></tr>
+      <tr><td>9.5</td><td>3 milyar TL</td><td>0.32</td><td>Likit</td></tr>
+      <tr><td>10.0</td><td>10 milyar TL</td><td>0.15</td><td>Çok likit</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <b>Savunma notu.</b> Sinyallerin hepsi [0,1] aralığında olacak şekilde tasarlanmıştır;
+    bu, farklı ölçeklerdeki ham değerlerin doğrudan toplanmasını önler. ML sinyali model yoksa
+    NaN kalır ve füzyonda otomatik olarak dışlanır.
+  </div>
+</section>
+
+<section class="sec owner-ali" id="p06">
+  <div class="sec-head">
+    <div class="secno">Bölüm 06 · Ali Talip Semiz</div>
+    <h1>Anomali Yöntemleri: MCD, Market Model, EVT ve BOCPD <span class="badge">Ali Talip</span></h1>
+    <div class="owner-line">Sorumlu: <b>Ali Talip Semiz</b> · <code>src/mars/anomaly/</code>, <code>src/mars/models/</code></div>
+  </div>
+
+  <h2>6.1 Robust Mahalanobis / MCD</h2>
+  <div class="formula">
+    <span class="lbl">Mahalanobis mesafesi</span>
+    d² = (x − μ)<sup>T</sup> Σ<sup>−1</sup> (x − μ)<br>
+    μ, Σ: Minimum Covariance Determinant (MCD) ile robust tahmin
+  </div>
+  <p>
+    Klasik kovaryans, aykırı değerlerden güçlü biçimde etkilenir. MCD, kovaryans determinantını
+    minimize eden alt kümeyi bularak robust bir Σ tahmini yapar. Kodda
+    <code>MinCovDet(random_state=42)</code> kullanılır. Mesafe karesi χ²<sub>m</sub> dağılımına
+    yaklaşır.
+  </p>
+  <div class="formula">
+    <span class="lbl">Kodun ürettiği anomali sinyali</span>
+    p = P(χ²<sub>m</sub> &gt; d²)<br>
+    sig_mahalanobis = 1 − p
+  </div>
+  <p>
+    Burada dikkat: küçük p değeri (kuyrukta olma) yüksek anomali anlamına gelir; kod
+    <code>1 − p</code> ile bunu [0,1] sinyaline çevirir. Yetersiz örnekte (n &lt; m+2) sıfır
+    sinyali döner. Bu yöntem, tek değişkenli eşiklerin kaçırdığı <b>birlikte</b> anormal
+    davranışı yakalar.
+  </p>
+
+  <h2>6.2 Event Study / Market Model</h2>
+  <div class="formula">
+    <span class="lbl">Market model</span>
+    R<sub>i,t</sub> = α<sub>i</sub> + β<sub>i</sub> R<sub>m,t</sub> + ε<sub>i,t</sub><br>
+    AR<sub>i,t</sub> = R<sub>i,t</sub> − (α<sub>i</sub> + β<sub>i</sub> R<sub>m,t</sub>)<br>
+    CAR<sub>i</sub>(t1,t2) = Σ<sub>t=t1..t2</sub> AR<sub>i,t</sub>
+  </div>
+  <p>
+    <code>rolling_abnormal_returns()</code> her gün için son <code>estimation_window=120</code>
+    günlük pencereyle OLS tahmini yapar. Bu, değişken beta ve rejim değişimlerine dayanıklılık
+    sağlar. Tahmin penceresi bugünü içerdiği için sinyal bugünün kendi artığıdır; geleceğe
+    bakmaz. Minimum 30 gözlem gerekir; endeks varyansı sıfırsa o gün atlanır.
+  </p>
+  <p>
+    <b>Neden önemli?</b> Endeks yatayken bir hissenin fırlaması, endeksle birlikte hareket
+    etmesinden farklıdır. Market model, hissenin "normal beta davranışı"nı çıkarır ve geriye
+    şirkete özgü fazla getiriyi bırakır. Bu sinyal, ML katsayılarında da en yüksek pozitif
+    ağırlığa sahiptir (Bölüm 9).
+  </p>
+
+  <h2>6.3 EVT / Peaks-Over-Threshold</h2>
+  <div class="formula">
+    <span class="lbl">Genelleştirilmiş Pareto</span>
+    P(X − u &gt; y | X &gt; u) = (1 + ξ·y/σ)<sup>−1/ξ</sup>
+  </div>
+  <p>
+    <code>fit_pot()</code> kayıpların (negatif getirilerin) %90 quantile'ını eşik seçer; eşiği
+    aşan fazlalıklara GPD uydurur (<code>floc=0</code>). En az 30 gözlem ve 10 aşım gerekir.
+    <code>evt_tail_signal()</code> her gün için üst kuyruk olasılığını 1−p olarak ölçekler.
+    <b>v4'te bu sinyal ana füzyona dahil edilmiştir</b> (<code>sig_evt</code>, ağırlık 0.04).
+    Uygulama detayları: (i) getirinin <b>mutlak değeri</b> kullanılır — hem yukarı sıçrama hem
+    aşağı çöküş aynı kuyruk modeliyle temsil edilir; (ii) GPD yalnızca geçmiş gözlemlerle ve
+    20 günde bir yeniden uydurulur (nedensel); (iii) eşiğin altındaki günlerde sinyal tam
+    <b>0</b>'dır, yani kuyruk dışı güne yapay şüphe eklenmez. Bu davranış
+    <code>tests/test_v4_math.py</code> ile doğrulanmıştır.
+  </p>
+
+  <h2>6.4 BOCPD</h2>
+  <div class="formula">
+    <span class="lbl">Run-length posterior</span>
+    R<sub>t</sub>(0) ∝ H · π<sub>0</sub>(x<sub>t</sub>) · Σ<sub>r</sub> R<sub>t−1</sub>(r)<br>
+    R<sub>t</sub>(r+1) ∝ (1−H) · π(x<sub>t</sub> | r) · R<sub>t−1</sub>(r)
+  </div>
+  <p>
+    Gaussian gözlem modeli ve sabit hazard (varsayılan 1/120) kullanılır. Gözlem varyansı,
+    lag-1 farkların MAD'inden robust biçimde tahmin edilir; bu, rejim kaymasının ölçeği
+    şişirmesini engeller. Çıktı, her gün için "bu gün kırılma noktası" olasılığıdır. Hesaplama
+    maliyeti için run uzunluğu 300 ile budanır. Bu sinyal de ana füzyonda değil, deneysel
+    katmandadır.
+  </p>
+
+  <h2>6.5 Tahta riski önseli</h2>
+  <p>
+    <code>tahta_prior()</code>, medyan dolar hacmin log10'u üzerinde parçalı doğrusal
+    interpolasyon yapar. Kod, bu önseli <b>veto</b> olarak değil, hacim ve Amihud
+    ağırlıklarının sınırlı modülasyonu olarak kullanır. Ayrıntı ve formül Bölüm 8.6'dadır.
+  </p>
+
+  <h2>6.6 Hesaplama karmaşıklığı</h2>
+  <table>
+    <thead><tr><th>Yöntem</th><th>Karmaşıklık / maliyet</th><th>Not</th></tr></thead>
+    <tbody>
+      <tr><td>MCD</td><td>Yinelemeli robust kovaryans; n ve m küçük olduğundan hızlı</td><td>Tüm örneklem üzerinde tek fit</td></tr>
+      <tr><td>Rolling market model</td><td>O(n · window)</td><td>Her gün OLS; 400 gün için ihmal edilebilir</td></tr>
+      <tr><td>Isolation Forest</td><td>O(n log n · trees)</td><td>200 ağaç varsayılan</td></tr>
+      <tr><td>EVT</td><td>O(n)</td><td>Yalnızca eşik üstü fit</td></tr>
+      <tr><td>BOCPD</td><td>O(n · max_runs)</td><td>max_runs=300</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <b>Savunma notu.</b> Bu bölümde "neden robust istatistik?" sorusunun yanıtı üç örnekle
+    verilmelidir: tek sıçramanın ortalamayı bozması, kovaryansın aykırı değerle şişmesi ve
+    kalın kuyruklu getiride normal eşiğin yetersizliği.
+  </div>
+</section>
+
+<section class="sec owner-mehmet" id="p07">
+  <div class="sec-head">
+    <div class="secno">Bölüm 07 · Mehmet Efe Aytaş</div>
+    <h1>Isolation Forest ve Denetimsiz Karşılaştırma <span class="badge">Mehmet Efe</span></h1>
+    <div class="owner-line">Sorumlu: <b>Mehmet Efe Aytaş</b> · <code>src/mars/anomaly/iforest.py</code></div>
+  </div>
+
+  <h2>7.1 Temel fikir</h2>
+  <p>
+    Isolation Forest, veriyi rastgele bölmelerle izole eder. Anormal bir gözlem, normal
+    gözlemlere göre daha az bölmeyle ayrılabilir; yani ortalama yol uzunluğu kısadır. Liu, Ting
+    ve Zhou (2008) skoru:
+  </p>
+  <div class="formula">
+    <span class="lbl">iForest skoru</span>
+    s(x, n) = 2<sup>−E(h(x)) / c(n)</sup><br>
+    c(n) = 2 ln(n−1) + 0.5772156649 − 2(n−1)/n
+  </div>
+  <p>
+    Burada <code>h(x)</code> gözlemin ağaçtaki derinliği, <code>E</code> beklenti, <code>c(n)</code>
+    normalizasyon sabitidir. Skor 1'e yaklaştıkça anomali olasılığı artar.
+  </p>
+
+  <h2>7.2 Kodda uygulama</h2>
+  <p>
+    <code>fit_isolation_forest()</code>, altı özellikli matris üzerinde
+    <code>IsolationForest(n_estimators=200, contamination=0.02, random_state=42, n_jobs=-1)</code>
+    fit eder. sklearn'in <code>score_samples()</code> çıktısı yüksek = normal olduğundan, önce
+    min-max ile [0,1]'e normalize edilir, sonra <code>1 − normalized</code> ile ters çevrilir.
+    Tüm değerler aynıysa 0.5 döner.
+  </p>
+  <div class="formula">
+    <span class="lbl">Kodun normalize sinyali</span>
+    raw = score_samples(X)<br>
+    normalized = (raw − min(raw)) / (max(raw) − min(raw))<br>
+    sig_isolation_forest = 1 − normalized
+  </div>
+
+  <h2>7.3 MCD ile ilişkisi</h2>
+  <p>
+    MCD-Mahalanobis <b>kovaryans yapısını</b> modelleyerek "bu nokta çok değişkenli bulutun
+    neresinde?" sorusuna yanıt verir. Isolation Forest ise dağılım varsayımı yapmadan
+    "bu nokta ne kadar kolay izole ediliyor?" sorusuna bakar. İkisinin birlikte yüksek olması
+    bulguyu güçlendirir; biri yüksek diğeri düşükse yöntem belirsizliği vardır. Bu yüzden
+    füzyonda ayrı ağırlıklarla yer alırlar.
+  </p>
+
+  <h2>7.4 Parametreler ve etkileri</h2>
+  <table>
+    <thead><tr><th>Parametre</th><th>Varsayılan</th><th>Aralık</th><th>Etki</th></tr></thead>
+    <tbody>
+      <tr><td><code>n_estimators</code></td><td>200</td><td>50–500</td><td>Ağaç sayısı arttıkça varyans düşer, süre artar</td></tr>
+      <tr><td><code>contamination</code></td><td>0.02</td><td>0.005–0.10</td><td>Beklenen anomali oranı; eşik algısını etkiler</td></tr>
+      <tr><td><code>random_state</code></td><td>42</td><td>—</td><td>Tekrarlanabilirlik</td></tr>
+      <tr><td><code>n_jobs</code></td><td>−1</td><td>—</td><td>Tüm çekirdekler</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7.5 Sınırlar</h2>
+  <ul>
+    <li>Yalnızca altı özellik kullanır; haber ve tahta bağlamını doğrudan görmez.</li>
+    <li>Örneklem içi min-max normalizasyonu, uç değere duyarlı olabilir; bu nedenle sinyal tek başına karar dayanağı değildir.</li>
+    <li>Küçük örneklemde (n &lt; m+2) çalıştırılmaz; sinyal NaN kalır.</li>
+    <li>Denetimsizdir; "manipülasyon" etiketi değil, "diğer günlerden farklı" sinyali üretir.</li>
+  </ul>
+
+  <div class="callout">
+    <b>Deney bağlantısı.</b> Ablation sonuçlarında iForest'in ortalama katkısı 8.9 puandır
+    (pump senaryosu); MCD 15.0, hacim 25.0 ve endeks ayrışması 17.8 puandır. Bu sıralama,
+    iForest'in tamamlayıcı ama tek başına baskın olmayan bir sinyal olduğunu gösterir.
+  </div>
+</section>
+
+<section class="sec owner-ali" id="p08">
+  <div class="sec-head">
+    <div class="secno">Bölüm 08 · Ali Talip Semiz</div>
+    <h1>Füzyon, Şüphe Skoru ve Ağırlıklandırma <span class="badge">Ali Talip</span></h1>
+    <div class="owner-line">Sorumlu: <b>Ali Talip Semiz</b> · <code>src/mars/fusion/</code></div>
+  </div>
+
+  <h2>8.1 Şüphe skoru</h2>
+  <div class="formula">
+    <span class="lbl">Kısıtlı ağırlıklı füzyon</span>
+    S<sub>t</sub> = 100 · Σ<sub>j</sub> w<sub>j</sub> A<sub>j,t</sub> / Σ<sub>j</sub> w<sub>j</sub><br>
+    w<sub>j</sub> ≥ 0, Σ w<sub>j</sub> = 1, A<sub>j,t</sub> ∈ [0,1]
+  </div>
+  <p>
+    Formül kâğıt üzerinde tüm sinyaller mevcutmuş gibi görünse de kodda <b>gün bazında</b>
+    uygulanır: bir sinyal o gün NaN ise ağırlığı paydaya girmez, dolayısıyla kalan ağırlık
+    diğer sinyallere yeniden dağıtılır. Bu, ML modeli yokken veya erken dönemde skorun
+    sistematik olarak düşmesini engeller.
+  </p>
+  <div class="formula">
+    <span class="lbl">Gün bazlı uygulama</span>
+    S<sub>t</sub> = 100 · Σ<sub>j: A<sub>j,t</sub> mevcut</sub> w<sub>j</sub> A<sub>j,t</sub> / Σ<sub>j: A<sub>j,t</sub> mevcut</sub> w<sub>j</sub>
+  </div>
+
+  <h2>8.2 Varsayılan ağırlıklar</h2>
+  <table>
+    <thead><tr><th>Ağırlık anahtarı</th><th>Sinyal</th><th>Varsayılan</th><th>Yorum</th></tr></thead>
+    <tbody>
+      <tr><td><code>volume_z</code></td><td>sig_volume</td><td>0.18</td><td>Hacim sapması; tahta modülasyonuna tabi</td></tr>
+      <tr><td><code>index_divergence</code></td><td>sig_index_divergence</td><td>0.16</td><td>Endeks ayrışması; ML'de en güçlü katsayı</td></tr>
+      <tr><td><code>volatility</code></td><td>sig_volatility</td><td>0.10</td><td>Oynaklık patlaması</td></tr>
+      <tr><td><code>mahalanobis</code></td><td>sig_mahalanobis</td><td>0.13</td><td>Çok değişkenli robust uzaklık</td></tr>
+      <tr><td><code>isolation_forest</code></td><td>sig_isolation_forest</td><td>0.08</td><td>Benzersizlik</td></tr>
+      <tr><td><code>liquidity</code></td><td>sig_liquidity</td><td>0.06</td><td>Amihud; tahta modülasyonuna tabi</td></tr>
+      <tr><td><code>ml</code></td><td>sig_ml</td><td>0.12</td><td>Model yoksa devre dışı</td></tr>
+      <tr><td><code>close_location</code></td><td>sig_close_location</td><td>0.08</td><td>Kapanış konumu</td></tr>
+      <tr><td><code>pump_pattern</code></td><td>sig_pump_pattern</td><td>0.09</td><td>Çok günlük desen</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Toplam 1.00'dır; <code>FusionWeights.normalized()</code> yine de güvenli normalizasyon yapar. API'den gelen ağırlıklar bilinmeyen anahtarlar filtrelenerek birleştirilir.</p>
+
+  <h2>8.3 Katkı payları ve şelale</h2>
+  <div class="formula">
+    <span class="lbl">Katkı</span>
+    contrib<sub>j,t</sub> = 100 · w<sub>j</sub> A<sub>j,t</sub> / Σ<sub>mevcut</sub> w<sub>j</sub>
+  </div>
+  <p>
+    Katkıların toplamı (haber düzeltmesi öncesi) <code>suspicion_base</code> değerini verir.
+    <code>waterfall()</code> en yüksek beş katkıyı döndürür; arayüzde "skoru en çok artıranlar"
+    olarak gösterilir. Bu, doğrusal füzyonun en büyük avantajıdır: skor, bileşenlerine
+    <b>kayıpsız</b> ayrışır.
+  </p>
+
+  <h2>8.4 Veri güveni</h2>
+  <div class="formula">
+    <span class="lbl">data_confidence (0–100)</span>
+    completeness = mevcut sinyal sayısı / toplam sinyal sayısı<br>
+    depth = min(1, geçmiş_gün / 250)<br>
+    data_confidence = 100 · (0.6 · completeness + 0.4 · depth)
+  </div>
+  <p>
+    Skorun ne kadar sağlam veriye dayandığını gösterir. Tamamlanmışlık, sinyal sütunlarının
+    o gün NaN olup olmamasına; derinlik ise kaç günlük geçmiş olduğuna bakar.
+  </p>
+
+  <h2>8.5 Haber düzeltmesi</h2>
+  <div class="formula">
+    <span class="lbl">Haber çarpanı</span>
+    weight<sub>n</sub> = credibility · min(1, |polarity|)<br>
+    confirmed = min(1, Σ weight<sub>aynı yön</sub>)<br>
+    contradiction = min(1, Σ weight<sub>çelişen</sub>)<br>
+    factor = clip(1 − strength · confirmed + 0.15 · contradiction, 0.15, 1.25)<br>
+    suspicion = clip(suspicion_base · factor, 0, 100)
+  </div>
+  <p>
+    <code>strength</code> varsayılanı 0.35'tir. Doğrulanmış ve hareketle aynı yöndeki haber
+    skoru en fazla %35 düşürür. Çelişen güvenilir haber en fazla +0.15 artırır. Düşük
+    güvenilirlikli söylenti ağırlığı düşük olduğu için nötr kalır. Etki sınırlıdır; tek bir
+    haber skoru sıfırlayamaz veya patlatamaz.
+  </p>
+
+  <h2>8.6 Tahta modülasyonu</h2>
+  <div class="formula">
+    <span class="lbl">Likidite bağlamı (veto değil)</span>
+    w<sub>hacim,eff</sub> = w<sub>hacim</sub> · (1 − m · 0.65 · (1 − p))<br>
+    w<sub>amihud,eff</sub> = w<sub>amihud</sub> · (1 − m · 0.50 · (1 − p))<br>
+    p = tahta_prior, m = tahta_modulation ∈ [0,1]
+  </div>
+  <p>
+    Derin/likit tahtada (<code>p</code> düşük) hacim ve Amihud ağırlıkları kısılır; kalan ağırlık
+    gün bazlı normalizasyonla diğer sinyallere dağıtılır. Sığ tahtada (<code>p</code> yüksek)
+    ağırlıklar korunur. Bu, "BIMAS gibi likit hissede hacim sıçraması tek başına şüphe değildir"
+    ilkesini matematikselleştirir.
+  </p>
+
+  <h2>8.7 Dempster-Shafer alternatifi</h2>
+  <div class="formula">
+    <span class="lbl">Basit inanç ataması (BBA)</span>
+    m<sub>j</sub>({A}) = A<sub>j,t</sub> · r<sub>j</sub><br>
+    m<sub>j</sub>({N}) = (1 − A<sub>j,t</sub>) · r<sub>j</sub><br>
+    m<sub>j</sub>({A,N}) = 1 − r<sub>j</sub>
+  </div>
+  <p>
+    <code>combine_two()</code> Dempster kuralıyla iki BBA'yı birleştirir. Çelişki
+    <code>K = m1(A)m2(N) + m1(N)m2(A)</code> ile hesaplanır; K = 1 ise normalizasyon tanımsız
+    olduğundan nötr 0.5 döner. D-S, ağırlıklı ortalamaya alternatif olarak sunulur; ana üretim
+    yolu ağırlıklı füzyondur.
+  </p>
+
+  <h2>8.8 Ağırlık kalibrasyonu</h2>
+  <p>
+    <code>fit_weights()</code>, <code>min ||Xw − y||² + λ||w||²</code> problemini
+    <code>Σw = 1, w ≥ 0</code> kısıtlarıyla SLSQP ile çözer. Hedef <code>y</code> sentetik veya
+    uzman sezgisinden gelir; bu nedenle kalibrasyon <b>öneri</b> niteliğindedir, kesin doğru
+    değildir. API'de varsayılan ağırlıklar kullanılır; kullanıcı arayüzden değiştirebilir.
+  </p>
+
+  <div class="callout">
+    <b>Savunma notu.</b> Skorun 100 üzerinden olması, olasılık olduğu anlamına gelmez. Bu bir
+    <b>göreli şüphe endeksi</b>dir; kalibre edilmiş olasılık değildir. Bu ayrım özellikle
+    yanlış yorumlanmaması için vurgulanmalıdır.
+  </div>
+</section>
+
+<section class="sec owner-mehmet" id="p09">
+  <div class="sec-head">
+    <div class="secno">Bölüm 09 · Mehmet Efe Aytaş</div>
+    <h1>Denetimli ML Katmanı ve Sentetik Etiketleme <span class="badge">Mehmet Efe</span></h1>
+    <div class="owner-line">Sorumlu: <b>Mehmet Efe Aytaş</b> · <code>src/mars/ml.py</code>, <code>scripts/train_ml.py</code></div>
+  </div>
+
+  <h2>9.1 Etiket şeması</h2>
+  <p>
+    Gerçek dünyada etiketli zemin gerçeği (ground truth) bulunmadığı için kontrollü sentetik
+    senaryolar kullanılır. Etiketler yalnızca <b>enjeksiyon günleri</b> için tanımlıdır:
+  </p>
+  <table>
+    <thead><tr><th>Senaryo</th><th>Etiket</th><th>Üretim</th><th>Amaç</th></tr></thead>
+    <tbody>
+      <tr><td><code>pump</code></td><td>1</td><td>Getiri +%6–12, hacim ×4–8</td><td>Belirgin manipülatif sıçrama</td></tr>
+      <tr><td><code>subtle</code></td><td>1</td><td>Getiri +%3–7, hacim ×1.2–1.8</td><td>Sığ tahtada ince hareket</td></tr>
+      <tr><td><code>news_legit</code></td><td>0</td><td>Getiri +%5–10, hacim ×1.8–2.6</td><td>Meşru haber hareketi</td></tr>
+      <tr><td>Normal günler</td><td>0</td><td>—</td><td>Arka plan</td></tr>
+    </tbody>
+  </table>
+
+  <h2>9.2 Veri seti üretimi</h2>
+  <p>
+    <code>build_dataset()</code> her seed için üç senaryoyu üretir; <code>compute_signals()</code>
+    ile sekiz temel sinyali hesaplar (<code>sig_ml</code> hariç). Enjeksiyon günleri etiketlenir,
+    diğer günler 0 olur. Mevcut artefakt 30 seed × 3 senaryo × 400 gün = <b>36.000 gözlem</b>
+    üzerinde eğitilmiştir (28.800 eğitim / 7.200 holdout). Varsayılan script 40 seed ile
+    çalıştırılırsa 48.000 gözlem üretir; bu durumda artefakt yeniden eğitilmelidir.
+  </p>
+
+  <h2>9.3 Model pipeline'ı</h2>
+<pre>SimpleImputer(strategy="median")
+  → StandardScaler()
+  → LogisticRegression(max_iter=2000, class_weight="balanced", random_state=42)</pre>
+  <p>
+    Median imputer, eksik sinyalleri doldurur; scaler katsayıların yorumlanabilir olmasını
+    sağlar; <code>class_weight="balanced"</code> pozitif/negatif dengesizliğini telafi eder.
+    LogisticRegression seçimi bilinçlidir: katsayılar doğrudan yorumlanabilir ve model küçüktür.
+  </p>
+
+  <h2>9.4 Eğitim / test ayrımı</h2>
+  <p>
+    Ayrım zaman sırası bozulmadan ilk %80 / son %20 olarak yapılır. Rastgele karıştırma
+    yapılmaz; bu, aynı sentetik serinin parçalarının hem eğitim hem testte yer almasını
+    engellemeye yönelik bir önlemdir. Yine de aynı üretici dağılımdan geldiği için AUC
+    iyimser olabilir.
+  </p>
+
+  <h2>9.5 Güncel artefakt ve katsayılar</h2>
+  <table>
+    <thead><tr><th>Özellik</th><th>Katsayı</th><th>Yorum</th></tr></thead>
+    <tbody>
+      <tr><td><code>sig_index_divergence</code></td><td>+1.272</td><td>En güçlü pozitif sinyal; event study ile tutarlı</td></tr>
+      <tr><td><code>sig_isolation_forest</code></td><td>+0.661</td><td>Benzersizlik katkısı</td></tr>
+      <tr><td><code>sig_volume</code></td><td>+0.501</td><td>Hacim sıçraması</td></tr>
+      <tr><td><code>sig_close_location</code></td><td>+0.380</td><td>Kapanış konumu</td></tr>
+      <tr><td><code>sig_mahalanobis</code></td><td>+0.277</td><td>Çok değişkenli uzaklık</td></tr>
+      <tr><td><code>sig_pump_pattern</code></td><td>+0.025</td><td>Desen katkısı zayıf</td></tr>
+      <tr><td><code>sig_volatility</code></td><td>−0.354</td><td>Oynaklık tek başına şüpheyi düşürebiliyor</td></tr>
+      <tr><td><code>sig_liquidity</code></td><td>−0.491</td><td>Likidite yüksekse şüphe azalır</td></tr>
+    </tbody>
+  </table>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="l">Eğitim</div><div class="v">28.800</div><div class="s">gözlem</div></div>
+    <div class="kpi"><div class="l">Holdout</div><div class="v">7.200</div><div class="s">gözlem</div></div>
+    <div class="kpi"><div class="l">AUC</div><div class="v">0.9927</div><div class="s">sentetik ayrım</div></div>
+    <div class="kpi"><div class="l">Kesme</div><div class="v">−3.314</div><div class="s">intercept</div></div>
+  </div>
+
+  <h2>9.6 Çıkarım ve entegrasyon</h2>
+  <p>
+    <code>predict_scores()</code>, model varsa <code>predict_proba(X)[:, 1]</code> ile
+    <code>sig_ml</code> üretir. Model yoksa tüm seri NaN olur; füzyon bu sinyali atlar. Model
+    yükleme hatası sessizce yutulur ve sistem denetimsiz çekirdekle çalışmaya devam eder.
+    Artefakt <code>data/models/mars_ml.joblib</code>, meta bilgisi
+    <code>mars_ml.json</code> dosyasındadır.
+  </p>
+
+  <h2>9.7 Gerçek vaka ile zenginleştirme</h2>
+  <p>
+    <code>notebooks/mars_ml_colab.ipynb</code>, kullanıcının <code>cases.csv</code>
+    (<code>ticker,tarih,etiket</code>) dosyasını yükleyerek SPK kararlarından derlenen gerçek
+    günleri veri setine eklemesine izin verir. Etiketlerin doğruluğu kullanıcının
+    sorumluluğundadır; sistem uydurma etiket üretmez.
+  </p>
+
+  <div class="callout warn">
+    <b>Metodolojik sınır.</b> AUC 0.9927 yalnızca <b>sentetik ayrım</b> başarısıdır; gerçek
+    piyasa doğrulaması değildir. Aynı üretici dağılımdan gelen veriler modeli iyimser
+    gösterebilir. Gerçek performans için bağımsız, etiketli ve zaman dışı bir test seti gerekir.
+  </div>
+</section>
+
+<section class="sec owner-tamer" id="p10">
+  <div class="sec-head">
+    <div class="secno">Bölüm 10 · Tamer Yılmaz</div>
+    <h1>Haber Veri Katmanı, Filtreleme ve Güvenilirlik <span class="badge">Tamer</span></h1>
+    <div class="owner-line">Sorumlu: <b>Tamer Yılmaz</b> · <code>src/mars/news/</code></div>
+  </div>
+
+  <h2>10.1 RSS akışı</h2>
+  <p>
+    <code>fetch_all_feeds()</code>, yapılandırılmış akışları tek tek çeker. Standart kütüphane
+    <code>xml.etree.ElementTree</code> ile RSS 2.0 parse edilir; ağır bir bağımlılık yoktur.
+    HTTP yanıtı <code>resp.content</code> olarak parse edilir; böylece charset bildirmeyen
+    akışlarda oluşan mojibake önlenir. Bir akış düşerse diğerleri çalışmaya devam eder; kısmi
+    başarı kabul edilir. Haberler tarihe göre yeniden eskiye sıralanır ve
+    <code>rss_max_items</code> ile sınırlanır.
+  </p>
+
+  <h2>10.2 Borsa dışı haber filtresi</h2>
+  <p>
+    Bir haber, (a) bir BIST şirketi/ticker'ı ile eşleşiyorsa veya (b) piyasa/ekonomi anahtar
+    kelimelerinden birini içeriyorsa "borsa ile ilgili" sayılır. Böylece magazin, spor, sağlık
+    ve genel siyaset haberleri elenir; şirket adı geçen kurumsal haberler korunur.
+  </p>
+  <table>
+    <thead><tr><th>Kategori</th><th>Örnek anahtar kelimeler</th><th>Sonuç</th></tr></thead>
+    <tbody>
+      <tr><td><code>hisse</code></td><td>Şirket adı veya büyük harfli ticker</td><td>Doğrudan ilgili</td></tr>
+      <tr><td><code>piyasa</code></td><td>Borsa, BIST, endeks, faiz, enflasyon, TCMB, dolar, altın, tahvil…</td><td>Piyasa bağlamı</td></tr>
+      <tr><td><code>sirket</code></td><td>Satın alma, birleşme, ihale, sözleşme, KAP, üretim, fabrika…</td><td>Kurumsal faaliyet</td></tr>
+      <tr><td><code>diger</code></td><td>Hiçbiri</td><td>Elendi</td></tr>
+    </tbody>
+  </table>
+
+  <h2>10.3 Ticker eşleştirme</h2>
+  <p>
+    <code>tickers.py</code> içinde <b>67 sembol</b> için şirket adı parçaları tanımlıdır. İki
+    katmanlı eşleştirme yapılır: (i) Türkçe karakter normalizasyonu sonrası alt-dize araması,
+    (ii) en az dört karakterli ticker kodunun metinde <b>büyük harfli tam kelime</b> olarak
+    aranması. Küçük harfli "info" gibi genel kelimelerin yanlış eşleşmesini önlemek için kod
+    eşleşmesi büyük/küçük harfe duyarlıdır. Uzun şirket adları önce denenir.
+  </p>
+  <div class="callout">
+    <b>Önemli kural.</b> Bir haberde şirket adının geçmesi yeterlidir; ticker kodunun geçmesi
+    şart değildir. Örneğin "Migros yeni mağaza açtı" haberi <code>MGROS.IS</code> ile eşleşir.
+  </div>
+
+  <h2>10.4 Duygu analizi</h2>
+  <p>
+    Hibrit tasarım üç katmanlıdır: (1) BERTurk tabanlı model (birincil), (2) Türkçe finansal
+    lexicon (fallback), (3) opsiyonel LLM. BERT yüklenemezse <code>auto</code> modda lexicon'a
+    düşer; sistem durmaz. Lexicon, olumsuzlama eklerini ("kâr yok", "artmadı") ve
+    yoğunlaştırıcıları ("rekor", "sert") dikkate alır.
+  </p>
+  <table>
+    <thead><tr><th>Backend</th><th>Ne zaman</th><th>Çıktı</th><th>Not</th></tr></thead>
+    <tbody>
+      <tr><td><code>bert</code></td><td><code>auto</code> veya <code>bert</code>, model yüklüyse</td><td>polarity −1..1, label, confidence</td><td>512 token sınırı</td></tr>
+      <tr><td><code>lexicon</code></td><td>BERT yoksa / <code>lexicon</code> seçiliyse</td><td>polarity, label, confidence</td><td>Deterministik, hafif</td></tr>
+      <tr><td><code>llm</code></td><td>Opsiyonel LLM duygu çağrısı</td><td>JSON: polarity, label, confidence</td><td>Ek gecikme ve maliyet</td></tr>
+    </tbody>
+  </table>
+
+  <h2>10.5 Güvenilirlik: VeriShield ve fallback</h2>
+  <p>
+    VeriShield, haber metnini 6 kanaldan (metin, görsel, mekân-zaman, çapraz doğrulama,
+    koordinasyon, resmi kaynak) değerlendirip 0–100 güvenilirlik skoru üretir. İki mod vardır:
+  </p>
+  <ul>
+    <li><b>embedded:</b> <code>vendor/verishield-core/backend</code> sys.path'e eklenir; geçici SQLite ile <code>pipeline.process</code> çağrılır. Ağır özellikler (BGE, LLM, auth) ortam değişkenleriyle kapatılır.</li>
+    <li><b>http:</b> Çalışan VeriShield sunucusuna <code>POST /api/ingest</code> yapılır.</li>
+    <li><b>heuristic fallback:</b> VeriShield yoksa/başarısızsa kaynak güvenilirliği + sansasyonel dil + sayısal ifade sezgisi kullanılır.</li>
+  </ul>
+  <p>
+    Resmi kaynak (KAP) bildirimleri en az 0.85 güvenilirlikle başlatılır. Heuristic skor
+    0.05–0.95 aralığına kırpılır.
+  </p>
+
+  <h2>10.6 Etkin haber değeri</h2>
+  <div class="formula">
+    <span class="lbl">NewsSignal.news_value</span>
+    news_value = |polarity| · confidence · credibility
+  </div>
+  <p>
+    Füzyonda haber düzeltmesi tarih bazında gruplanmış <code>NewsSignal</code> listesiyle
+    yapılır. Haberin yönü, o günün anormal getirisiyle karşılaştırılır: aynı yön → onaylayıcı;
+    ters yön → çelişen. Düşük polarite (|p| &lt; 0.05) olan haberler dikkate alınmaz.
+  </p>
+
+  <h2>10.7 Veri kalitesi ve riskler</h2>
+  <ul>
+    <li>RSS başlıkları kısa olabilir; tam metin analizi yapılmaz, yanlış polarite riski vardır.</li>
+    <li>Şirket adı eşleştirmesi yanlış pozitif üretebilir (ör. genel kelime içeren marka adları).</li>
+    <li>Haber zaman damgası ile işlem günü birebir örtüşmeyebilir; gruplama normalize edilmiş tarihle yapılır.</li>
+    <li>VeriShield gömülü modu ilk çağrıda model/DB hazırlığı nedeniyle yavaş olabilir.</li>
+  </ul>
+</section>
+
+<section class="sec owner-kerem" id="p11">
+  <div class="sec-head">
+    <div class="secno">Bölüm 11 · Kerem Taha Yurtlu</div>
+    <h1>Açıklanabilirlik Katmanı ve Sinyal Kataloğu <span class="badge">Kerem Taha</span></h1>
+    <div class="owner-line">Sorumlu: <b>Kerem Taha Yurtlu</b> · <code>src/mars/explain.py</code> + arayüz entegrasyonu</div>
+  </div>
+
+  <h2>11.1 Tasarım hedefi</h2>
+  <p>
+    Açıklama katmanının hedefi, istatistik bilmeyen bir okuyucunun tek başına skoru
+    anlayabilmesidir. Her skoru artıran sinyal üç katmanda anlatılır:
+  </p>
+  <ol>
+    <li><b>Neyi ölçtüğü:</b> "Endeksten kopma — hisse genel piyasadan ayrıştı mı?"</li>
+    <li><b>O gün ne olduğu:</b> gerçek sayıyla, ör. "Hisse, endeksin hareketiyle açıklanamayan %+9.2 fazladan getiri üretti."</li>
+    <li><b>Kaç puan eklediği:</b> "+17.3 puan" (100 üzerinden).</li>
+  </ol>
+  <p>
+    Teknik adlar (MCD, iForest, market model, CLV) parantez içinde sade dille açıklanır.
+    Metinler <code>signal_catalog()</code> üzerinden <b>tek kaynaktan</b> gelir; arayüz, API ve
+    LLM aynı katalogu kullanır. Bu, terim tutarlılığını garantiler.
+  </p>
+
+  <h2>11.2 Sinyal kataloğu</h2>
+  <table>
+    <thead><tr><th>Anahtar</th><th>Kısa ad</th><th>Başlık</th></tr></thead>
+    <tbody>
+      <tr><td><code>index_divergence</code></td><td>Endeksten kopma</td><td>Hisse genel piyasadan ayrıştı mı?</td></tr>
+      <tr><td><code>mahalanobis</code></td><td>Genel anormallik</td><td>Bu gün hissenin alışkanlığından ne kadar farklı?</td></tr>
+      <tr><td><code>isolation_forest</code></td><td>Benzersiz hareket</td><td>Bu gün diğer günlere benziyor mu?</td></tr>
+      <tr><td><code>ml</code></td><td>Öğrenilmiş şüphe</td><td>Geçmiş örneklerden öğrenilen işaret</td></tr>
+      <tr><td><code>volume</code></td><td>İşlem hacmi</td><td>Normalden ne kadar çok alınıp satıldı?</td></tr>
+      <tr><td><code>pump_pattern</code></td><td>Çok günlük desen</td><td>Hareket birkaç gündür mü sürüyor?</td></tr>
+      <tr><td><code>liquidity</code></td><td>Likidite</td><td>Tahta sığ mı, fiyat kolay oynuyor mu?</td></tr>
+      <tr><td><code>volatility</code></td><td>Fiyat oynaklığı</td><td>Fiyat normalden sert mi sıçradı?</td></tr>
+      <tr><td><code>close_location</code></td><td>Kapanış konumu</td><td>Gün nerede kapandı?</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11.3 Sayıya dayalı gerekçeler</h2>
+  <p>
+    <code>detailed_reasons(signal_row, fusion_row)</code> her sinyal için o güne özgü sayısal
+    bir açıklama üretir. Örnekler:
+  </p>
+  <ul>
+    <li>Hacim: "Bugünkü hacim, son ~60 günün normalinin 4.2 adım üstünde."</li>
+    <li>Endeks: "Hisse, endeksle açıklanamayan %+9.2 fazladan getiri üretti (hisse %+9.5, endeks %+0.5)."</li>
+    <li>MCD: "Uymama puanı 0.87 (normalin belirgin şekilde dışında)."</li>
+    <li>CLV: "Gün kapanışı zirveye yakın (kapanış gücü +0.82)."</li>
+    <li>Desen: "Son 5 günün toplam anormal getirisi %+11.4, üst üste 3 gün aynı yönde."</li>
+  </ul>
+
+  <h2>11.4 Bağlam satırı: puan üretmeyen ayar</h2>
+  <p>
+    Tahta bağlamı bir puan kaynağı değildir. Arayüzde ayrı etiketlenir: <b>"puan üretmez, ayar"</b>.
+    Bu satır, likidite sınıfının hacim ve fiyat sinyallerini nasıl etkilediğini açıklar. Bu ayrım,
+    kullanıcının "tahta bağlamı neden +0 puan?" sorusunu önler.
+  </p>
+
+  <h2>11.5 Özet ve LLM</h2>
+  <p>
+    <code>summarize_day()</code> kural tabanlı, deterministik bir özet üretir: skor, risk bandı,
+    en çok katkı veren üç sinyal, günlük getiri ve haber etkisi. LLM yoksa bu özet her zaman
+    görünür. LLM varsa <code>explain_with_llm()</code> sade dilde bir yorum ekler; prompt
+    yalnızca verilen sayıları kullanmayı, tarih/rakam uydurmamayı ve kesin hüküm vermemeyi
+    emreder. <code>clean_completion()</code> think bloklarını, yinelenen cümleleri ve n-gram
+    döngülerini temizler.
+  </p>
+
+  <h2>11.6 Arayüzde kullanım</h2>
+  <p>
+    Analiz sayfasında "Skoru En Çok Artıranlar" kartındaki her madde tıklanabilir; altında
+    gün-özgü <code>detail</code> ve "Bu ne demek?" <code>what</code> metni açılır. Klavye
+    erişimi (Enter/Boşluk) ve <code>aria-expanded</code> desteği vardır. Şelale çubukları
+    +puan değerini gösterir; 25 puan tam genişlik kabul edilir.
+  </p>
+</section>
+
+<section class="sec owner-kerem" id="p12">
+  <div class="sec-head">
+    <div class="secno">Bölüm 12 · Kerem Taha Yurtlu</div>
+    <h1>HTTP API ve Backend Entegrasyonu <span class="badge">Kerem Taha</span></h1>
+    <div class="owner-line">Sorumlu: <b>Kerem Taha Yurtlu</b> · <code>src/mars/api.py</code></div>
+  </div>
+
+  <h2>12.1 Çalıştırma ve mimari</h2>
+<pre>PYTHONPATH=src .venv/bin/uvicorn mars.api:app --port 8010</pre>
+  <p>
+    FastAPI uygulaması, React frontend'in servis katmanıdır. CORS yalnızca yerel geliştirme
+    adreslerine açıktır (<code>localhost:5173</code>, <code>127.0.0.1:5173</code>,
+    <code>localhost:8010</code>). Üretimde <code>frontend/dist</code> varsa SPA aynı sunucudan
+    servis edilir; <code>/api</code> dışındaki bilinmeyen yollar <code>index.html</code>'e düşer.
+  </p>
+
+  <h2>12.2 Uç noktalar</h2>
+  <table>
+    <thead><tr><th>Metot</th><th>Yol</th><th>Amaç</th><th>Girdi</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/api/health</code></td><td>Durum ve sürüm</td><td>—</td></tr>
+      <tr><td>GET</td><td><code>/api/meta</code></td><td>Özellik durumu, varsayılanlar, sepet</td><td>—</td></tr>
+      <tr><td>GET</td><td><code>/api/analyze</code></td><td>Tek hisse tam analizi</td><td><code>ticker</code>, parametreler</td></tr>
+      <tr><td>POST</td><td><code>/api/screener</code></td><td>Sepet taraması</td><td><code>tickers[]</code>, <code>params</code></td></tr>
+      <tr><td>GET</td><td><code>/api/news</code></td><td>Filtrelenmiş RSS haberleri</td><td><code>limit</code></td></tr>
+      <tr><td>POST</td><td><code>/api/explain</code></td><td>Gün açıklaması (LLM/kural)</td><td><code>ticker</code>, <code>date</code>, <code>params</code>, <code>use_llm</code></td></tr>
+      <tr><td>GET</td><td><code>/api/settings</code></td><td>Etkin ayarlar + maskeli sırlar</td><td>—</td></tr>
+      <tr><td>PUT</td><td><code>/api/settings</code></td><td>Ayarları kaydet</td><td><code>SettingsPatch</code></td></tr>
+      <tr><td>GET</td><td><code>/api/settings/models</code></td><td>Sağlayıcı model listesi</td><td>—</td></tr>
+      <tr><td>POST</td><td><code>/api/settings/llm/test</code></td><td>LLM bağlantı testi</td><td>—</td></tr>
+      <tr><td>GET</td><td><code>/api/settings/terms</code></td><td>Kullanım şartları durumu</td><td>—</td></tr>
+      <tr><td>POST</td><td><code>/api/settings/terms/accept</code></td><td>Şartları onayla</td><td><code>version</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>12.3 Analiz yükü</h2>
+  <p>
+    <code>/api/analyze</code> yanıtı frontend'in ihtiyaç duyduğu her şeyi tek pakette döndürür:
+    tarihler, OHLCV, <code>suspicion</code>, <code>suspicion_base</code>,
+    <code>data_confidence</code>, <code>news_factor</code>, <code>log_ret</code>,
+    <code>abnormal_ret</code>, <code>car5</code>, <code>clv</code>, tüm <code>sig_*</code> ve
+    <code>contrib_*</code> serileri, tahta bağlamı, haberler, özet, şelale, sinyal kataloğu ve
+    gerekçeler. NaN değerler JSON için <code>null</code>'a çevrilir.
+  </p>
+
+  <h2>12.4 Screener</h2>
+  <p>
+    Her ticker için analiz çalıştırılır; son günün skoru, getirisi, anormal getirisi, en etkili
+    sinyali, likidite sınıfı ve haber sayısı döndürülür. Hatalı ticker'lar <code>errors</code>
+    listesinde toplanır; tüm istek düşmez. Sonuçlar skora göre azalan sıralanır. <b>İlk tarama</b>
+    veri indirdiği için yavaştır; sonrakiler cache'den hızlıdır.
+  </p>
+
+  <h2>12.5 Explain</h2>
+  <p>
+    Belirtilen tarih (veya son işlem günü) için gerekçeler üretilir. <code>use_llm=true</code> ve
+    LLM etkinse LLM yorumu eklenir; LLM yoksa <code>llm_backend="kural-tabanlı"</code> döner.
+    EVREN sağlayıcısı kullanım şartları onayı isterse <code>409</code> ve açıklayıcı mesaj
+    döndürülür. Tarih veri setinde yoksa <code>400</code> döner.
+  </p>
+
+  <h2>12.6 Ayarlar ve sır yönetimi</h2>
+  <p>
+    <code>PUT /api/settings</code> yalnızca bilinen alanları kabul eder; bilinmeyenler yok
+    sayılır. API anahtarı boş gönderilirse mevcut anahtar korunur. Yanıtlarda anahtar
+    <code>••••••{son4}</code> biçiminde maskelenir. Ayarlar
+    <code>data/settings.local.json</code> dosyasına yazılır; bu dosya <code>.gitignore</code>
+    içindedir. Sağlayıcı değiştirildiğinde boş base URL, sağlayıcının varsayılanıyla doldurulur.
+  </p>
+
+  <h2>12.7 Önbellek</h2>
+  <p>
+    <code>TTLCache</code> thread-safe, basit bir sözlüktür. Analiz/açıklama cache'i 900 saniye,
+    haber cache'i 600 saniyedir; en fazla 128 öğe tutulur, dolduğunda en eski atılır. Ayarlar
+    değiştiğinde tüm cache temizlenir. Cache anahtarı ticker + parametrelerin JSON'udur; bu
+    nedenle parametre değişikliği doğru biçimde yeni hesaplama tetikler.
+  </p>
+
+  <h2>12.8 Hata kodları</h2>
+  <table>
+    <thead><tr><th>Kod</th><th>Durum</th><th>Örnek</th></tr></thead>
+    <tbody>
+      <tr><td>400</td><td>Geçersiz istek</td><td>Aranan tarih veri setinde yok</td></tr>
+      <tr><td>404</td><td>Bulunamadı</td><td>Bilinmeyen <code>/api</code> yolu</td></tr>
+      <tr><td>409</td><td>Çatışma</td><td>LLM kullanım şartları onaylanmamış</td></tr>
+      <tr><td>502</td><td>Dış servis hatası</td><td>Analiz başarısız, model listesi alınamadı</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec owner-kerem" id="p13">
+  <div class="sec-head">
+    <div class="secno">Bölüm 13 · Kerem Taha Yurtlu</div>
+    <h1>React Terminal Arayüzü <span class="badge">Kerem Taha</span></h1>
+    <div class="owner-line">Sorumlu: <b>Kerem Taha Yurtlu</b> · <code>frontend/src/</code></div>
+  </div>
+
+  <h2>13.1 Teknoloji ve yapı</h2>
+  <p>
+    Frontend React 18 + TypeScript + Vite üzerine kuruludur. Grafikler için TradingView
+    <code>lightweight-charts</code>, yönlendirme için <code>react-router-dom</code> kullanılır.
+    Tasarım dili siyah + amber finans terminali estetiğidir; koyu/açık tema desteklenir.
+    Strict TypeScript derlemesi <code>npm run build</code> ile yapılır.
+  </p>
+  <table>
+    <thead><tr><th>Dosya</th><th>Rol</th></tr></thead>
+    <tbody>
+      <tr><td><code>main.tsx</code></td><td>Router, tema başlatma, AppProvider</td></tr>
+      <tr><td><code>state.tsx</code></td><td>Global <code>ticker</code> ve <code>params</code> state'i</td></tr>
+      <tr><td><code>api.ts</code></td><td>Tip tanımları ve fetch sarmalayıcıları</td></tr>
+      <tr><td><code>components/Layout.tsx</code></td><td>Sidebar, topbar, arama, tema anahtarı</td></tr>
+      <tr><td><code>components/ui.tsx</code></td><td>Card, Pill, ScoreBar, Spinner, ErrorBox</td></tr>
+      <tr><td><code>theme.css</code></td><td>Tasarım tokenları, tüm bileşen stilleri</td></tr>
+      <tr><td><code>pages/*</code></td><td>Screener, Analysis, News, Explain, Settings</td></tr>
+    </tbody>
+  </table>
+
+  <h2>13.2 Sayfalar ve rotalar</h2>
+  <table>
+    <thead><tr><th>Rota</th><th>Sayfa aralığı</th><th>İçerik</th></tr></thead>
+    <tbody>
+      <tr><td><code>/screener</code></td><td>Şüpheli Hisseler</td><td>52 hisselik sepet taraması, sıralanabilir tablo, CSV indirme</td></tr>
+      <tr><td><code>/analysis</code></td><td>Hisse Analizi</td><td>Mum + hacim + şüphe grafiği, 6 KPI, sinyal şelalesi, gün seçimi, haberler, parametre paneli</td></tr>
+      <tr><td><code>/news</code></td><td>Haber Akışı</td><td>Filtrelenmiş RSS kartları; kategori, ticker, polarite ve güvenilirlik rozetleri</td></tr>
+      <tr><td><code>/explain</code></td><td>LLM Açıklama</td><td>Gün seçimi, LLM yorumu, kural tabanlı gerekçeler</td></tr>
+      <tr><td><code>/settings</code></td><td>Ayarlar</td><td>LLM sağlayıcı/anahtar, RSS, motor varsayılanları, VeriShield</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Not: README'de "6 sayfa" ifadesi geçse de güncel navigasyonda 5 rota vardır; parametreler Analiz sayfası içinde <code>ParamsPanel</code> olarak yer alır.</p>
+
+  <h2>13.3 State ve veri akışı</h2>
+  <p>
+    <code>AppContext</code>, seçili <code>ticker</code> ve <code>params</code> değerlerini tüm
+    sayfalara taşır. Navbar'daki arama kutusu ticker'ı büyük harfe çevirir, <code>.IS</code>
+    yoksa ekler ve Analiz sayfasına yönlendirir. Parametre panelindeki her değişiklik
+    <code>params</code> state'ini günceller; Analiz ve Screener sayfaları bu değişikliği
+    <code>useEffect</code> ile yeni istek olarak tetikler. API çağrıları <code>api.ts</code>
+    içindeki tipli fetch fonksiyonlarıyla yapılır.
+  </p>
+
+  <h2>13.4 Grafik katmanı</h2>
+  <p>
+    Analiz sayfasında iki <code>lightweight-charts</code> örneği oluşturulur: üstte mum + hacim,
+    altta şüphe alanı. İki grafiğin zaman ekseni <code>subscribeVisibleLogicalRangeChange</code>
+    ile iki yönlü senkronize edilir. Grafiğe tıklanınca tarih çözülür ve o güne ait gerekçeler
+    <code>/api/explain</code> (<code>use_llm=false</code>) ile getirilir. Şüphe grafiğinde 35 ve
+    65 puan yatay eşik çizgileri vardır. Renkler tema ile uyumludur; mumlar yeşil/kırmızı,
+    şüphe alanı amberdir.
+  </p>
+
+  <h2>13.5 Tema ve tasarım tokenları</h2>
+  <p>
+    Tema <code>localStorage</code> içinde <code>mars.theme</code> anahtarında saklanır. Kök
+    elemana <code>data-theme</code> özniteliği yazılır; CSS değişkenleri buna göre değişir.
+    Koyu tema siyah zemin + amber vurgu, açık tema kırık beyaz + koyu amber kullanır. Tüm
+    sayfalar tema duyarlıdır; grafik paletleri de <code>PALETTES</code> sabitiyle tema ile
+    senkronize edilir.
+  </p>
+
+  <h2>13.6 Erişilebilirlik ve UX</h2>
+  <ul>
+    <li>Sinyal maddeleri <code>role="button"</code>, <code>tabIndex=0</code> ve <code>aria-expanded</code> ile klavye erişimine açıktır.</li>
+    <li>Yükleniyor, hata ve boş durum bileşenleri (<code>Spinner</code>, <code>ErrorBox</code>, empty state) tutarlıdır.</li>
+    <li>Renk tek başına anlam taşımaz; skor yanında sayısal değer ve metin etiketi bulunur.</li>
+    <li>Tablolar sıralanabilir; CSV indirme istemci tarafında üretilir.</li>
+  </ul>
+
+  <h2>13.7 Build ve servis</h2>
+<pre>cd frontend
+npm install
+npm run build     # tsc -b && vite build → frontend/dist
+npm run dev       # http://localhost:5173</pre>
+  <p>
+    Üretimde <code>frontend/dist</code> dizini FastAPI tarafından servis edilir; ayrı bir web
+    sunucusu gerekmez. Geliştirme modunda Vite 5173 portunda çalışır ve API'ye göreli
+    <code>/api</code> çağrıları yapar; bu nedenle geliştirme sırasında proxy veya aynı origin
+    yapılandırması gerekebilir.
+  </p>
+</section>
+
+<section class="sec owner-kerem" id="p14">
+  <div class="sec-head">
+    <div class="secno">Bölüm 14 · Kerem Taha Yurtlu</div>
+    <h1>CLI ve Streamlit Alternatifi <span class="badge">Kerem Taha</span></h1>
+    <div class="owner-line">Sorumlu: <b>Kerem Taha Yurtlu</b> · <code>src/mars/cli.py</code>, <code>app.py</code></div>
+  </div>
+
+  <h2>14.1 CLI</h2>
+<pre>PYTHONPATH=src .venv/bin/python -m mars.cli THYAO.IS
+PYTHONPATH=src .venv/bin/python -m mars.cli THYAO.IS --json
+PYTHONPATH=src .venv/bin/python -m mars.cli THYAO.IS --no-network</pre>
+  <p>
+    CLI, pipeline'ı doğrudan çalıştırır; son işlem gününün skorunu, veri güvenini, şelaleyi ve
+    sade özeti yazdırır. <code>--json</code> makine okunabilir çıktı verir; <code>--no-network</code>
+    yalnızca cache ile çalışır. <code>mars-pipeline</code> giriş noktası
+    <code>pyproject.toml</code> içinde tanımlıdır.
+  </p>
+
+  <h2>14.2 Streamlit alternatifi</h2>
+<pre>PYTHONPATH=src .venv/bin/streamlit run app.py</pre>
+  <p>
+    <code>app.py</code> hızlı demo için dört sekmeli bir Streamlit arayüzü sunar: Şüpheli
+    Hisseler, Hisse Analizi, Haber Akışı ve LLM Açıklama. Gerçek ve sentetik mod desteklenir;
+    sentetik modda sepet taraması yapılmaz. Plotly mum grafiği, şelale grafiği ve detaylı
+    gerekçeler içerir. React arayüzü birincil üretim arayüzüdür; Streamlit yedek/demo yoludur.
+  </p>
+
+  <h2>14.3 İki arayüzün karşılaştırması</h2>
+  <table>
+    <thead><tr><th>Özellik</th><th>React + FastAPI</th><th>Streamlit</th></tr></thead>
+    <tbody>
+      <tr><td>Amaç</td><td>Birincil terminal arayüzü</td><td>Hızlı demo / yedek</td></tr>
+      <tr><td>Sayfa yapısı</td><td>5 rota + parametre paneli</td><td>4 sekme + sidebar</td></tr>
+      <tr><td>Grafik</td><td>lightweight-charts, senkron mum/hacim/şüphe</td><td>Plotly</td></tr>
+      <tr><td>Tema</td><td>Koyu/açık, kalıcı tercih</td><td>Koyu terminal teması</td></tr>
+      <tr><td>Dağıtım</td><td>Tek Uvicorn süreci (SPA dahil)</td><td>Ayrı Streamlit süreci</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec owner-kerem" id="p15">
+  <div class="sec-head">
+    <div class="secno">Bölüm 15 · Kerem Taha Yurtlu</div>
+    <h1>Konfigürasyon, Kurulum ve Dağıtım <span class="badge">Kerem Taha</span></h1>
+    <div class="owner-line">Sorumlu: <b>Kerem Taha Yurtlu</b> · <code>.env</code>, <code>pyproject.toml</code>, <code>settings_store.py</code></div>
+  </div>
+
+  <h2>15.1 Kurulum</h2>
+<pre>python3.12 -m venv .venv
+.venv/bin/pip install -e ".[all]"
+cp .env.example .env
+git submodule update --init --depth 1
+PYTHONPATH=src .venv/bin/uvicorn mars.api:app --port 8010
+cd frontend &amp;&amp; npm install &amp;&amp; npm run build</pre>
+  <p>
+    Python 3.12 gerekir. <code>.[all]</code> extra'sı UI, NLP ve test bağımlılıklarını getirir.
+    VeriShield gömülü modu için submodule çekilmelidir; yoksa heuristic fallback devreye girer.
+  </p>
+
+  <h2>15.2 Ayar önceliği</h2>
+  <div class="formula">
+    <span class="lbl">Öncelik (düşükten yükseğe)</span>
+    Kod varsayılanı → .env → data/settings.local.json (arayüz)<br>
+    API isteği parametreleri yalnızca o istek için geçerlidir.
+  </div>
+  <p>
+    <code>load_settings()</code> önce <code>.env</code> dosyasını okur (mevcut ortam değişkenlerini
+    ezmeden), sonra <code>settings.local.json</code> içindeki kullanıcı ayarlarını uygular.
+    API anahtarı yalnızca yerel JSON'da tutulur ve git dışındadır; API yanıtlarında maskelenir.
+  </p>
+
+  <h2>15.3 Ortam değişkenleri</h2>
+  <table>
+    <thead><tr><th>Değişken</th><th>Varsayılan</th><th>Açıklama</th></tr></thead>
+    <tbody>
+      <tr><td><code>MARS_DATA_DIR</code></td><td><code>data</code></td><td>Veri ve ayar dizini</td></tr>
+      <tr><td><code>MARS_CACHE_TTL_HOURS</code></td><td>12</td><td>Parquet cache ömrü</td></tr>
+      <tr><td><code>MARS_LOOKBACK_DAYS</code></td><td>400</td><td>Analiz geçmişi</td></tr>
+      <tr><td><code>MARS_BENCHMARK_TICKER</code></td><td><code>XU100.IS</code></td><td>Endeks</td></tr>
+      <tr><td><code>MARS_MAD_SCALE</code></td><td>1.4826</td><td>MAD normalizasyon katsayısı</td></tr>
+      <tr><td><code>MARS_IFOREST_TREES</code></td><td>200</td><td>Ağaç sayısı</td></tr>
+      <tr><td><code>MARS_IFOREST_CONTAMINATION</code></td><td>0.02</td><td>Beklenen anomali oranı</td></tr>
+      <tr><td><code>MARS_ROLLING_WINDOW</code></td><td>60</td><td>Kısa pencere</td></tr>
+      <tr><td><code>MARS_ESTIMATION_WINDOW</code></td><td>120</td><td>Market model penceresi</td></tr>
+      <tr><td><code>MARS_VERISHIELD_ENABLED</code></td><td>true</td><td>Güvenilirlik motoru</td></tr>
+      <tr><td><code>MARS_VERISHIELD_MODE</code></td><td>embedded</td><td>embedded | http</td></tr>
+      <tr><td><code>MARS_VERISHIELD_BASE_URL</code></td><td><code>http://localhost:8000</code></td><td>HTTP modu adresi</td></tr>
+      <tr><td><code>MARS_RSS_ENABLED</code></td><td>true</td><td>Haber akışı</td></tr>
+      <tr><td><code>MARS_RSS_FEEDS</code></td><td>BloombergHT, CNN Türk</td><td>Virgülle ayrılmış akışlar</td></tr>
+      <tr><td><code>MARS_RSS_MAX_ITEMS</code></td><td>60</td><td>Haber üst sınırı</td></tr>
+      <tr><td><code>MARS_ML_ENABLED</code></td><td>true</td><td><code>sig_ml</code> kullanımı</td></tr>
+      <tr><td><code>MARS_SENTIMENT_BACKEND</code></td><td>auto</td><td>auto | bert | lexicon</td></tr>
+      <tr><td><code>MARS_SENTIMENT_MODEL</code></td><td><code>savasy/bert-base-turkish-sentiment-cased</code></td><td>BERT modeli</td></tr>
+      <tr><td><code>MARS_LLM_ENABLED</code></td><td>false (kod) / true (.env örneği)</td><td>LLM açıklaması</td></tr>
+      <tr><td><code>MARS_LLM_PROVIDER</code></td><td>ollama</td><td>ollama | evren | openai | custom</td></tr>
+      <tr><td><code>MARS_LLM_BASE_URL</code></td><td><code>http://localhost:11434/v1</code></td><td>OpenAI-uyumlu uç</td></tr>
+      <tr><td><code>MARS_LLM_MODEL</code></td><td><code>qwen2.5:3b-instruct</code></td><td>Model adı</td></tr>
+      <tr><td><code>MARS_LLM_API_KEY</code></td><td>boş</td><td>Uzak sağlayıcı anahtarı</td></tr>
+      <tr><td><code>MARS_LLM_TIMEOUT</code></td><td>180</td><td>Saniye</td></tr>
+      <tr><td><code>MARS_LLM_THINKING</code></td><td>false</td><td>Reasoning modu</td></tr>
+      <tr><td><code>MARS_LLM_MAX_TOKENS</code></td><td>1024</td><td>Yanıt sınırı</td></tr>
+      <tr><td><code>MARS_LLM_TEMPERATURE</code></td><td>0.3</td><td>Yaratıcılık</td></tr>
+      <tr><td><code>MARS_NEWS_PENALTY_STRENGTH</code></td><td>0.35</td><td>Haber düzeltme gücü</td></tr>
+      <tr><td><code>MARS_TAHTA_MODULATION</code></td><td>1.0</td><td>Likidite modülasyonu</td></tr>
+    </tbody>
+  </table>
+
+  <h2>15.4 Bağımlılık notu</h2>
+  <div class="callout warn">
+    <b>Bakım notu.</b> <code>fastapi</code> ve <code>uvicorn</code>, mevcut
+    <code>pyproject.toml</code> ve <code>requirements.txt</code> dosyalarında açıkça
+    listelenmemiştir. Temiz bir kurulumda API'yi çalıştırmak için
+    <code>pip install fastapi uvicorn</code> gerekebilir. Bu, dağıtım öncesi düzeltilmelidir.
+  </div>
+
+  <h2>15.5 Dağıtım kontrol listesi</h2>
+  <ul>
+    <li>Python 3.12 sanal ortamı ve bağımlılıklar kuruldu mu?</li>
+    <li><code>.env</code> kopyalandı mı; sırlar git dışında mı?</li>
+    <li>VeriShield submodule çekildi mi; değilse fallback kabul edildi mi?</li>
+    <li><code>frontend/dist</code> üretim derlemesi güncel mi?</li>
+    <li>Uvicorn 8010 portunda; CORS adresleri doğru mu?</li>
+    <li>İlk sepet taraması için veri cache'i ısıtıldı mı?</li>
+    <li>ML artefaktı ve <code>mars_ml.json</code> mevcut mu?</li>
+  </ul>
+</section>
+
+<section class="sec owner-mehmet" id="p16">
+  <div class="sec-head">
+    <div class="secno">Bölüm 16 · Mehmet Efe Aytaş</div>
+    <h1>Test ve Deney Protokolü <span class="badge">Mehmet Efe</span></h1>
+    <div class="owner-line">Sorumlu: <b>Mehmet Efe Aytaş</b> · <code>tests/</code>, <code>scripts/run_experiments.py</code></div>
+  </div>
+
+  <h2>16.1 Test felsefesi</h2>
+  <p>
+    Testler ağ erişimi gerektirmeyecek şekilde tasarlanmıştır; sentetik veri ve küçük örneklemler
+    kullanılır. Amaç yalnızca regresyonu yakalamak değil, aynı zamanda <b>nedensellik</b>,
+    <b>aralık sınırları</b> ve <b>eksik veri davranışı</b> gibi tasarım sözleşmelerini
+    doğrulamaktır.
+  </p>
+<pre>PYTHONPATH=src .venv/bin/python -m pytest</pre>
+
+  <h2>16.2 Test kategorileri</h2>
+  <table>
+    <thead><tr><th>Dosya</th><th>Kapsam</th><th>Test sayısı</th></tr></thead>
+    <tbody>
+      <tr><td><code>test_features.py</code></td><td>Robust z, log getiri, nedensellik, özellik sütunları</td><td>5</td></tr>
+      <tr><td><code>test_anomaly.py</code></td><td>MCD, iForest, squash, market model beta, rolling AR, EVT, BOCPD</td><td>8</td></tr>
+      <tr><td><code>test_fusion.py</code></td><td>Ağırlık normalizasyonu, katkı toplamı, D-S, haber etkisi</td><td>8</td></tr>
+      <tr><td><code>test_pipeline.py</code></td><td>Sinyal aralığı, enjeksiyon ayrımı, veri güveni, subtle senaryo</td><td>5</td></tr>
+      <tr><td><code>test_news.py</code></td><td>Lexicon, olumsuzlama, fallback, heuristic güvenilirlik</td><td>8</td></tr>
+      <tr><td><code>test_news_filter.py</code></td><td>Borsa dışı eleme, şirket adı eşleşmesi, kod duyarlılığı</td><td>6</td></tr>
+      <tr><td><code>test_explain_catalog.py</code></td><td>Katalog kapsamı, sade başlıklar, gerekçe sıralaması, bağlam satırı</td><td>8</td></tr>
+      <tr><td><code>test_llm_clean.py</code></td><td>Think bloğu, tekrar temizliği, cümle sınırı, prompt kuralı</td><td>6</td></tr>
+      <tr><td><code>test_settings_store.py</code></td><td>Override kaydı, bilinmeyen alan, sır koruma, maskeleme</td><td>8</td></tr>
+      <tr><td><code>test_ml_rss_cache.py</code></td><td>RSS parse, ticker eşleme, cache kapsam/union, ML eğitim/tahmin</td><td>9</td></tr>
+      <tr><td><code>test_api.py</code></td><td>Health, meta şeması, parametre dönüşümü, hata kodları</td><td>5</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Toplam 89 test. Sayılar mevcut kod tabanındaki <code>def test_*</code> tanımlarına göre sayılmıştır.</p>
+
+  <h2>16.3 Kritik test örnekleri</h2>
+  <ul>
+    <li><b>Nedensellik:</b> rolling AR ve rolling robust z testleri, gelecekteki bir değerin geçmiş sinyali değiştirmediğini doğrular.</li>
+    <li><b>Katkı toplamı:</b> <code>contrib_*</code> toplamının <code>suspicion_base</code> ile eşleşmesi test edilir.</li>
+    <li><b>Haber etkisi:</b> aynı yöndeki güvenilir haberin şüpheyi düşürdüğü doğrulanır.</li>
+    <li><b>Cache kapsamı:</b> kapsamayan cache reddedilir; union yazma eski veriyi korur.</li>
+    <li><b>ML roundtrip:</b> eğitim, kaydetme, yükleme ve tahmin aynı sonucu verir.</li>
+  </ul>
+
+  <h2>16.4 Deney protokolü</h2>
+  <p>
+    <code>scripts/run_experiments.py</code> üç senaryo için baseline, ağırlıklı MARS ve D-S
+    yöntemlerini karşılaştırır; ablation ve stres testi tablolarını üretir ve
+    <code>docs/results.md</code> dosyasına yazar. Baseline, tek başına <code>sig_volume</code>
+    değeridir; bu, "tekil eşik yeterli mi?" sorusunun kontrol grubudur.
+  </p>
+  <table>
+    <thead><tr><th>Senaryo</th><th>Enjeksiyon</th><th>Amaç</th></tr></thead>
+    <tbody>
+      <tr><td><code>pump</code></td><td>Getiri +%6–12, hacim ×4–8</td><td>Belirgin manipülasyon benzeri sıçrama</td></tr>
+      <tr><td><code>news_legit</code></td><td>Getiri +%5–10, hacim ×1.8–2.6</td><td>Meşru haber hareketi; yanlış pozitif kontrolü</td></tr>
+      <tr><td><code>subtle</code></td><td>Getiri +%3–7, hacim ×1.2–1.8</td><td>Sığ tahtada ince hareket; çok boyutlu üstünlük</td></tr>
+    </tbody>
+  </table>
+
+  <h2>16.5 Yeniden üretim komutları</h2>
+<pre># Deneyler ve docs/results.md
+PYTHONPATH=src .venv/bin/python scripts/run_experiments.py
+
+# ML eğitimi (varsayılan 40 seed)
+PYTHONPATH=src .venv/bin/python scripts/train_ml.py --seeds 30
+
+# Testler
+PYTHONPATH=src .venv/bin/python -m pytest</pre>
+  <div class="callout">
+    <b>Tekrarlanabilirlik.</b> Sentetik üretici ve modeller sabit <code>random_state</code> /
+    seed kullanır. Ancak farklı kütüphane sürümleri küçük sayısal farklar üretebilir; sonuçlar
+    rapordaki tarih ve sürüm bilgisiyle birlikte yorumlanmalıdır.
+  </div>
+</section>
+
+<section class="sec owner-mehmet" id="p17">
+  <div class="sec-head">
+    <div class="secno">Bölüm 17 · Mehmet Efe Aytaş</div>
+    <h1>Deneysel Sonuçlar, Ablation ve Hata Analizi <span class="badge">Mehmet Efe</span></h1>
+    <div class="owner-line">Sorumlu: <b>Mehmet Efe Aytaş</b> · <code>docs/results.md</code>, <code>src/mars/experiments.py</code></div>
+  </div>
+
+  <h2>17.1 Yöntem karşılaştırması</h2>
+  <table>
+    <thead><tr><th>Senaryo</th><th>Baseline AUC</th><th>MARS ağırlıklı AUC</th><th>MARS D-S AUC</th></tr></thead>
+    <tbody>
+      <tr><td><code>pump</code></td><td>1.000</td><td>1.000</td><td>0.986</td></tr>
+      <tr><td><code>news_legit</code></td><td>0.993</td><td>1.000</td><td>0.977</td></tr>
+      <tr><td><code>subtle</code></td><td>0.875</td><td><b>0.974</b></td><td>0.910</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Kritik bulgu: belirgin hacim sıçramalarında tekil eşik yeterlidir. Ancak ince/sığ tahta
+    senaryosunda tekil hacim sinyali zayıflar (AUC 0.875); çok boyutlu MARS füzyonu (AUC 0.974)
+    anlamlı biçimde daha iyi ayrıştırır. Bu, MARS'ın temel motivasyonunu destekler.
+  </p>
+
+  <h2>17.2 Enjeksiyon ve taban ortalamaları</h2>
+  <table>
+    <thead><tr><th>Senaryo</th><th>Yöntem</th><th>Enjeksiyon ort.</th><th>Taban ort.</th></tr></thead>
+    <tbody>
+      <tr><td><code>pump</code></td><td>baseline</td><td>1.0</td><td>0.07</td></tr>
+      <tr><td><code>pump</code></td><td>mars_weighted</td><td>73.2</td><td>15.52</td></tr>
+      <tr><td><code>pump</code></td><td>mars_ds</td><td>100.0</td><td>12.97</td></tr>
+      <tr><td><code>news_legit</code></td><td>mars_weighted</td><td>67.7</td><td>15.47</td></tr>
+      <tr><td><code>subtle</code></td><td>mars_weighted</td><td>48.3</td><td>15.45</td></tr>
+    </tbody>
+  </table>
+
+  <h2>17.3 Ablation: sinyal önem sırası</h2>
+  <table>
+    <thead><tr><th>Sinyal</th><th>Tam skor ort.</th><th>Sinyal çıkarılınca</th><th>Önem (puan)</th></tr></thead>
+    <tbody>
+      <tr><td><code>sig_volume</code></td><td>73.17</td><td>48.18</td><td><b>24.99</b></td></tr>
+      <tr><td><code>sig_index_divergence</code></td><td>73.17</td><td>55.33</td><td>17.84</td></tr>
+      <tr><td><code>sig_mahalanobis</code></td><td>73.17</td><td>58.17</td><td>15.00</td></tr>
+      <tr><td><code>sig_isolation_forest</code></td><td>73.17</td><td>64.26</td><td>8.91</td></tr>
+      <tr><td><code>sig_volatility</code></td><td>73.17</td><td>67.54</td><td>5.64</td></tr>
+      <tr><td><code>sig_liquidity</code></td><td>73.17</td><td>72.39</td><td>0.79</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Hacim, endeks ayrışması ve robust çok değişkenli uzaklık en yüksek katkıyı sağlar; bu,
+    sinyal setinin tasarımını doğrular. Likidite sinyalinin tek başına katkısı düşüktür; ancak
+    tahta modülasyonu ve bağlam olarak önemi yüksektir.
+  </p>
+
+  <h2>17.4 Stres testi</h2>
+  <table>
+    <thead><tr><th>Senaryo</th><th>Yöntem</th><th>AUC</th><th>Enjeksiyon ort.</th><th>Taban ort.</th></tr></thead>
+    <tbody>
+      <tr><td>pump</td><td>baseline</td><td>1.000</td><td>1.0</td><td>0.1</td></tr>
+      <tr><td>pump</td><td>mars_weighted</td><td>1.000</td><td>72.4</td><td>15.1</td></tr>
+      <tr><td>news_legit</td><td>mars_weighted</td><td>1.000</td><td>67.8</td><td>15.2</td></tr>
+      <tr><td>subtle</td><td>mars_weighted</td><td>0.968</td><td>49.3</td><td>15.2</td></tr>
+      <tr><td>subtle</td><td>mars_ds</td><td>0.877</td><td>77.8</td><td>14.3</td></tr>
+    </tbody>
+  </table>
+
+  <h2>17.5 Haber düzeltmesi ve doğrulama</h2>
+  <p>
+    Güvenilir (KAP) pozitif haber, hareketle aynı yönde olduğunda şüpheyi örnekte %18 düşürdü
+    (71.6 → 58.4; haber faktörü 0.81). EVT, sentetik kalın kuyruk (Student-t, df=4) serisinde
+    enjekte edilen −%15 getiriyi 0.98 sinyalle yakaladı (taban ortalama 0.05). BOCPD, 3–4 sigma
+    büyüklüğündeki ortalama kaymalarını (200. gün) 0.94–1.00 olasılıkla tespit etti; 2 sigma
+    kaymayı beklendiği gibi tespit etmedi.
+  </p>
+
+  <h2>17.6 Hata analizi</h2>
+  <table>
+    <thead><tr><th>Hata türü</th><th>Gözlem</th><th>Olası neden</th><th>Azaltma</th></tr></thead>
+    <tbody>
+      <tr><td>Yanlış pozitif</td><td>Meşru haber / sektör hareketi</td><td>Haber polaritesi zayıf, endeks ayrışması yüksek</td><td>Haber güvenilirliği + tahta bağlamı</td></tr>
+      <tr><td>Kaçırma</td><td>Sığ tahtada ince hareket</td><td>Hacim eşiği zayıf</td><td>MCD + CLV + pump deseni</td></tr>
+      <tr><td>Aşırı skor</td><td>D-S füzyonunda 100 doygunluğu</td><td>Kanıt birleşiminin doygunluğu</td><td>Ana yol ağırlıklı füzyon; D-S alternatif</td></tr>
+      <tr><td>Bayat veri</td><td>Kapsam dışı cache</td><td>Farklı tarih aralıkları</td><td>Kapsam kontrolü + force refresh</td></tr>
+      <tr><td>Model iyimserliği</td><td>Yüksek AUC</td><td>Sentetik dağılım aynı</td><td>Gerçek etiketli dış test</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <b>Yorum sınırı.</b> Tüm metrikler sentetik senaryolardan türetilmiştir. Gerçek dünyada
+    doğrulanmış tespit başarısı olarak sunulmamalıdır. Etiketli zemin gerçeği olmadığı için
+    F1/kesinlik/duyarlılık iddia edilmez.
+  </div>
+</section>
+
+<section class="sec owner-ortak" id="p18">
+  <div class="sec-head">
+    <div class="secno">Bölüm 18 · Ortak</div>
+    <h1>Güvenlik, Dürüst Sınırlar, Bakım Notları ve Yol Haritası <span class="badge">Ortak</span></h1>
+    <div class="owner-line">Sorumlu: <b>Tüm ekip</b> · Kapanış ve risk değerlendirmesi</div>
+  </div>
+
+  <h2>18.1 Güvenlik modeli</h2>
+  <ul>
+    <li>Uygulama yerel kullanım için tasarlanmıştır; kimlik doğrulama yoktur. Genel internete açık dağıtımda ters proxy + auth eklenmelidir.</li>
+    <li>CORS yalnızca yerel adreslere açıktır.</li>
+    <li>API anahtarı yanıtlarda maskelenir; <code>settings.local.json</code> git dışıdır.</li>
+    <li>Dış çağrılar (yfinance, RSS, VeriShield, LLM) zaman aşımlıdır; hata durumunda fallback vardır.</li>
+    <li>LLM prompt'u kullanıcı verisini dış sağlayıcıya gönderebilir; yerel Ollama gizlilik açısından tercih edilmelidir.</li>
+  </ul>
+
+  <h2>18.2 Dürüst sınırlar</h2>
+  <ul>
+    <li>Etiketli zemin gerçeği yoktur; sentetik metrikler gerçek dünya başarısı değildir.</li>
+    <li>Derinlik/emir defteri verisi MVP kapsamı dışıdır (lisanslı veri gerekir).</li>
+    <li>Anomali skoru ≠ manipülasyon kanıtı; hukuki veya yatırım kararı için tek başına kullanılamaz.</li>
+    <li>Haber analizi başlık/özet düzeyindedir; tam metin ve görsel doğrulama yoktur.</li>
+    <li>yfinance lisans/erişim riski; cache ve örnek arşiv yalnızca kısmi azaltma sağlar.</li>
+  </ul>
+
+  <h2>18.3 Bakım notları ve bilinen tutarsızlıklar</h2>
+  <table>
+    <thead><tr><th>Konu</th><th>Mevcut durum</th><th>Öneri</th></tr></thead>
+    <tbody>
+      <tr><td><code>docs/results.md</code></td><td>2026-10-18 12:10 anlık görüntüsü; sonraki v3/ML değişikliklerini tam yansıtmıyor</td><td>Deneyleri yeniden çalıştırıp tarih damgasını güncelle</td></tr>
+      <tr><td>README "6 sayfa"</td><td>Güncel nav 5 rota + <code>ParamsPanel</code></td><td>README'yi 5 sayfa + panel olarak düzelt</td></tr>
+      <tr><td>ML AUC</td><td>v4: 11 özellik, artefakt 0.9927</td><td>Güncel ve tek değer</td></tr>
+      <tr><td>API bağımlılıkları</td><td><code>fastapi</code>/<code>uvicorn</code> bildirilmemiş</td><td><code>pyproject.toml</code> ve <code>requirements.txt</code>'e ekle</td></tr>
+      <tr><td>Test sayısı</td><td>76</td><td>Yeni testlerde bu dokümanı güncelle</td></tr>
+      <tr><td>VeriShield submodule</td><td>Yoksa heuristic fallback</td><td>Kurulum adımında submodule'ü zorunlu kıl veya açıkça opsiyonel belirt</td></tr>
+    </tbody>
+  </table>
+
+  <h2>18.4 Yol haritası</h2>
+  <table>
+    <thead><tr><th>Öncelik</th><th>İş</th><th>Gerekçe</th></tr></thead>
+    <tbody>
+      <tr><td>Yüksek</td><td>Gerçek etiketli vaka seti (SPK/KAP) ile dış doğrulama</td><td>AUC iyimserliğini kırmak</td></tr>
+      <tr><td>Yüksek</td><td>API bağımlılıklarını ve kurulum dokümanını düzeltmek</td><td>Temiz kurulum</td></tr>
+      <tr><td>Orta</td><td>Haber tam metni + görsel doğrulama</td><td>Polarite ve güvenilirlik iyileşmesi</td></tr>
+      <tr><td>Tamamlandı</td><td>EVT/BOCPD sinyalleri füzyona eklendi (v4)</td><td>Kuyruk ve rejim duyarlılığı; 4 yeni test</td></tr>
+      <tr><td>Orta</td><td>Kullanıcı kimlik doğrulaması + dağıtım sertleştirme</td><td>Genel erişim güvenliği</td></tr>
+      <tr><td>Düşük</td><td>SHAP tabanlı sinyal katkısı</td><td>Model açıklanabilirliği</td></tr>
+    </tbody>
+  </table>
+
+  <h2>18.5 Kapanış</h2>
+  <p>
+    MARS, tekil eşik yanılgısına karşı çok boyutlu ve açıklanabilir bir alternatif sunar.
+    Güçlü yönü, her skorun bileşenlerine ayrılabilmesi ve eksik bileşenlerde zarif bozulmasıdır.
+    Zayıf yönü, gerçek etiketli doğrulamanın ve üretim düzeyi güvenlik/servis sertleştirmesinin
+    henüz tamamlanmamış olmasıdır. Bu doküman, mevcut durumun dürüst bir teknik fotoğrafıdır.
+  </p>
+</section>
+
+<section class="sec owner-ortak" id="pa">
+  <div class="sec-head">
+    <div class="secno">Ek A · Ortak</div>
+    <h1>Sinyal, Ağırlık ve Parametre Sözlüğü <span class="badge">Ortak</span></h1>
+    <div class="owner-line">Hızlı başvuru tablosu</div>
+  </div>
+
+  <h2>A.1 Sinyaller</h2>
+  <table>
+    <thead><tr><th>Kod</th><th>Türkçe ad</th><th>Ağırlık anahtarı</th><th>Varsayılan</th></tr></thead>
+    <tbody>
+      <tr><td><code>sig_volume</code></td><td>İşlem hacmi</td><td><code>volume_z</code></td><td>0.18</td></tr>
+      <tr><td><code>sig_index_divergence</code></td><td>Endeksten kopma</td><td><code>index_divergence</code></td><td>0.16</td></tr>
+      <tr><td><code>sig_volatility</code></td><td>Fiyat oynaklığı</td><td><code>volatility</code></td><td>0.10</td></tr>
+      <tr><td><code>sig_mahalanobis</code></td><td>Genel anormallik (MCD)</td><td><code>mahalanobis</code></td><td>0.13</td></tr>
+      <tr><td><code>sig_isolation_forest</code></td><td>Benzersiz hareket (iForest)</td><td><code>isolation_forest</code></td><td>0.08</td></tr>
+      <tr><td><code>sig_liquidity</code></td><td>Likidite</td><td><code>liquidity</code></td><td>0.06</td></tr>
+      <tr><td><code>sig_ml</code></td><td>Öğrenilmiş şüphe (ML)</td><td><code>ml</code></td><td>0.12</td></tr>
+      <tr><td><code>sig_close_location</code></td><td>Kapanış konumu</td><td><code>close_location</code></td><td>0.08</td></tr>
+      <tr><td><code>sig_pump_pattern</code></td><td>Çok günlük desen</td><td><code>pump_pattern</code></td><td>0.09</td></tr>
+    </tbody>
+  </table>
+
+  <h2>A.2 Motor parametreleri</h2>
+  <table>
+    <thead><tr><th>Parametre</th><th>Varsayılan</th><th>Aralık</th><th>Etki</th></tr></thead>
+    <tbody>
+      <tr><td><code>lookback_days</code></td><td>400</td><td>120–1000</td><td>Analiz geçmişi</td></tr>
+      <tr><td><code>rolling_window</code></td><td>60</td><td>20–120</td><td>Normal seviye penceresi</td></tr>
+      <tr><td><code>estimation_window</code></td><td>120</td><td>60–250</td><td>Market model penceresi</td></tr>
+      <tr><td><code>iforest_trees</code></td><td>200</td><td>50–500</td><td>iForest ağaç sayısı</td></tr>
+      <tr><td><code>iforest_contamination</code></td><td>0.02</td><td>0.005–0.10</td><td>Beklenen anomali oranı</td></tr>
+      <tr><td><code>news_penalty_strength</code></td><td>0.35</td><td>0–0.60</td><td>Haber düzeltme gücü</td></tr>
+      <tr><td><code>tahta_modulation</code></td><td>1.0</td><td>0–1</td><td>Likidite ağırlık modülasyonu</td></tr>
+    </tbody>
+  </table>
+
+  <h2>A.3 Kısaltmalar</h2>
+  <table>
+    <thead><tr><th>Kısaltma</th><th>Açılım</th></tr></thead>
+    <tbody>
+      <tr><td>AR</td><td>Abnormal Return — anormal getiri</td></tr>
+      <tr><td>CAR</td><td>Cumulative Abnormal Return — kümülatif anormal getiri</td></tr>
+      <tr><td>CLV</td><td>Close Location Value — kapanış konumu</td></tr>
+      <tr><td>MCD</td><td>Minimum Covariance Determinant</td></tr>
+      <tr><td>MAD</td><td>Median Absolute Deviation</td></tr>
+      <tr><td>EVT</td><td>Extreme Value Theory</td></tr>
+      <tr><td>POT</td><td>Peaks Over Threshold</td></tr>
+      <tr><td>GPD</td><td>Generalized Pareto Distribution</td></tr>
+      <tr><td>BOCPD</td><td>Bayesian Online Change-Point Detection</td></tr>
+      <tr><td>BBA</td><td>Basic Belief Assignment</td></tr>
+      <tr><td>DS</td><td>Dempster-Shafer</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec owner-kerem" id="pb">
+  <div class="sec-head">
+    <div class="secno">Ek B · Kerem Taha Yurtlu</div>
+    <h1>API İstek / Yanıt Örnekleri <span class="badge">Kerem Taha</span></h1>
+    <div class="owner-line">Sorumlu: <b>Kerem Taha Yurtlu</b> · Uygulama ve Entegrasyon</div>
+  </div>
+
+  <h2>B.1 Health ve meta</h2>
+<pre>curl http://localhost:8010/api/health
+{"status":"ok","version":"0.1.0"}
+
+curl http://localhost:8010/api/meta
+{
+  "version": "0.1.0",
+  "verishield": true,
+  "ml": {"available": true, "auc": 0.9927, "coefficients": {...}},
+  "llm": {"enabled": true, "available": true, "model": "...", "provider": "ollama"},
+  "rss": {"enabled": true, "feeds": [...]},
+  "basket": ["THYAO.IS", "..."],
+  "defaults": {"params": {...}, "weights": {...}}
+}</pre>
+
+  <h2>B.2 Analiz</h2>
+<pre>curl "http://localhost:8010/api/analyze?ticker=THYAO.IS&amp;lookback=400&amp;rolling=60"
+{
+  "ticker": "THYAO.IS",
+  "data_source": "cache",
+  "dates": ["2025-01-02", "..."],
+  "suspicion": [12.4, 18.1, ...],
+  "signals": {"sig_volume": [...], "...": [...]},
+  "contributions": {"contrib_sig_volume": [...], "...": [...]},
+  "tahta_prior": 0.21,
+  "liquidity_tier": "çok likit",
+  "summary": "2026-10-16 için şüphe skoru 41/100 ...",
+  "waterfall": [{"signal": "Endeksten kopma", "points": 17.3, "...": "..."}],
+  "reasons": [{"key": "index_divergence", "detail": "...", "what": "...", "points": 17.3}]
+}</pre>
+
+  <h2>B.3 Screener</h2>
+<pre>curl -X POST http://localhost:8010/api/screener \
+  -H "Content-Type: application/json" \
+  -d '{"tickers":["THYAO.IS","GARAN.IS"],"params":{"lookback":400}}'
+{
+  "rows": [
+    {"ticker":"THYAO.IS","suspicion":12.4,"top_signal":"İşlem hacmi","top_points":4.1,...}
+  ],
+  "errors": []
+}</pre>
+
+  <h2>B.4 Açıklama</h2>
+<pre>curl -X POST http://localhost:8010/api/explain \
+  -H "Content-Type: application/json" \
+  -d '{"ticker":"THYAO.IS","date":"2026-10-16","use_llm":false}'
+{
+  "ticker": "THYAO.IS",
+  "date": "2026-10-16",
+  "suspicion": 41.7,
+  "data_confidence": 100.0,
+  "summary": "...",
+  "reasons": [...],
+  "llm": null,
+  "llm_backend": "kural-tabanlı",
+  "llm_error": "LLM kapali."
+}</pre>
+
+  <h2>B.5 Ayar kaydı</h2>
+<pre>curl -X PUT http://localhost:8010/api/settings \
+  -H "Content-Type: application/json" \
+  -d '{"llm_enabled":true,"llm_provider":"ollama","llm_model":"qwen2.5:3b-instruct"}'
+{
+  "current": {"llm_enabled": true, "llm_provider": "ollama", "...": "..."},
+  "llm_available": true
+}</pre>
+</section>
+
+<section class="sec owner-ali" id="pc">
+  <div class="sec-head">
+    <div class="secno">Ek C · Ali Talip Semiz</div>
+    <h1>Formül Özeti <span class="badge">Ali Talip</span></h1>
+    <div class="owner-line">Sorumlu: <b>Ali Talip Semiz</b> · Matematiksel Modelleme</div>
+  </div>
+
+  <h2>C.1 Normalizasyon ve özellikler</h2>
+  <div class="formula">
+    Z<sub>robust</sub> = (x − median(x)) / (1.4826 · MAD(x))<br>
+    s(z) = 1 / (1 + exp(−(z − 3)))<br>
+    log_ret<sub>t</sub> = ln(close<sub>t</sub> / close<sub>t−1</sub>)<br>
+    ILLIQ<sub>t</sub> = |log_ret<sub>t</sub>| / (close<sub>t</sub> · volume<sub>t</sub>) · 10<sup>9</sup><br>
+    CLV<sub>t</sub> = (2·close<sub>t</sub> − high<sub>t</sub> − low<sub>t</sub>) / (high<sub>t</sub> − low<sub>t</sub>)
+  </div>
+
+  <h2>C.2 Anomali</h2>
+  <div class="formula">
+    d² = (x − μ)<sup>T</sup>Σ<sup>−1</sup>(x − μ), &nbsp; μ,Σ = MCD<br>
+    sig_mahalanobis = 1 − P(χ²<sub>m</sub> &gt; d²)<br>
+    AR<sub>t</sub> = R<sub>t</sub> − (α + βR<sub>m,t</sub>)<br>
+    CAR<sub>5,t</sub> = Σ<sub>i=t−4..t</sub> AR<sub>i</sub><br>
+    iForest: s = 2<sup>−E(h(x))/c(n)</sup><br>
+    GPD: P(X−u &gt; y | X&gt;u) = (1 + ξy/σ)<sup>−1/ξ</sup>
+  </div>
+
+  <h2>C.3 Füzyon</h2>
+  <div class="formula">
+    S<sub>t</sub> = 100 · Σ<sub>mevcut j</sub> w<sub>j</sub>A<sub>j,t</sub> / Σ<sub>mevcut j</sub> w<sub>j</sub><br>
+    contrib<sub>j,t</sub> = 100 · w<sub>j</sub>A<sub>j,t</sub> / Σ<sub>mevcut</sub> w<sub>j</sub><br>
+    factor = clip(1 − strength·confirmed + 0.15·contradiction, 0.15, 1.25)<br>
+    S<sub>son</sub> = clip(S<sub>t</sub> · factor, 0, 100)
+  </div>
+
+  <h2>C.4 Tahta modülasyonu</h2>
+  <div class="formula">
+    w<sub>hacim,eff</sub> = w<sub>hacim</sub> · (1 − m·0.65·(1−p))<br>
+    w<sub>amihud,eff</sub> = w<sub>amihud</sub> · (1 − m·0.50·(1−p))
+  </div>
+
+  <h2>C.5 ML</h2>
+  <div class="formula">
+    z = w<sup>T</sup>φ(x) + b &nbsp; (φ: imputer + scaler)<br>
+    sig_ml = σ(z) = 1 / (1 + exp(−z))
+  </div>
+</section>
+
+<section class="sec owner-tamer" id="pd">
+  <div class="sec-head">
+    <div class="secno">Ek D · Tamer Yılmaz</div>
+    <h1>Kaynakça ve Lisans Notları <span class="badge">Tamer</span></h1>
+    <div class="owner-line">Sorumlu: <b>Tamer Yılmaz</b> · Veri ve Araştırma</div>
+  </div>
+
+  <h2>D.1 Akademik kaynaklar</h2>
+  <ol class="small">
+    <li>Chandola, V., Banerjee, A., Kumar, V. (2009). Anomaly detection: A survey. ACM Computing Surveys 41(3).</li>
+    <li>Liu, F. T., Ting, K. M., Zhou, Z. H. (2008). Isolation Forest. IEEE ICDM.</li>
+    <li>Rousseeuw, P. J., Hubert, M. (2011). Robust statistics for outlier detection. WIREs DMKD 1(1).</li>
+    <li>Rousseeuw, P. J. (1984). Least Median of Squares Regression. JASA 79(388).</li>
+    <li>Amihud, Y. (2002). Illiquidity and stock returns. Journal of Financial Markets 5(1).</li>
+    <li>MacKinlay, A. C. (1997). Event Studies in Economics and Finance. Journal of Economic Literature 35(1).</li>
+    <li>Ribeiro, M. T., Singh, S., Guestrin, C. (2016). "Why should I trust you?" ACM SIGKDD.</li>
+    <li>Lundberg, S. M., Lee, S.-I. (2017). A Unified Approach to Interpreting Model Predictions. NeurIPS.</li>
+    <li>Brodersen, K. H. et al. (2015). Inferring causal impact using Bayesian structural time-series models. Annals of Applied Statistics 9(1).</li>
+    <li>Adams, R. P., MacKay, D. J. C. (2007). Bayesian Online Changepoint Detection. arXiv:0710.3742.</li>
+    <li>McNeil, A. J., Frey, R. (2000). Estimation of tail-related risk measures for heteroscedastic financial time series. Journal of Empirical Finance 7(3).</li>
+    <li>Shafer, G. (1976). A Mathematical Theory of Evidence. Princeton University Press.</li>
+    <li>Aggarwal, R. K., Wu, G. (2006). Stock Market Manipulation — Theory and Evidence. Journal of Business 79(4).</li>
+    <li>Khwaja, A. I., Mian, A. (2005). Unchecked Intermediaries: Quantity Manipulation in an Emerging Stock Market. QJE 120(2).</li>
+    <li>SPK (2024). Piyasa Dolandırıcılığı ve Piyasa Bozucu Eylemler Rehberi.</li>
+  </ol>
+
+  <h2>D.2 Lisans özeti</h2>
+  <table>
+    <thead><tr><th>Bileşen</th><th>Lisans</th><th>Not</th></tr></thead>
+    <tbody>
+      <tr><td>MARS</td><td>AGPL-3.0-only</td><td>Kaynak dağıtımında korunmalı</td></tr>
+      <tr><td>VeriShield Core</td><td>AGPL-3.0</td><td>Submodule; telif Mehmet Efe Aytaş</td></tr>
+      <tr><td>yfinance</td><td>Apache-2.0 (paket)</td><td>Veri sağlayıcı şartları ayrıca geçerli</td></tr>
+      <tr><td>RSS içerikleri</td><td>Kaynağa bağlı</td><td>Başlık/özet ve bağlantı kullanımı</td></tr>
+      <tr><td>BERTurk</td><td>Model kartına bağlı</td><td>Varsayılan model kartı kontrol edilmeli</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer-note">
+    Bu doküman MARS v0.1.0 kod tabanından üretilmiştir. Teknik içerik, mevcut uygulamanın
+    davranışını yansıtır. Anomali skoru manipülasyon kanıtı değildir; yatırım tavsiyesi değildir.
+  </div>
+</section>
+
+<!-- CONTINUE -->
+</body>
+</html>

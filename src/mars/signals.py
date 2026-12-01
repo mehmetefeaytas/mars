@@ -12,6 +12,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from .anomaly.changepoint import changepoint_signal
+from .anomaly.evt import fit_pot, tail_exceedance_probability
 from .anomaly.iforest import fit_isolation_forest
 from .anomaly.robust_stats import robust_mahalanobis, robust_zscore, squash_to_unit
 from .anomaly.tahta import liquidity_tier, tahta_prior
@@ -30,6 +32,9 @@ BASE_SIGNAL_COLUMNS = [
     # Manipulasyon deseni etiketleri (v3)
     "sig_close_location",
     "sig_pump_pattern",
+    # Ileri matematik (v4): kuyruk esigi ve rejim kirilmasi
+    "sig_evt",
+    "sig_changepoint",
 ]
 
 # ML modeli egitilmis/kayitliysa eklenir; yoksa sütun yine de vardir (NaN).
@@ -53,6 +58,45 @@ def _squash_series(s: pd.Series, k: float = 1.0) -> pd.Series:
     if mask.any():
         out[mask] = squash_to_unit(robust_zscore(vals[mask]), k=k)
     return pd.Series(out, index=s.index)
+
+
+def evt_tail_signal(
+    log_ret: pd.Series,
+    *,
+    threshold_q: float = 0.90,
+    refit_every: int = 20,
+    min_obs: int = 120,
+) -> pd.Series:
+    """Nedensel EVT/POT kuyruk sinyali (McNeil & Frey, 2000).
+
+    Getirinin MUTLAK degeri uzerinde esik-asan GPD uydurulur; boylece hem
+    pompalama (asiri pozitif) hem cokme (asiri negatif) kuyrugu ayni sinyalle
+    temsil edilir. Her gun icin kosullu asma olasiligi p_kuyruk hesaplanir ve
+    sinyal `a = 1 - p_kuyruk` olarak [0,1] araligina getirilir:
+      * esigin altinda  -> a = 0 (kuyruk sinyali yok)
+      * esigi asan gun   -> p_kuyruk kuculdukce a -> 1
+    GPD her `refit_every` gunde bir YALNIZCA gecmis veriyle yeniden uydurulur;
+    boylece sinyal nedenseldir (gelecek bilgisi sizmaz).
+    """
+    vals = np.abs(log_ret.to_numpy(dtype=float))
+    out = np.full(len(vals), np.nan)
+    fit = None
+    for i in range(len(vals)):
+        causal = i + 1 >= min_obs and (fit is None or i % refit_every == 0)
+        if causal:
+            hist = vals[: i + 1]
+            hist = hist[np.isfinite(hist)]
+            if len(hist) >= min_obs:
+                fit = fit_pot(hist, threshold_q=threshold_q)
+        if fit is None or not np.isfinite(vals[i]):
+            out[i] = 0.0 if fit is not None else np.nan
+            continue
+        if vals[i] <= fit.threshold:
+            out[i] = 0.0
+        else:
+            p_tail = tail_exceedance_probability(vals[i], fit)
+            out[i] = float(np.clip(1.0 - p_tail, 0.0, 1.0))
+    return pd.Series(out, index=log_ret.index, name="sig_evt")
 
 
 def pump_pattern_signal(
@@ -114,6 +158,12 @@ def compute_signals(
     df["sig_volatility"] = _squash_series(df["volatility_z"])
     df["sig_liquidity"] = _squash_series(df["illiquidity_z"])
     df["sig_index_divergence"] = signal_from_ar(df["abnormal_ret"])
+
+    # Ileri matematik: kuyruk esigi (EVT) ve rejim kirilmasi (BOCPD)
+    df["sig_evt"] = evt_tail_signal(df["log_ret"])
+    df["sig_changepoint"] = changepoint_signal(
+        df["log_ret"], hazard=1.0 / float(max(10, settings.estimation_window))
+    )
 
     # Manipulasyon deseni etiketleri (v3)
     df["sig_close_location"] = _squash_series(df["clv_z"])

@@ -50,6 +50,8 @@ const WEIGHT_LABELS: Record<string, string> = {
   ml: "Öğrenilmiş şüphe (ML)",
   close_location: "Kapanış konumu",
   pump_pattern: "Çok günlük desen",
+  evt: "Kuyruk aşımı (EVT)",
+  changepoint: "Rejim kırılması (BOCPD)",
 };
 
 export function ParamsPanel(): JSX.Element {

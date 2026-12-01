@@ -29,7 +29,15 @@ _SIGNAL_TO_WEIGHT = {
     "sig_ml": "ml",
     "sig_close_location": "close_location",
     "sig_pump_pattern": "pump_pattern",
+    "sig_evt": "evt",
+    "sig_changepoint": "changepoint",
 }
+
+
+def prior_vector(weights: FusionWeights) -> np.ndarray:
+    """`FusionWeights`'i normalize ederek `SIGNAL_COLUMNS` sirasinda vektore cevirir."""
+    norm = weights.normalized()
+    return np.array([norm[_SIGNAL_TO_WEIGHT[c]] for c in SIGNAL_COLUMNS])
 
 
 @dataclass
@@ -38,6 +46,16 @@ class CalibrationResult:
     loss: float
     success: bool
 
+    def as_vector(self) -> np.ndarray:
+        """Agirliklari `SIGNAL_COLUMNS` SIRASINDA dondurur.
+
+        `FusionWeights.as_dict()` alan sirasini kullanir; bu, `SIGNAL_COLUMNS`
+        sirasindan FARKLIDIR. `X` matrisi `SIGNAL_COLUMNS` sirasindadir, bu
+        yuzden agirlik vektoru ile kolon indeksi yalnizca bu yontemle guvenle
+        eslestirilebilir.
+        """
+        return np.array([getattr(self.weights, _SIGNAL_TO_WEIGHT[c]) for c in SIGNAL_COLUMNS])
+
 
 def fit_weights(
     signals: np.ndarray,
@@ -45,12 +63,22 @@ def fit_weights(
     *,
     l2: float = 1e-4,
     init: FusionWeights | None = None,
+    shrink: float = 0.0,
 ) -> CalibrationResult:
     """Kisitli agirliklari (sum=1, w>=0) hedefe gore kalibre eder.
+
+    Amac fonksiyonu:
+        J(w) = ||Xw - y||^2 / n + l2*||w||^2 + shrink*||w - w0||^2
+    burada w0 baslangic (uzman) agirliklaridir. `shrink > 0` Tikhonov
+    duzenlilestirmesi olarak calisir: sinyaller arasinda yuksek korelasyon
+    (coklu baglantililik) oldugunda cozumun tek olmamasini engeller ve
+    agirliklari onsele dogru ceker. `shrink = 0` klasik kucuk kareler
+    kalibrasyonudur (kose cozumlere aciktir).
 
     Args:
         signals: (n, k) normalize sinyal matrisi (SIGNAL_COLUMNS sirasiyla).
         target: (n,) hedef skor [0,1] (sentetik/uzman).
+        shrink: onsele dogru cekim katsayisi (0 = kapali).
     """
     X = np.asarray(signals, dtype=float)
     y = np.asarray(target, dtype=float)
@@ -60,10 +88,15 @@ def fit_weights(
 
     w0 = np.array([getattr(init, _SIGNAL_TO_WEIGHT[c]) for c in SIGNAL_COLUMNS]) if init else np.full(X.shape[1], 1.0 / X.shape[1])
     w0 = w0 / w0.sum()
+    prior = w0.copy()
 
     def objective(w: np.ndarray) -> float:
         resid = Xf @ w - y
-        return float(resid @ resid / len(y) + l2 * (w @ w))
+        j = float(resid @ resid / len(y) + l2 * (w @ w))
+        if shrink > 0:
+            d = w - prior
+            j += float(shrink * (d @ d))
+        return j
 
     constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}]
     bounds = [(0.0, 1.0)] * X.shape[1]

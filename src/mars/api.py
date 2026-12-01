@@ -49,6 +49,7 @@ from .news.rss import fetch_all_feeds, news_for_ticker
 from .news.sources import NewsSignal
 from .news.tickers import match_ticker
 from .news.verishield_adapter import verishield_available
+from .signals import SIGNAL_COLUMNS
 from . import ml as ml_module
 from .pipeline import analyze
 
@@ -381,6 +382,11 @@ def meta() -> dict:
         },
         "rss": {"enabled": settings.rss_enabled, "feeds": settings.rss_feeds.split(",")},
         "basket": DEFAULT_BASKET,
+        "signals": {
+            "count": len(SIGNAL_COLUMNS),
+            "columns": list(SIGNAL_COLUMNS),
+        },
+        "weights_source": settings.weights_source,
         "defaults": {
             "params": AnalyzeParams().model_dump(),
             "weights": settings.weights.as_dict(),

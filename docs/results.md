@@ -1,55 +1,60 @@
 # MARS Deneysel Sonuclar
 
-_Uretim: 2026-10-18 12:10_
+_Uretim: 2026-11-30 22:42_
 
 > Not: Metrikler SENTETIK senaryolardan turetilmistir; gercek dunya dogrulanmis tespit basarisi degildir.
 
 
 ## Senaryo: `pump`
 
-| Yontem | AUC | Enjeksiyon ort. | Taban ort. |
-|--------|-----|-----------------|------------|
-| baseline | 1.000 | 1.0 | 0.07 |
-| mars_weighted | 1.000 | 73.2 | 15.52 |
-| mars_ds | 0.986 | 100.0 | 12.97 |
+| Yontem | AUC | %95 GA | Enjeksiyon ort. | Taban ort. |
+|--------|-----|--------|-----------------|------------|
+| baseline | 1.000 | [1.000, 1.000] | 1.0 | 0.07 |
+| mars_weighted | 1.000 | [1.000, 1.000] | 75.2 | 13.66 |
+| mars_ds | 0.990 | [0.987, 0.992] | 100.0 | 3.93 |
 
 ## Senaryo: `news_legit`
 
-| Yontem | AUC | Enjeksiyon ort. | Taban ort. |
-|--------|-----|-----------------|------------|
-| baseline | 0.993 | 0.8 | 0.07 |
-| mars_weighted | 1.000 | 67.7 | 15.47 |
-| mars_ds | 0.977 | 100.0 | 12.53 |
+| Yontem | AUC | %95 GA | Enjeksiyon ort. | Taban ort. |
+|--------|-----|--------|-----------------|------------|
+| baseline | 0.993 | [0.986, 0.996] | 0.8 | 0.07 |
+| mars_weighted | 1.000 | [1.000, 1.000] | 67.8 | 13.40 |
+| mars_ds | 0.980 | [0.962, 0.991] | 98.7 | 3.53 |
 
 ## Senaryo: `subtle`
 
-| Yontem | AUC | Enjeksiyon ort. | Taban ort. |
-|--------|-----|-----------------|------------|
-| baseline | 0.875 | 0.4 | 0.07 |
-| mars_weighted | 0.974 | 48.3 | 15.45 |
-| mars_ds | 0.910 | 84.5 | 15.52 |
+| Yontem | AUC | %95 GA | Enjeksiyon ort. | Taban ort. |
+|--------|-----|--------|-----------------|------------|
+| baseline | 0.875 | [0.829, 0.914] | 0.4 | 0.07 |
+| mars_weighted | 0.977 | [0.955, 0.994] | 50.3 | 13.50 |
+| mars_ds | 0.857 | [0.798, 0.910] | 77.7 | 4.77 |
 
 ## Ablation (pump) — sinyal onem sirasi
 
 | signal               |   full_mean |   ablated_mean |   importance |
 |:---------------------|------------:|---------------:|-------------:|
-| sig_volume           |       73.17 |          48.18 |        24.99 |
-| sig_index_divergence |       73.17 |          55.33 |        17.84 |
-| sig_mahalanobis      |       73.17 |          58.17 |        15    |
-| sig_isolation_forest |       73.17 |          64.26 |         8.91 |
-| sig_volatility       |       73.17 |          67.54 |         5.64 |
-| sig_liquidity        |       73.17 |          72.39 |         0.79 |
+| sig_volume           |       75.16 |          70.76 |         4.4  |
+| sig_mahalanobis      |       75.16 |          71.65 |         3.51 |
+| sig_ml               |       75.16 |          71.99 |         3.17 |
+| sig_index_divergence |       75.16 |          72.58 |         2.57 |
+| sig_isolation_forest |       75.16 |          74.21 |         0.95 |
+| sig_evt              |       75.16 |          74.32 |         0.84 |
+| sig_changepoint      |       75.16 |          75.57 |        -0.41 |
+| sig_pump_pattern     |       75.16 |          75.77 |        -0.61 |
+| sig_liquidity        |       75.16 |          79.09 |        -3.93 |
+| sig_volatility       |       75.16 |          79.97 |        -4.81 |
+| sig_close_location   |       75.16 |          79.97 |        -4.81 |
 
 ## Stres testi (tum senaryolar)
 
 | kind       | method        |   auc |   injections_mean |   baseline_mean |
 |:-----------|:--------------|------:|------------------:|----------------:|
 | pump       | baseline      | 1     |               1   |             0.1 |
-| pump       | mars_weighted | 1     |              72.4 |            15.1 |
-| pump       | mars_ds       | 0.976 |             100   |            14.7 |
+| pump       | mars_weighted | 1     |              74.9 |            13.4 |
+| pump       | mars_ds       | 0.986 |             100   |             4.5 |
 | news_legit | baseline      | 0.996 |               0.8 |             0.1 |
-| news_legit | mars_weighted | 1     |              67.8 |            15.2 |
-| news_legit | mars_ds       | 0.961 |             100   |            15.2 |
+| news_legit | mars_weighted | 1     |              67.9 |            13.2 |
+| news_legit | mars_ds       | 0.985 |             100   |             4.3 |
 | subtle     | baseline      | 0.887 |               0.4 |             0.1 |
-| subtle     | mars_weighted | 0.968 |              49.3 |            15.2 |
-| subtle     | mars_ds       | 0.877 |              77.8 |            14.3 |
+| subtle     | mars_weighted | 0.967 |              50.7 |            13.1 |
+| subtle     | mars_ds       | 0.884 |              82.5 |             4   |

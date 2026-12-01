@@ -6,6 +6,7 @@ sir tutulmaz. Varsayilanlar makul ve tek makinede calisacak sekilde secildi.
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -57,15 +58,17 @@ class FusionWeights:
     ve agirlik otomatik olarak mevcut sinyallere yeniden dagitilir.
     """
 
-    volume_z: float = 0.18        # Hacim sapmasi (robust MAD z) — likidite baglaminda module edilir
-    index_divergence: float = 0.16  # Endeks ayrisimasi (market model CAR)
-    volatility: float = 0.10      # Oynaklik patlamasi (robust)
-    mahalanobis: float = 0.13     # Robust cok degiskenli uzaklik (MCD)
-    isolation_forest: float = 0.08  # iForest cikti
+    volume_z: float = 0.17        # Hacim sapmasi (robust MAD z) — likidite baglaminda module edilir
+    index_divergence: float = 0.15  # Endeks ayrisimasi (market model CAR)
+    volatility: float = 0.09      # Oynaklik patlamasi (robust)
+    mahalanobis: float = 0.12     # Robust cok degiskenli uzaklik (MCD)
+    isolation_forest: float = 0.07  # iForest cikti
     liquidity: float = 0.06       # Likidite soku (Amihud) — likidite baglaminda module edilir
-    ml: float = 0.12              # Denetimli ML olasiligi (model varsa)
-    close_location: float = 0.08  # CLV / kapanis konumu (marking the close izi)
-    pump_pattern: float = 0.09    # Cok gunlu pump deseni (CAR kalıciligi + seri)
+    ml: float = 0.11              # Denetimli ML olasiligi (model varsa)
+    close_location: float = 0.07  # CLV / kapanis konumu (marking the close izi)
+    pump_pattern: float = 0.08    # Cok gunlu pump deseni (CAR kalıciligi + seri)
+    evt: float = 0.04             # Kuyruk esigi (EVT / POT-GPD) — asiri getiri kuyrugu
+    changepoint: float = 0.04     # Rejim kirilmasi (BOCPD) olasiligi
 
     def as_dict(self) -> dict[str, float]:
         return {f.name: getattr(self, f.name) for f in fields(self)}
@@ -128,6 +131,7 @@ class Settings:
 
     # --- Füzyon ---
     weights: FusionWeights = field(default_factory=FusionWeights)
+    weights_source: str = "default"      # default | calibrated (data/models/mars_weights.json)
     news_penalty_strength: float = 0.35  # haber destegi supheyi bu orana kadar dusurur
     tahta_modulation: float = 1.0        # 0 = likidite-baglami modulasyonu kapali
 
@@ -194,7 +198,34 @@ def load_settings(dotenv: Path | None = None) -> Settings:
 
     # Arayuzden kaydedilen calisma-zamani ayarlari env'in uzerine uygula.
     _apply_overrides(s)
+    # Kalibre edilmis agirliklar (varsa) varsayilanlarin uzerine uygulanir.
+    _apply_calibrated_weights(s)
     return s
+
+
+def _apply_calibrated_weights(s: Settings) -> None:
+    """`data/models/mars_weights.json` varsa agirliklari onunla degistirir.
+
+    Kalibrasyon (`scripts/calibrate_weights.py`) tarafindan uretilir. Dosya yoksa
+    sistem varsayilan agirliklarla calismaya devam eder; boylece kalibrasyon
+    opsiyonel bir iyilestirmedir, zorunlu bir bagimlilik degildir.
+    """
+    path = s.data_dir / "models" / "mars_weights.json"
+    if not path.exists():
+        return
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if not payload.get("active", False):
+            return
+        weights = payload.get("weights") or {}
+        known = {f.name for f in fields(FusionWeights)}
+        kwargs = {k: float(v) for k, v in weights.items() if k in known and v is not None}
+        if not kwargs:
+            return
+        s.weights = FusionWeights(**{**s.weights.as_dict(), **kwargs})
+        s.weights_source = str(payload.get("source", "calibrated"))
+    except Exception:  # noqa: BLE001
+        return
 
 
 def _apply_overrides(s: Settings) -> None:

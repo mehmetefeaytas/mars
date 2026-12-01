@@ -36,6 +36,8 @@ _SIGNAL_TO_WEIGHT = {
     "sig_ml": "ml",
     "sig_close_location": "close_location",
     "sig_pump_pattern": "pump_pattern",
+    "sig_evt": "evt",
+    "sig_changepoint": "changepoint",
 }
 
 _SIGNAL_LABELS = {
@@ -48,6 +50,8 @@ _SIGNAL_LABELS = {
     "sig_ml": "Öğrenilmiş şüphe (ML)",
     "sig_close_location": "Kapanış konumu",
     "sig_pump_pattern": "Çok günlük desen",
+    "sig_evt": "Kuyruk aşımı (EVT)",
+    "sig_changepoint": "Rejim kırılması (BOCPD)",
 }
 
 

@@ -32,6 +32,8 @@ def _fusion_row() -> pd.Series:
         "contrib_sig_ml": 13.3,
         "contrib_sig_close_location": 0.0,
         "contrib_sig_pump_pattern": 6.9,
+        "contrib_sig_evt": 2.2,
+        "contrib_sig_changepoint": 1.1,
     })
 
 
@@ -41,6 +43,7 @@ def _signal_row() -> pd.Series:
         "abnormal_ret": 0.092, "log_ret": 0.095, "market_log_ret": 0.005,
         "sig_mahalanobis": 1.0, "sig_isolation_forest": 0.9, "sig_ml": 0.97,
         "clv": 0.8, "car5": 0.11, "up_streak": 4,
+        "sig_evt": 0.92, "sig_changepoint": 0.71,
         "liquidity_tier": "sığ", "tahta_prior": 0.9,
     })
 
@@ -48,7 +51,7 @@ def _signal_row() -> pd.Series:
 # --- Katalog ---
 def test_catalog_covers_all_signals():
     cat = signal_catalog()
-    assert len(cat) == len(_SIGNAL_INFO) == 9
+    assert len(cat) == len(_SIGNAL_INFO) == 11
     for item in cat:
         assert set(item) >= {"key", "column", "short", "title", "what"}
         assert item["column"].startswith("sig_")

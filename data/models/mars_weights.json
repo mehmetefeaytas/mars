@@ -1,0 +1,85 @@
+{
+  "source": "calibrated",
+  "active": false,
+  "generated_at": "2026-11-30T21:29:56",
+  "method": {
+    "objective": "min_w ||Xw-y||^2/n + l2*||w||^2 + shrink*||w-w0||^2",
+    "constraints": "sum_j w_j = 1, w_j >= 0",
+    "solver": "SLSQP (scipy.optimize.minimize)",
+    "l2": 0.0001,
+    "shrink": 0.02,
+    "train_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "loss": 0.00814293,
+  "success": true,
+  "weights": {
+    "volume_z": 0.206583,
+    "index_divergence": 0.203642,
+    "volatility": 0.016799,
+    "mahalanobis": 0.0,
+    "isolation_forest": 0.0,
+    "liquidity": 0.0,
+    "ml": 0.182779,
+    "close_location": 0.037478,
+    "pump_pattern": 0.021522,
+    "evt": 0.14097,
+    "changepoint": 0.190228
+  },
+  "default_weights": {
+    "volume_z": 0.17,
+    "index_divergence": 0.15,
+    "volatility": 0.09,
+    "mahalanobis": 0.12,
+    "isolation_forest": 0.07,
+    "liquidity": 0.06,
+    "ml": 0.11,
+    "close_location": 0.07,
+    "pump_pattern": 0.08,
+    "evt": 0.04,
+    "changepoint": 0.04
+  },
+  "holdout": {
+    "kind_means": {
+      "pump": {
+        "auc_default": 1.0,
+        "auc_calibrated": 1.0
+      },
+      "subtle": {
+        "auc_default": 0.996,
+        "auc_calibrated": 0.996
+      },
+      "news_legit": {
+        "auc_default": 1.0,
+        "auc_calibrated": 1.0
+      }
+    },
+    "score_means": {
+      "pump": {
+        "default": 75.17,
+        "calibrated": 82.06
+      },
+      "subtle": {
+        "default": 51.85,
+        "calibrated": 49.42
+      },
+      "news_legit": {
+        "default": 68.81,
+        "calibrated": 73.79
+      }
+    },
+    "n_seeds": 5
+  }
+}

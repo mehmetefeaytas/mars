@@ -24,12 +24,17 @@ skoru ne kadar artırdığını** yüzdesel olarak gösterir.
 | Çok değişkenli aykırılık | Robust Mahalanobis (MCD) | Rousseeuw (1984) |
 | Aykırılık (ML) | Isolation Forest | Liu, Ting, Zhou (2008) |
 | Endeks ayrışması | Event Study / Market Model (AR, CAR) | MacKinlay (1997) |
+| Kuyruk eşiği | EVT / Peaks-Over-Threshold (GPD) | McNeil & Frey (2000) |
+| Rejim kırılması | Bayesian Online Change-Point Detection | Adams & MacKay (2007) |
 | Füzyon | Kısıtlı ağırlıklı (Σw=1, w≥0) + Dempster-Shafer | Shafer (1976) |
-| Kuyruk eşiği (ileri) | EVT / Peaks-Over-Threshold (GPD) | McNeil & Frey (2000) |
-| Rejim kırılması (ileri) | Bayesian Online Change-Point Detection | Adams & MacKay (2007) |
+| Ağırlık kalibrasyonu | Kısıtlı en küçük kareler (SLSQP, KKT) | Nocedal & Wright (2006) |
 | Açıklanabilirlik | Şelale katkı + SHAP (opsiyonel) | Ribeiro (2016), Lundberg & Lee (2017) |
 
+**11 sinyal, tek açıklanabilir skor.** Kuyruk eşiği (EVT) ve rejim kırılması
+(BOCPD) v4'te füzyona alındı; artık skorun içinde ölçülebilir bir ağırlıkları var.
+
 Ayrıntılar: [`academic.md`](academic.md). Deney sonuçları: [`docs/results.md`](docs/results.md).
+Detaylı teknik doküman: [`docs/technical.pdf`](docs/technical.pdf) ([HTML kaynağı](docs/technical.html)).
 
 ## Haber & Güvenilirlik Entegrasyonu
 
@@ -73,9 +78,9 @@ gelir; arayüz ve LLM aynı katalogu kullanır.
 ## Denetimli ML Katmanı
 
 Etiket şeması: `pump`/`subtle` → şüpheli, `news_legit` → meşru (kontrollü sentetik).
-Model: imputer + scaler + LogisticRegression. **Holdout AUC 0.9939**; model
-`data/models/mars_ml.joblib` altında kayıtlı ve `sig_ml` sinyali olarak füzyona
-girer. Eğitim:
+Model: imputer + scaler + LogisticRegression. **Holdout AUC 0.9927** (11 özellik);
+model `data/models/mars_ml.joblib` altında kayıtlı ve `sig_ml` sinyali olarak
+füzyona girer. Eğitim:
 
 ```bash
 PYTHONPATH=src .venv/bin/python scripts/train_ml.py --seeds 30
@@ -84,6 +89,33 @@ PYTHONPATH=src .venv/bin/python scripts/train_ml.py --seeds 30
 Colab'da eğitim ve **gerçek vaka (`cases.csv`: ticker,tarih,etiket) ekleme**:
 `notebooks/mars_ml_colab.ipynb` — SPK kararlarından derlediğiniz etiketli günlerle
 zenginleştirilebilir.
+
+## Ağırlık Kalibrasyonu (v4)
+
+Varsayılan ağırlıklar uzman sezgisidir. Bunları **ölçülmüş** hale getirmek için
+kısıtlı bir optimizasyon çalıştırılır:
+
+```
+min_w  ||Xw − y||²/n + λ‖w‖² + κ‖w − w₀‖²      s.t.  Σwⱼ = 1,  wⱼ ≥ 0
+```
+
+`X`: (n × 11) normalleştirilmiş sinyal matrisi, `y`: sentetik enjeksiyon etiketi,
+`w₀`: uzman önseli, `κ`: Tikhonov çekimi. SLSQP ile çözülür (KKT doğrudan hedeflenir).
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/calibrate_weights.py --seeds 20
+# sonucu sistemin varsayılanı yapmak için: --activate
+```
+
+Çıktı `data/models/mars_weights.json`. **`"active": true` değilse sistem varsayılan
+ağırlıklarla çalışır** — kalibrasyon öneri niteliğindedir, çünkü hedef `y` gerçek
+piyasa etiketi değil sentetik senaryodur.
+
+**Neden gradyan inişi değil?** Amaç fonksiyonu kuadratik, kısıtlar doğrusal + kutu;
+SLSQP her iterasyonda KKT sistemini çözer ve aktif kümeyi (hangi `wⱼ = 0`) doğrudan
+belirler. Gradyan inişi kısıtı ancak projektör/ceza ile yaklaşık sağlar ve köşe
+çözümlere yakınsamayı garanti etmez. Ayrıca gerçek hedef AUC türevlenemez olduğu
+için türevlenebilir bir vekil (küçük kareler) kullanılır; bu tercih raporlanır.
 
 ## Terminal Arayüzü (React + FastAPI)
 
@@ -109,7 +141,7 @@ cd frontend && npm run build
 | 📰 Haber Akışı | Filtrelenmiş RSS kartları; kategori (hisse/piyasa/şirket) ve polarite/güvenilirlik rozetleri |
 | 🤖 LLM Açıklama | Gün seçimi + LLM yorumu (başlangıç seviyesine uygun dil); LLM yoksa kural-tabanlı gerekçeler |
 | ⚙️ Ayarlar | LLM sağlayıcı/model/API anahtarı/parametreler, bağlantı testi, şartlar onayı, RSS ayarları (`data/settings.local.json`) |
-| ⚙️ Parametreler | 7 motor parametresi + 9 füzyon ağırlığı (canlı) — varsayılanlar önerilir |
+| ⚙️ Parametreler | 7 motor parametresi + 11 füzyon ağırlığı (canlı) — varsayılanlar önerilir |
 
 Koyu/açık tema anahtarı üst çubuktan değiştirilir (tercih `localStorage`'da saklanır).
 
@@ -148,7 +180,35 @@ Akademik bulgu: manipülasyon düşük likiditeli hisselerde yoğunlaşır
   BIMAS (likit) skoru 53.8 → 41.7'ye düştü, sığ tahtalar tam ağırlık korudu.
 - **Yeni etiketler:** CLV/kapanış konumu (marking-the-close izi), çok günlük
   pump deseni (CAR₅ kalıcılığı + hacim sürekliliği + yön serisi), aralık oynaklığı.
-- **ML yeniden eğitildi:** 8 özellik, holdout AUC 0.993.
+- **ML yeniden eğitildi:** 11 özellik, holdout AUC 0.9927.
+
+## İleri Matematik Artık Skorun İçinde (v4)
+
+Ara sunumda "hazır ama füzyonda değil" denen iki modül artık sinyal üretiyor:
+
+| Sinyal | Matematik | Ağırlık |
+|--------|-----------|---------|
+| `sig_evt` | POT/GPD kuyruk aşımı, `a = 1 − P(X−u > y \| X > u)`, q=0.90, nedensel 20 günde bir yeniden uyum | 0.04 |
+| `sig_changepoint` | BOCPD run-length posterioru, hazard = 1/120 | 0.04 |
+
+Her ikisi de [0,1] aralığında ve yüksek = daha anormal sözleşmesine uyar. `sig_evt`
+eşik altındaki günlerde tam **0** üretir — yani kuyruk dışı günlere yapay şüphe
+eklemez. Testler: `tests/test_v4_math.py` (nedensellik, eşik davranışı, rejim kayması).
+
+## Deneysel Sonuçlar ve Güven Aralıkları (v4)
+
+ROC-AUC artık **%95 bootstrap güven aralığı** ile raporlanır (tabakalı percentile
+bootstrap, B=1000, pozitif/negatif sınıflar ayrı örneklenir):
+
+| Senaryo | Baseline | MARS ağırlıklı | MARS D–S |
+|---------|----------|----------------|----------|
+| pump | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.990 [0.987, 0.992] |
+| news_legit | 0.993 [0.986, 0.996] | 1.000 [1.000, 1.000] | 0.980 [0.962, 0.991] |
+| **subtle** | **0.875 [0.829, 0.914]** | **0.977 [0.955, 0.994]** | 0.857 [0.798, 0.910] |
+
+Kritik bulgu değişmedi: ince/sığ tahta senaryosunda tekil hacim eşiği zayıflar
+(0.875), çok boyutlu füzyon anlamlı biçimde daha iyi ayrıştırır (0.977). Güven
+aralıkları **örtüşmüyor** — fark istatistiksel olarak anlamlı.
 
 ## Kurulum
 

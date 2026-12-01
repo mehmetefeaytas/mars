@@ -75,11 +75,55 @@ def _safe_auc(scores: pd.Series, labels: np.ndarray) -> float:
     return float(roc_auc_score(labels, scores.to_numpy(dtype=float)))
 
 
+def bootstrap_auc_ci(
+    scores: np.ndarray | pd.Series,
+    labels: np.ndarray,
+    *,
+    n_boot: int = 1000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> tuple[float, float]:
+    """AUC icin tabakali (stratified) percentile bootstrap guven araligi.
+
+    AUC = P(skor+ > skor-) tanimi geregi pozitif ve negatif gunler AYRI AYRI
+    yeniden orneklenir (tabakali bootstrap). Bu, kucuk pozitif sinifinda (8
+    enjeksiyon / 400 gun) tek bir orneklemin hic pozitif icermemesi riskini
+    ortadan kaldirir ve AUC'nin kosullu dagilimini dogru tahmin eder.
+
+    Donus: (alt, ust) — varsayilan %95 guven araligi.
+    """
+    s = np.asarray(scores, dtype=float)
+    y = np.asarray(labels, dtype=int)
+    pos, neg = s[y == 1], s[y == 0]
+    pos = pos[np.isfinite(pos)]
+    neg = neg[np.isfinite(neg)]
+    if len(pos) == 0 or len(neg) == 0:
+        return (float("nan"), float("nan"))
+
+    rng = np.random.default_rng(seed)
+    vals = np.empty(n_boot, dtype=float)
+    for b in range(n_boot):
+        bp = pos[rng.integers(0, len(pos), len(pos))]
+        bn = neg[rng.integers(0, len(neg), len(neg))]
+        # Dogru AUC: esit degerler (ties) ortalama rank alir. Mann-Whitney'i elle
+        # yazarken argsort sirasi baglari keyfi kirar ve AUC yanli olur — ozellikle
+        # D-S skoru gibi ayrik (cok tekrarli) ciktida bu sapma buyuktur.
+        vals[b] = roc_auc_score(np.concatenate([np.ones(len(bp)), np.zeros(len(bn))]),
+                                np.concatenate([bp, bn]))
+    lo, hi = np.quantile(vals, [alpha / 2.0, 1.0 - alpha / 2.0])
+    return (float(lo), float(hi))
+
+
 @dataclass
 class MethodComparison:
     auc: dict[str, float] = field(default_factory=dict)
     injections_mean: dict[str, float] = field(default_factory=dict)
     baseline_mean: dict[str, float] = field(default_factory=dict)
+    auc_ci: dict[str, tuple[float, float]] = field(default_factory=dict)
+    # Havuzlanmis AUC: tum seed'lerin gozlemleri birlestirilerek hesaplanir.
+    # `auc_ci` ile ayni orneklem uzerinden geldigi icin nokta tahmini her zaman
+    # guven araliginin icindedir (matematiksel tutarlilik).
+    auc_pooled: dict[str, float] = field(default_factory=dict)
 
 
 def compare_methods(
@@ -87,27 +131,47 @@ def compare_methods(
     *,
     kind: str = "pump",
     settings: Settings | None = None,
+    n_boot: int = 1000,
 ) -> MethodComparison:
     seeds = seeds or list(range(1, 11))
     settings = settings or load_settings()
     acc = {"baseline": [], "mars_weighted": [], "mars_ds": []}
     inj = {"baseline": [], "mars_weighted": [], "mars_ds": []}
     base = {"baseline": [], "mars_weighted": [], "mars_ds": []}
+    # Guven araligi: tum seed'lerin skorlari birlestirilerek (havuzlanmis) hesaplanir;
+    # boylece pozitif sinif 8 -> 80 gozleme cikar ve GA daha karsilastirilabilir olur.
+    pooled_scores: dict[str, list[np.ndarray]] = {k: [] for k in acc}
+    pooled_labels: list[np.ndarray] = []
 
     for s in seeds:
         r = run_scenario(s, kind=kind, settings=settings)
         acc["baseline"].append(_safe_auc(r.baseline, r.labels))
         acc["mars_weighted"].append(_safe_auc(r.suspicion, r.labels))
         acc["mars_ds"].append(_safe_auc(r.ds, r.labels))
+        pooled_labels.append(r.labels)
+        for k, series in (("baseline", r.baseline), ("mars_weighted", r.suspicion), ("mars_ds", r.ds)):
+            pooled_scores[k].append(series.to_numpy(dtype=float))
         mask = r.labels == 1
         for k, series in (("baseline", r.baseline), ("mars_weighted", r.suspicion), ("mars_ds", r.ds)):
             inj[k].append(float(series[mask].mean()))
             base[k].append(float(series[~mask].mean()))
 
+    y_all = np.concatenate(pooled_labels)
+    cis = {
+        k: bootstrap_auc_ci(np.concatenate(v), y_all, n_boot=n_boot, seed=42)
+        for k, v in pooled_scores.items()
+    }
+    # Havuzlanmis nokta tahmini — GA ile AYNI orneklem uzerinden hesaplanir.
+    auc_pooled = {
+        k: float(roc_auc_score(y_all, np.concatenate(v))) for k, v in pooled_scores.items()
+    }
+
     return MethodComparison(
         auc={k: float(np.nanmean(v)) for k, v in acc.items()},
         injections_mean={k: float(np.mean(v)) for k, v in inj.items()},
         baseline_mean={k: float(np.mean(v)) for k, v in base.items()},
+        auc_ci=cis,
+        auc_pooled=auc_pooled,
     )
 
 

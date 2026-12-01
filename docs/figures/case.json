@@ -1,0 +1,27 @@
+{
+  "ticker": "OZATD.IS",
+  "date": "2026-11-27",
+  "score": 54.65,
+  "waterfall": [
+    {
+      "signal": "İşlem hacmi",
+      "points": 15.5
+    },
+    {
+      "signal": "Genel anormallik",
+      "points": 13.5
+    },
+    {
+      "signal": "Çok günlük desen",
+      "points": 8.9
+    },
+    {
+      "signal": "Benzersiz hareket",
+      "points": 7.3
+    },
+    {
+      "signal": "Rejim kırılması (BOCPD)",
+      "points": 4.4
+    }
+  ]
+}

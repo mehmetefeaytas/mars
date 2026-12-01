@@ -29,10 +29,14 @@ def main() -> int:
     for kind in ["pump", "news_legit", "subtle"]:
         cmp = compare_methods(kind=kind)
         lines.append(f"\n## Senaryo: `{kind}`\n")
-        lines.append("| Yontem | AUC | Enjeksiyon ort. | Taban ort. |")
-        lines.append("|--------|-----|-----------------|------------|")
+        lines.append("| Yontem | AUC | %95 GA | Enjeksiyon ort. | Taban ort. |")
+        lines.append("|--------|-----|--------|-----------------|------------|")
         for m in cmp.auc:
-            lines.append(f"| {m} | {cmp.auc[m]:.3f} | {cmp.injections_mean[m]:.1f} | {cmp.baseline_mean[m]:.2f} |")
+            lo, hi = cmp.auc_ci.get(m, (float("nan"), float("nan")))
+            lines.append(
+                f"| {m} | {cmp.auc[m]:.3f} | [{lo:.3f}, {hi:.3f}] | "
+                f"{cmp.injections_mean[m]:.1f} | {cmp.baseline_mean[m]:.2f} |"
+            )
 
     lines.append("\n## Ablation (pump) — sinyal onem sirasi\n")
     abl = ablation(kind="pump")

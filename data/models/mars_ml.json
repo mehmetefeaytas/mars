@@ -1,19 +1,21 @@
 {
-  "trained_at": "2026-10-18T14:39:07",
+  "trained_at": "2026-11-30T21:33:35",
   "n_train": 28800,
   "n_test": 7200,
-  "holdout_auc": 0.9934221330705707,
+  "holdout_auc": 0.9927227031719219,
   "coefficients": {
-    "sig_volume": 0.5011859447548139,
-    "sig_volatility": -0.3543161235443421,
-    "sig_liquidity": -0.49124162837899066,
-    "sig_index_divergence": 1.271714519798847,
-    "sig_close_location": 0.37971616827534943,
-    "sig_pump_pattern": 0.02457507046395677,
-    "sig_mahalanobis": 0.27713515868066685,
-    "sig_isolation_forest": 0.6612058098342656
+    "sig_volume": 0.46097897305108665,
+    "sig_volatility": -0.4091984456016372,
+    "sig_liquidity": -0.4213449112982341,
+    "sig_index_divergence": 1.608361925378884,
+    "sig_evt": -0.1809073195932779,
+    "sig_changepoint": -0.681840073029363,
+    "sig_close_location": 0.2921528910792674,
+    "sig_pump_pattern": 0.03908452393036429,
+    "sig_mahalanobis": 0.04044361334418928,
+    "sig_isolation_forest": 0.9653360905443695
   },
-  "intercept": -3.3143138354487984,
+  "intercept": -3.5035443926247485,
   "label_schema": {
     "pump": 1,
     "subtle": 1,
