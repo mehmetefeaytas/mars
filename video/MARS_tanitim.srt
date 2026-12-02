@@ -1,0 +1,179 @@
+1
+00:00:00,000 --> 00:00:04,523
+Bir hisse senedi bir günde yüzde dokuz yükseldiğinde,
+
+2
+00:00:04,523 --> 00:00:09,611
+bu bir haber midir, sığ bir tahtanın tesadüfü müdür,
+
+3
+00:00:09,611 --> 00:00:12,438
+yoksa birileri fiyatı mı yönlendiriyor?
+
+4
+00:00:12,438 --> 00:00:15,830
+Aynı gözlem, üç tamamen farklı hikâye.
+
+5
+00:00:15,830 --> 00:00:18,656
+Üçü de farklı müdahale gerektirir.
+
+6
+00:00:18,656 --> 00:00:22,048
+Klasik yaklaşım tek bir göstergeye bakar:
+
+7
+00:00:22,048 --> 00:00:27,702
+hacim şu eşiği geçtiyse alarm. Ama finansal getiriler kalın kuyrukludur.
+
+8
+00:00:27,702 --> 00:00:32,224
+Gauss varsayımıyla binde bir görülmesi gereken bir hareket,
+
+9
+00:00:32,224 --> 00:00:35,051
+gerçek dağılımda yüzde ikide görülür.
+
+10
+00:00:35,051 --> 00:00:40,139
+Yirmi sekiz bin gözlemde bu, otuz dokuz uyarı yerine
+
+11
+00:00:40,139 --> 00:00:45,793
+beş yüz yetmiş altı uyarı demektir. Analistin inceleyemeyeceği kadar çok.
+
+12
+00:00:45,793 --> 00:00:49,750
+MARS bu sorunu tek bir eşikle değil,
+
+13
+00:00:49,750 --> 00:00:55,403
+on bir sinyalin kanıt birleştirmesiyle çözüyor. Sağlam normalizasyon, kovaryans geometrisi,
+
+14
+00:00:55,403 --> 00:00:58,230
+piyasa modeli artıkları, yalıtım ormanı,
+
+15
+00:00:58,230 --> 00:01:01,622
+likidite, kapanış konumu, çok günlük desen,
+
+16
+00:01:01,622 --> 00:01:06,145
+kuyruk aşımı, rejim kırılması ve öğrenen bir sınıflandırıcı.
+
+17
+00:01:06,145 --> 00:01:12,364
+Hepsi sıfırla bir arasında ve hepsi aynı yönde: yüksek, daha anormal.
+
+18
+00:01:12,364 --> 00:01:16,886
+Dört aile: sağlam istatistik, geometri, finansal model, öğrenme.
+
+19
+00:01:16,886 --> 00:01:20,844
+On bir sinyal tek bir skora dönüşüyor.
+
+20
+00:01:20,844 --> 00:01:27,063
+Ama asıl fark burada: her puan tam olarak bir terime ait.
+
+21
+00:01:27,063 --> 00:01:31,020
+Şelalede gördüğünüz beş çubuk, skorun tamamını oluşturuyor.
+
+22
+00:01:31,020 --> 00:01:33,847
+Kalan, açıklanamayan bir kısım yok.
+
+23
+00:01:33,847 --> 00:01:38,935
+Bir maddeye tıkladığınızda sistem üç şeyi söylüyor: neyi ölçtüğünü,
+
+24
+00:01:38,935 --> 00:01:43,458
+o gün tam olarak ne olduğunu gerçek sayıyla,
+
+25
+00:01:43,458 --> 00:01:48,546
+ve kaç puan eklediğini. Bunu istatistik bilmeyen biri okuyabilir;
+
+26
+00:01:48,546 --> 00:01:50,807
+bilen biri koddan doğrulayabilir.
+
+27
+00:01:50,807 --> 00:01:55,895
+Peki işe yarıyor mu? On farklı tohumla üretilen senaryolarda,
+
+28
+00:01:55,895 --> 00:01:58,722
+ince ve sığ tahta koşullarında
+
+29
+00:01:58,722 --> 00:02:02,114
+tek gösterge yüzde seksen yedide kalırken,
+
+30
+00:02:02,114 --> 00:02:06,071
+çok boyutlu füzyon yüzde doksan yediye çıkıyor.
+
+31
+00:02:06,071 --> 00:02:08,898
+Ve iki güven aralığı örtüşmüyor.
+
+32
+00:02:08,898 --> 00:02:12,290
+Yani fark şansa değil, ölçüme dayanıyor.
+
+33
+00:02:12,290 --> 00:02:16,247
+Ablation: hacim, kovaryans uzaklığı ve endeks ayrışması
+
+34
+00:02:16,247 --> 00:02:18,509
+en yüksek katkıyı veriyor.
+
+35
+00:02:18,509 --> 00:02:20,205
+Ama dürüst olalım.
+
+36
+00:02:20,205 --> 00:02:24,727
+Kısıtlı ağırlık kalibrasyonu, yanlış seçilmiş bir hedef fonksiyonuyla
+
+37
+00:02:24,727 --> 00:02:28,120
+on bir ağırlığın yedisini sıfıra çökertti.
+
+38
+00:02:28,120 --> 00:02:30,946
+Skor düşmedi, ama açıklanabilirlik çöktü.
+
+39
+00:02:30,946 --> 00:02:34,904
+Bu bir yerel minimum değildi; problem dışbükeydi.
+
+40
+00:02:34,904 --> 00:02:37,165
+Sorun, amaç fonksiyonunun kendisiydi.
+
+41
+00:02:37,165 --> 00:02:41,122
+Bunu saptadık, önsele çekimle sınırladık ve raporladık.
+
+42
+00:02:41,122 --> 00:02:45,645
+Çünkü mühendislik, çalıştığını söylemek değil, nerede çalışmadığını bilmektir.
+
+43
+00:02:45,645 --> 00:02:53,560
+Aynı dürüstlük skor için de geçerli: bu bir olasılık değil, göreli bir şüphe endeksidir.
+
+44
+00:02:53,560 --> 00:02:58,083
+On bir sinyal. Tek skor, tam açıklama. MARS.
+
+45
+00:02:58,083 --> 00:03:02,040
+Skor bir kanıt değil, bir şüphe endeksidir.

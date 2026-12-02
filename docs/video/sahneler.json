@@ -1,0 +1,64 @@
+{
+  "audio": "video/ses.mp3",
+  "audio_duration": 182.04,
+  "total": 182.04,
+  "wps": 1.7215,
+  "scenes": [
+    {
+      "title": "Sahne 1 · Kanca",
+      "visual": "OZATD.IS mum grafigi, yavas zoom",
+      "start": 0.0,
+      "end": 18.656,
+      "duration": 18.656,
+      "words": 33
+    },
+    {
+      "title": "Sahne 2 · Eşiğin matematiği",
+      "visual": "Gauss vs t4 egrisi, alarm sayaci 39 → 576",
+      "start": 18.656,
+      "end": 45.793,
+      "duration": 27.136,
+      "words": 48
+    },
+    {
+      "title": "Sahne 3 · Çözüm",
+      "visual": "Mimari semasi, ardindan terminal screener",
+      "start": 45.793,
+      "end": 76.886,
+      "duration": 31.094,
+      "words": 55
+    },
+    {
+      "title": "Sahne 4 · Açıklanabilirlik",
+      "visual": "Selale ekran kaydi, maddeye tiklanir",
+      "start": 76.886,
+      "end": 110.807,
+      "duration": 33.92,
+      "words": 60
+    },
+    {
+      "title": "Sahne 5 · Sonuçlar",
+      "visual": "AUC tablosu, guven araliklari",
+      "start": 110.807,
+      "end": 138.509,
+      "duration": 27.702,
+      "words": 49
+    },
+    {
+      "title": "Sahne 6 · Öz eleştiri",
+      "visual": "Kalibrasyon grafigi, sifir agirliklar vurgulanir",
+      "start": 138.509,
+      "end": 173.56,
+      "duration": 35.051,
+      "words": 62
+    },
+    {
+      "title": "Sahne 7 · Kapanış",
+      "visual": "Logo + Skor != Kanit",
+      "start": 173.56,
+      "end": 182.04,
+      "duration": 8.48,
+      "words": 15
+    }
+  ]
+}

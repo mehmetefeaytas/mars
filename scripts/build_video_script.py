@@ -15,17 +15,20 @@ Kullanim:
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_MD = ROOT / "docs" / "video" / "video-metni.md"
 OUT_SRT = ROOT / "docs" / "video" / "MARS_tanitim.srt"
 OUT_TXT = ROOT / "docs" / "video" / "seslendirme-metni.txt"
+OUT_JSON = ROOT / "docs" / "video" / "sahneler.json"
 
-# Konusma hizi: teknik icerikte 2.30 kelime/sn rahat okunur.
-WPS = 2.30
-# Sahne sonu duraklamalari (saniye)
-PAUSE = 0.75
+# Konusma hizi: edge-tts tr-TR-AhmetNeural, rate=-4% ile OLCULEN deger.
+# Ilk denemede 411 kelime 238.75 sn surdu -> 1.7215 kelime/sn.
+# Bu sayi tahmin degil, ffprobe ile olculmus gercek hizdir.
+WPS = 1.7215
+RATE_ARG = "-4%"
 
 # (sahne basligi, gorsel notu, [cumleler])
 SCRIPT: list[tuple[str, str, list[str]]] = [
@@ -34,8 +37,7 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
         "bu bir haber midir, sığ bir tahtanın tesadüfü müdür,",
         "yoksa birileri fiyatı mı yönlendiriyor?",
         "Aynı gözlem, üç tamamen farklı hikâye.",
-        "Ve bu üç hikâye, aynı müdahaleyi gerektirmez:",
-        "biri bilgi, biri likidite, biri inceleme konusu.",
+        "Üçü de farklı müdahale gerektirir.",
     ]),
     ("Sahne 2 · Eşiğin matematiği", "Gauss vs t4 egrisi, alarm sayaci 39 → 576", [
         "Klasik yaklaşım tek bir göstergeye bakar:",
@@ -50,18 +52,12 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
     ("Sahne 3 · Çözüm", "Mimari semasi, ardindan terminal screener", [
         "MARS bu sorunu tek bir eşikle değil,",
         "on bir sinyalin kanıt birleştirmesiyle çözüyor.",
-        "Medyan ve mutlak sapmayla sağlam normalizasyon.",
-        "Kovaryansı uç değerlerden koruyan Minimum Kovaryans Determinantı.",
-        "Piyasa modelinden arındırılmış anormal getiri ve yalıtım ormanı.",
-        "Likidite ölçütü, kapanış konumu, çok günlük desen.",
-        "Kuyruk aşım olasılığı, rejim kırılması,",
-        "ve veriden öğrenen bir sınıflandırıcı.",
-        "Hepsi sıfırla bir arasında ve hepsi aynı yönde:",
-        "yüksek, daha anormal.",
-        "Ortak sözleşme olmadan on bir farklı ölçek bir arada çalışamazdı.",
-        "Dört matematik ailesi var: sağlam tek değişkenli istatistik,",
-        "çok değişkenli geometri, finansal modeller,",
-        "ve öğrenme ile birleştirme.",
+        "Sağlam normalizasyon, kovaryans geometrisi,",
+        "piyasa modeli artıkları, yalıtım ormanı,",
+        "likidite, kapanış konumu, çok günlük desen,",
+        "kuyruk aşımı, rejim kırılması ve öğrenen bir sınıflandırıcı.",
+        "Hepsi sıfırla bir arasında ve hepsi aynı yönde: yüksek, daha anormal.",
+        "Dört aile: sağlam istatistik, geometri, finansal model, öğrenme.",
     ]),
     ("Sahne 4 · Açıklanabilirlik", "Selale ekran kaydi, maddeye tiklanir", [
         "On bir sinyal tek bir skora dönüşüyor.",
@@ -72,9 +68,8 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
         "neyi ölçtüğünü,",
         "o gün tam olarak ne olduğunu gerçek sayıyla,",
         "ve kaç puan eklediğini.",
-        "Bunu istatistik bilmeyen biri okuyabilir.",
-        "Ama arkasında medyan sapması, kovaryans geometrisi ve piyasa modeli var;",
-        "istatistik bilen biri bunları kodda tek tek doğrulayabilir.",
+        "Bunu istatistik bilmeyen biri okuyabilir;",
+        "bilen biri koddan doğrulayabilir.",
     ]),
     ("Sahne 5 · Sonuçlar", "AUC tablosu, guven araliklari", [
         "Peki işe yarıyor mu?",
@@ -84,11 +79,8 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
         "çok boyutlu füzyon yüzde doksan yediye çıkıyor.",
         "Ve iki güven aralığı örtüşmüyor.",
         "Yani fark şansa değil, ölçüme dayanıyor.",
-        "Güven aralığı olmadan, sekiz pozitif günle hesaplanan bir oran",
-        "tek bir rastlantıyla yön değiştirebilirdi.",
-        "Hangi sinyal ne kadar iş yapıyor diye de sorduk:",
-        "hacim, kovaryans uzaklığı ve endeks ayrışması en yüksek katkıyı veriyor.",
-        "Kuyruk ve rejim sinyalleri bağımsız bilgi taşıyor, çekirdeğin yerini almıyor.",
+        "Ablation: hacim, kovaryans uzaklığı ve endeks ayrışması",
+        "en yüksek katkıyı veriyor.",
     ]),
     ("Sahne 6 · Öz eleştiri", "Kalibrasyon grafigi, sifir agirliklar vurgulanir", [
         "Ama dürüst olalım.",
@@ -111,59 +103,90 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
 
 
 def main() -> int:
+    import argparse
+    import subprocess
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--audio", default="video/ses.mp3",
+                    help="uretilmis ses dosyasi; varsa SRT gercek suresine olceklenir")
+    args = ap.parse_args()
+
     md: list[str] = []
     srt: list[str] = []
-    t = 0.0
     idx = 1
+
+    # Ses dosyasi varsa GERCEK suresini olc; SRT zamanlari bu suree gore olceklenir.
+    audio_dur = None
+    audio_path = ROOT / args.audio
+    if audio_path.exists():
+        try:
+            out = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                 "-of", "csv=p=0", str(audio_path)],
+                capture_output=True, text=True, check=True).stdout.strip()
+            audio_dur = float(out)
+        except Exception:  # noqa: BLE001
+            audio_dur = None
 
     md.append("# MARS — Video Seslendirme Metni (otomatik üretildi)\n")
     md.append("> Bu dosya `scripts/build_video_script.py` tarafından üretilir.")
     md.append("> Metni buradan değiştirmeyin; betikteki `SCRIPT` listesini düzenleyip")
     md.append("> yeniden çalıştırın — süre ve altyazı birlikte güncellenir.\n")
 
-    total_words = 0
+    scenes: list[dict] = []
+    total_words = sum(sum(len(s.split()) for s in sents) for _, _, sents in SCRIPT)
+    est_dur = total_words / WPS
+    # Olcek: ses gercekten uretilmisse onun suresi, degilse tahmin.
+    scale = (audio_dur / est_dur) if audio_dur else 1.0
+    t = 0.0
+
     for title, visual, sentences in SCRIPT:
         words = sum(len(s.split()) for s in sentences)
-        total_words += words
-        dur = words / WPS
+        dur = (words / WPS) * scale
         start, end = t, t + dur
         md.append(f"## {title}")
         md.append(f"*Görüntü: {visual}*")
         md.append(f"`{_ts(start)} – {_ts(end)}` · {words} kelime\n")
         md.append("> " + " ".join(sentences) + "\n")
+        scenes.append({"title": title, "visual": visual,
+                       "start": round(start, 3), "end": round(end, 3),
+                       "duration": round(end - start, 3), "words": words})
 
-        # Altyazi: sahneyi ~6 sn'lik okunabilir kunyelere bol.
-        # Zaman, kelime sayisina gore dogrusal dagitilir — boylece altyazi
-        # ile seslendirme temposu tutarli kalir.
+        # Altyazi: sahneyi ~6 sn'lik okunabilir kunyelere bol; zaman kelime
+        # sayisina gore dogrusal dagitilir (ses temposuyla tutarli kalir).
         for chunk, cw in _chunks(sentences, max_sec=6.0):
-            c_dur = cw / WPS
+            c_dur = (cw / WPS) * scale
             srt.append(str(idx))
             srt.append(f"{_srt(t)} --> {_srt(t + c_dur)}")
             srt.append(chunk)
             srt.append("")
             idx += 1
             t += c_dur
-        t = end + PAUSE
 
-    total = t - PAUSE
+    total = t
     md.insert(4, f"**Toplam: {total_words} kelime · {_ts(total)} · "
-                 f"{WPS} kelime/sn + {PAUSE} sn sahne duraklaması**\n")
-    md.append(f"\n**Altyazı künyesi: {idx - 1} adet** (her biri ≈6 sn)\n")
+                 f"ölçülen hız {WPS} kelime/sn ({RATE_ARG})**\n")
+    md.append(f"\n**Altyazı künyesi: {idx - 1} adet** (her biri ≈4–6 sn)\n")
+    if audio_dur:
+        md.append(f"**Ses dosyası:** `{args.audio}` · {audio_dur:.1f} sn\n")
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text("\n".join(md), encoding="utf-8")
     OUT_SRT.write_text("\n".join(srt).strip() + "\n", encoding="utf-8")
-    # Videoya hazir DUZ METIN (TTS/edge-tts icin). Ayiklama betigi gerekmesin:
-    # yalnizca seslendirilecek cumleler, sahne basliklari ve notlar olmadan.
     flat = " ".join(" ".join(sentences) for _, _, sentences in SCRIPT)
     OUT_TXT.write_text(flat + "\n", encoding="utf-8")
+    # Sahne zaman cizelgesi: video kurgusu bunu OKUR (tek kaynak).
+    OUT_JSON.write_text(json.dumps(
+        {"audio": args.audio, "audio_duration": audio_dur,
+         "total": round(total, 3), "wps": WPS, "scenes": scenes},
+        indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(f"kelime: {total_words}")
-    print(f"sure: {_ts(total)} ({total:.1f} sn)")
+    print(f"sure: {_ts(total)} ({total:.1f} sn)" + (f" [ses: {audio_dur:.1f} sn]" if audio_dur else " [tahmin]"))
     print(f"altyazi kunyesi: {idx - 1}")
-    print(f"yazildi: {OUT_MD.name}, {OUT_SRT.name}, {OUT_TXT.name}")
-    if not (170 <= total <= 186):
-        print(f"UYARI: sure {total:.1f} sn — hedef 170-186 sn araligi disinda")
+    print(f"yazildi: {OUT_MD.name}, {OUT_SRT.name}, {OUT_TXT.name}, {OUT_JSON.name}")
+    if not (170 <= total <= 190):
+        print(f"UYARI: sure {total:.1f} sn — hedef 170-190 sn araligi disinda")
     return 0
 
 
