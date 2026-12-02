@@ -7,7 +7,7 @@
 > çalıştırın. Süre ve altyazı zamanları otomatik güncellenir — böylece "metin 277
 > kelime ama başlıkta 445 yazıyor" türü bir tutarsızlık oluşamaz.
 >
-> **Ölçülen:** 411 kelime · **3:03** · 2,30 kelime/sn + 0,75 sn sahne duraklaması · 43 altyazı künyesi
+> **Ölçülen:** 464 kelime · **3:02** · 2,55 kelime/sn (rate=+40%) · 43 altyazı künyesi
 
 ---
 
@@ -19,7 +19,7 @@ Aşağıda sadece okuma yönergesi var:
 
 | Sahne | Zaman | Ton | Vurgulanacak kelimeler |
 |---|---|---|---|
-| 1 · Kanca | 0:00–0:18 | Merak uyandıran, yavaş | "üç tamamen farklı", "müdahale" |
+| 1 · Kanca | 0:00–0:18 | Merak uyandıran, doğal tempo | "üç tamamen farklı", "müdahale" |
 | 2 · Eşiğin matematiği | 0:19–0:40 | Sakin, sayıları net telaffuz | **kalın kuyruklu**, "otuz dokuz" → "beş yüz yetmiş altı" |
 | 3 · Çözüm | 0:41–1:19 | Tempo artar, liste ritmi | **on bir**, "ortak sözleşme" |
 | 4 · Açıklanabilirlik | 1:20–1:55 | Duraklamalı, açıklayıcı | **tam olarak**, "üç şeyi söylüyor" |
@@ -28,8 +28,7 @@ Aşağıda sadece okuma yönergesi var:
 | 7 · Kapanış | 2:45–3:03 | Yavaş, net, son cümlede dur | **şüphe endeksi** |
 
 **Okuma kuralları:**
-- 2,30 kelime/sn. Acele ederseniz anlaşılmıyor; yavaşlarsanız 3:15'i aşıyor.
-- Cümle sonunda 0,3 sn, sahne sonunda 0,75 sn nefes.
+- 2,55 kelime/sn (ölçülen doğal Türkçe sunum temposu). Cümle sonunda 0,2 sn nefes yeterli.
 - "Minimum Kovaryans Determinantı" ve "Kuyruk aşım olasılığı" terimlerini
   **hecelemeden, tek nefeste** söyleyin — bölünürse anlaşılmıyor.
 
@@ -84,13 +83,13 @@ Türkçe ses önerisi: `tr-TR-AhmetNeural` (erkek) / `tr-TR-EmelNeural` (kadın)
 # Hazır düz metin: docs/video/seslendirme-metni.txt (411 kelime, sahne başlıkları yok)
 
 edge-tts --file docs/video/seslendirme-metni.txt --voice tr-TR-AhmetNeural \
-         --rate=-4% --pitch=-1Hz --write-media video/ses.mp3
+         --rate=+40% --pitch=-1Hz --write-media video/ses.mp3
 
 # Süre kontrolü — hedef 178–186 sn
 ffprobe -v error -show_entries format=duration -of csv=p=0 video/ses.mp3
 ```
 
-> 186'yı geçerse `--rate=+2%`, 175'in altındaysa `--rate=-7%` ile yeniden üretin.
+> Hedef 178–186 sn. 186'yı geçerse `--rate=+45%`, 175'in altındaysa `--rate=+35%` deneyin.
 > Seslendirmeyi kendiniz yapacaksanız SSML'e gerek yok; Bölüm 1'deki tabloyu izleyin.
 
 SSML kullanmak isterseniz (vurgu kontrolü için):

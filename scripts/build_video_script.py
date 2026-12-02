@@ -27,39 +27,56 @@ OUT_JSON = ROOT / "docs" / "video" / "sahneler.json"
 # Konusma hizi: edge-tts tr-TR-AhmetNeural, rate=-4% ile OLCULEN deger.
 # Ilk denemede 411 kelime 238.75 sn surdu -> 1.7215 kelime/sn.
 # Bu sayi tahmin degil, ffprobe ile olculmus gercek hizdir.
-WPS = 1.7215
-RATE_ARG = "-4%"
+# OLCULEN hiz: edge-tts tr-TR-AhmetNeural, rate=+40% -> 2.48 kelime/sn.
+# (+0%: 1.72 · +25%: 2.21 · +40%: 2.48 · +45%: 2.56 — hepsi ffprobe ile olculdu.)
+# 2.48 kelime/sn dogal bir sunum temposudur (Turkce icin 2.5-2.7 araligi).
+WPS = 2.48
+RATE_ARG = "+40%"
 
 # (sahne basligi, gorsel notu, [cumleler])
 SCRIPT: list[tuple[str, str, list[str]]] = [
-    ("Sahne 1 · Kanca", "OZATD.IS mum grafigi, yavas zoom", [
+    ("Sahne 1 · Kanca", "Baslik karti, ardindan screener", [
         "Bir hisse senedi bir günde yüzde dokuz yükseldiğinde,",
         "bu bir haber midir, sığ bir tahtanın tesadüfü müdür,",
         "yoksa birileri fiyatı mı yönlendiriyor?",
         "Aynı gözlem, üç tamamen farklı hikâye.",
-        "Üçü de farklı müdahale gerektirir.",
+        "Ve bu üç hikâye aynı müdahaleyi gerektirmez:",
+        "biri bilgi, biri likidite, biri inceleme konusu.",
+        "Ve piyasa düzenleyicisinin, analistin, yatırımcının",
+        "ihtiyacı olan şey tam olarak bu ayrım.",
     ]),
-    ("Sahne 2 · Eşiğin matematiği", "Gauss vs t4 egrisi, alarm sayaci 39 → 576", [
+    ("Sahne 2 · Eşiğin matematiği", "Gauss vs t4, alarm sayaci 39 -> 576", [
         "Klasik yaklaşım tek bir göstergeye bakar:",
-        "hacim şu eşiği geçtiyse alarm.",
+        "hacim şu eşiği geçtiyse alarm ver.",
         "Ama finansal getiriler kalın kuyrukludur.",
         "Gauss varsayımıyla binde bir görülmesi gereken bir hareket,",
         "gerçek dağılımda yüzde ikide görülür.",
         "Yirmi sekiz bin gözlemde bu, otuz dokuz uyarı yerine",
         "beş yüz yetmiş altı uyarı demektir.",
-        "Analistin inceleyemeyeceği kadar çok.",
+        "Yani analistin inceleyemeyeceği kadar çok yanlış pozitif.",
+        "Ve yanlış pozitif doğrudan operasyonel maliyettir:",
+        "analistin inceleyeceği vaka sayısıdır.",
     ]),
-    ("Sahne 3 · Çözüm", "Mimari semasi, ardindan terminal screener", [
+    ("Sahne 3 · Çözüm", "Mimari semasi, hisse analizi", [
         "MARS bu sorunu tek bir eşikle değil,",
         "on bir sinyalin kanıt birleştirmesiyle çözüyor.",
         "Sağlam normalizasyon, kovaryans geometrisi,",
         "piyasa modeli artıkları, yalıtım ormanı,",
-        "likidite, kapanış konumu, çok günlük desen,",
-        "kuyruk aşımı, rejim kırılması ve öğrenen bir sınıflandırıcı.",
-        "Hepsi sıfırla bir arasında ve hepsi aynı yönde: yüksek, daha anormal.",
-        "Dört aile: sağlam istatistik, geometri, finansal model, öğrenme.",
+        "likidite ölçütü, kapanış konumu, çok günlük desen,",
+        "kuyruk aşım olasılığı, rejim kırılması,",
+        "ve veriden öğrenen bir sınıflandırıcı.",
+        "Hepsi sıfırla bir arasında ve hepsi aynı yönde:",
+        "yüksek, daha anormal.",
+        "Dört aile: sağlam istatistik, geometri,",
+        "finansal model ve öğrenme.",
+        "Her sinyal aynı veriden farklı bir soru soruyor:",
+        "bu değer kendi geçmişine göre uç mu,",
+        "bu kombinasyon daha önce görüldü mü,",
+        "piyasa bunu açıklıyor mu?",
+        "Beş aşama, tek yönlü akış:",
+        "her aşamanın çıktısı bir sonrakinin girdisi.",
     ]),
-    ("Sahne 4 · Açıklanabilirlik", "Selale ekran kaydi, maddeye tiklanir", [
+    ("Sahne 4 · Açıklanabilirlik", "Selale, hisse analizi", [
         "On bir sinyal tek bir skora dönüşüyor.",
         "Ama asıl fark burada: her puan tam olarak bir terime ait.",
         "Şelalede gördüğünüz beş çubuk, skorun tamamını oluşturuyor.",
@@ -69,9 +86,13 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
         "o gün tam olarak ne olduğunu gerçek sayıyla,",
         "ve kaç puan eklediğini.",
         "Bunu istatistik bilmeyen biri okuyabilir;",
-        "bilen biri koddan doğrulayabilir.",
+        "bilen biri koddan satır satır doğrulayabilir.",
+        "Açıklanabilirlik sonradan eklenen bir katman değil;",
+        "skorun tanımının doğal sonucu.",
+        "Ve bu, sistemi denetlenebilir kılan şey:",
+        "her puanın hesabı açık, her itiraz izlenebilir.",
     ]),
-    ("Sahne 5 · Sonuçlar", "AUC tablosu, guven araliklari", [
+    ("Sahne 5 · Sonuçlar", "AUC + guven araliklari, ablation", [
         "Peki işe yarıyor mu?",
         "On farklı tohumla üretilen senaryolarda,",
         "ince ve sığ tahta koşullarında",
@@ -79,10 +100,16 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
         "çok boyutlu füzyon yüzde doksan yediye çıkıyor.",
         "Ve iki güven aralığı örtüşmüyor.",
         "Yani fark şansa değil, ölçüme dayanıyor.",
-        "Ablation: hacim, kovaryans uzaklığı ve endeks ayrışması",
+        "Güven aralığı olmadan, sekiz pozitif günle hesaplanan bir oran",
+        "tek bir rastlantıyla yön değiştirebilirdi.",
+        "Ablation da tasarımı doğruluyor:",
+        "hacim, kovaryans uzaklığı ve endeks ayrışması",
         "en yüksek katkıyı veriyor.",
+        "Bu, sinyal setinin tasarımını doğruluyor.",
+        "Ve pratikte şu anlama geliyor:",
+        "analist daha az vakaya bakar, daha isabetli bakar.",
     ]),
-    ("Sahne 6 · Öz eleştiri", "Kalibrasyon grafigi, sifir agirliklar vurgulanir", [
+    ("Sahne 6 · Öz eleştiri", "Kalibrasyon, sinyal kontrasti", [
         "Ama dürüst olalım.",
         "Kısıtlı ağırlık kalibrasyonu, yanlış seçilmiş bir hedef fonksiyonuyla",
         "on bir ağırlığın yedisini sıfıra çökertti.",
@@ -92,9 +119,12 @@ SCRIPT: list[tuple[str, str, list[str]]] = [
         "Bunu saptadık, önsele çekimle sınırladık ve raporladık.",
         "Çünkü mühendislik, çalıştığını söylemek değil,",
         "nerede çalışmadığını bilmektir.",
-        "Aynı dürüstlük skor için de geçerli: bu bir olasılık değil, göreli bir şüphe endeksidir.",
+        "Aynı dürüstlük skor için de geçerli:",
+        "bu bir olasılık değil, göreli bir şüphe endeksidir.",
+        "Sistem şüpheliyi öne çıkarır;",
+        "suçluyu ilan etmez.",
     ]),
-    ("Sahne 7 · Kapanış", "Logo + Skor != Kanit", [
+    ("Sahne 7 · Kapanış", "Kapanis karti", [
         "On bir sinyal. Tek skor, tam açıklama.",
         "MARS.",
         "Skor bir kanıt değil, bir şüphe endeksidir.",

@@ -1,63 +1,63 @@
 {
   "audio": "video/ses.mp3",
-  "audio_duration": 182.04,
-  "total": 182.04,
-  "wps": 1.7215,
+  "audio_duration": 181.8,
+  "total": 181.8,
+  "wps": 2.48,
   "scenes": [
     {
       "title": "Sahne 1 · Kanca",
-      "visual": "OZATD.IS mum grafigi, yavas zoom",
+      "visual": "Baslik karti, ardindan screener",
       "start": 0.0,
-      "end": 18.656,
-      "duration": 18.656,
-      "words": 33
+      "end": 21.158,
+      "duration": 21.158,
+      "words": 54
     },
     {
       "title": "Sahne 2 · Eşiğin matematiği",
-      "visual": "Gauss vs t4 egrisi, alarm sayaci 39 → 576",
-      "start": 18.656,
-      "end": 45.793,
-      "duration": 27.136,
-      "words": 48
-    },
-    {
-      "title": "Sahne 3 · Çözüm",
-      "visual": "Mimari semasi, ardindan terminal screener",
-      "start": 45.793,
-      "end": 76.886,
-      "duration": 31.094,
-      "words": 55
-    },
-    {
-      "title": "Sahne 4 · Açıklanabilirlik",
-      "visual": "Selale ekran kaydi, maddeye tiklanir",
-      "start": 76.886,
-      "end": 110.807,
-      "duration": 33.92,
-      "words": 60
-    },
-    {
-      "title": "Sahne 5 · Sonuçlar",
-      "visual": "AUC tablosu, guven araliklari",
-      "start": 110.807,
-      "end": 138.509,
-      "duration": 27.702,
-      "words": 49
-    },
-    {
-      "title": "Sahne 6 · Öz eleştiri",
-      "visual": "Kalibrasyon grafigi, sifir agirliklar vurgulanir",
-      "start": 138.509,
-      "end": 173.56,
-      "duration": 35.051,
+      "visual": "Gauss vs t4, alarm sayaci 39 -> 576",
+      "start": 21.158,
+      "end": 45.45,
+      "duration": 24.292,
       "words": 62
     },
     {
+      "title": "Sahne 3 · Çözüm",
+      "visual": "Mimari semasi, hisse analizi",
+      "start": 45.45,
+      "end": 82.672,
+      "duration": 37.222,
+      "words": 95
+    },
+    {
+      "title": "Sahne 4 · Açıklanabilirlik",
+      "visual": "Selale, hisse analizi",
+      "start": 82.672,
+      "end": 115.976,
+      "duration": 33.304,
+      "words": 85
+    },
+    {
+      "title": "Sahne 5 · Sonuçlar",
+      "visual": "AUC + guven araliklari, ablation",
+      "start": 115.976,
+      "end": 148.888,
+      "duration": 32.912,
+      "words": 84
+    },
+    {
+      "title": "Sahne 6 · Öz eleştiri",
+      "visual": "Kalibrasyon, sinyal kontrasti",
+      "start": 148.888,
+      "end": 175.923,
+      "duration": 27.035,
+      "words": 69
+    },
+    {
       "title": "Sahne 7 · Kapanış",
-      "visual": "Logo + Skor != Kanit",
-      "start": 173.56,
-      "end": 182.04,
-      "duration": 8.48,
+      "visual": "Kapanis karti",
+      "start": 175.923,
+      "end": 181.8,
+      "duration": 5.877,
       "words": 15
     }
   ]
