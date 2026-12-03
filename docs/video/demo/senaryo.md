@@ -2,23 +2,23 @@
 
 *Bu dosya `scripts/build_demo_script.py` tarafından üretilir.*
 
-**Toplam 445 kelime · 3:03 · ölçülen 2.56 kelime/sn**
+**Toplam 440 kelime · 3:00 · ölçülen 2.57 kelime/sn**
 
 | # | Sahne | Medya | Eylem | Süre | Ses başlangıcı |
 |---|---|---|---|---|---|
 | 1 | Kanca | title | `idle` | 8.1 sn | 0.7 sn |
 | 2 | Eşiğin matematiği | threshold | `prepare_screener` | 14.2 sn | 9.5 sn |
 | 3 | Eşiğin bedeli | app | `table_scan` | 10.9 sn | 24.4 sn |
-| 4 | Sepet taraması | app | `screener_tour` | 21.1 sn | 35.8 sn |
-| 5 | Satırı seç | app | `click_top_row` | 9.9 sn | 57.6 sn |
-| 6 | Gerekçe | app | `spot_kpis` | 17.0 sn | 68.3 sn |
-| 7 | Zaman içinde | app | `chart_click` | 13.6 sn | 85.9 sn |
-| 8 | Sinyal katkısı | app | `signals_click` | 15.6 sn | 100.2 sn |
-| 9 | Sade dil | app | `explain_llm` | 13.6 sn | 116.5 sn |
-| 10 | Denetlenebilir gerekçe | app | `explain_reasons` | 14.0 sn | 130.8 sn |
-| 11 | Haber katmanı | app | `news_browse` | 15.4 sn | 145.5 sn |
-| 12 | Şeffaflık | app | `settings_spot` | 13.1 sn | 161.6 sn |
-| 13 | Kapanış | closing | `idle` | 7.7 sn | 175.4 sn |
+| 4 | Sepet taraması | app | `screener_tour` | 18.1 sn | 35.8 sn |
+| 5 | Satırı seç | app | `click_top_row` | 9.9 sn | 54.6 sn |
+| 6 | Gerekçe | app | `spot_kpis` | 17.0 sn | 65.3 sn |
+| 7 | Zaman içinde | app | `chart_click` | 13.6 sn | 82.9 sn |
+| 8 | Sinyal katkısı | app | `signals_click` | 15.6 sn | 97.2 sn |
+| 9 | Sade dil | app | `explain_llm` | 13.6 sn | 113.5 sn |
+| 10 | Denetlenebilir gerekçe | app | `explain_reasons` | 14.0 sn | 127.8 sn |
+| 11 | Haber katmanı | app | `news_browse` | 15.4 sn | 142.5 sn |
+| 12 | Şeffaflık | app | `settings_spot` | 13.1 sn | 158.6 sn |
+| 13 | Kapanış | closing | `idle` | 7.7 sn | 172.4 sn |
 
 ---
 
@@ -36,7 +36,7 @@
 
 ### 4. Sepet taraması
 
-> Yanlış pozitif doğrudan operasyonel maliyettir. MARS bu yüzden tek eşikle değil, on bir sinyalin kanıt birleştirmesiyle çalışıyor. On bir sinyal, dört aile: sağlam istatistik, geometri, finansal model ve öğrenme. Karşınızda canlı tarama: elli iki hisse, son işlem günü için tek tek puanlandı ve şüphe skoruna göre sıralandı. Her satır, on bir sinyalin o günkü birleşimi.
+> MARS bu yüzden tek eşikle değil, on bir sinyalin kanıt birleştirmesiyle çalışıyor. On bir sinyal, dört aile: sağlam istatistik, geometri, finansal model ve öğrenme. Karşınızda canlı tarama: elli iki hisse, son işlem günü için tek tek puanlandı ve şüphe skoruna göre sıralandı. Her satır, on bir sinyalin o günkü birleşimi.
 
 ### 5. Satırı seç
 

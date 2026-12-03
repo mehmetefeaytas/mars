@@ -78,7 +78,6 @@ BEATS: list[tuple[str, str, str, float, list[str]]] = [
     (
         "tarama", "Sepet taraması", "app", "screener_tour", 0.50,
         [
-            "Yanlış pozitif doğrudan operasyonel maliyettir.",
             "MARS bu yüzden tek eşikle değil,",
             "on bir sinyalin kanıt birleştirmesiyle çalışıyor.",
             "On bir sinyal, dört aile:",
@@ -262,6 +261,23 @@ def main() -> int:
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # --- Tekrar denetimi: ayni cumle iki sahnede gecmemeli.
+    # Bir kez tam olarak bu oldu: "Ve yanlis pozitif dogrudan operasyonel
+    # maliyettir." sahne 3'un kapanisi ve sahne 4'un acilisiydi; seslendirmede
+    # arka arkaya iki kez duyuluyordu. Gozle fark edilmesi zor, kulakla degil.
+    seen: dict[str, str] = {}
+    dups: list[str] = []
+    for _bid, _title, _media, _action, _gap, _sents in BEATS:
+        for _s in _sents:
+            _k = " ".join(_s.split()).lower()
+            if _k in seen:
+                dups.append(f"  «{_s}»\n    {seen[_k]} ↔ {_title}")
+            else:
+                seen[_k] = _title
+    if dups:
+        raise SystemExit("TEKRAR EDEN CUMLE(LER) — metni duzeltin:\n" + "\n".join(dups))
+
     rows: list[dict] = []
     total_words = 0
 

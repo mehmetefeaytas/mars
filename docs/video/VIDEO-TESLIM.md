@@ -1,6 +1,6 @@
 # MARS Tanıtım Videosu — Teslim
 
-**Dosya:** `video/MARS_tanitim.mp4` · 1920×1080 · 30 fps · H.264 + AAC
+**Dosya:** `video/MARS_tanitim.mp4` · **3:00** · 1920×1080 · 30 fps · H.264 + AAC · 14,7 MB
 
 Bu sürüm **canlı sistem turu**dur: uygulama gerçekten çalıştırılır, gerçek API'ye
 bağlanır, gerçek tıklamalar yapılır ve anlatım bu eylemlerin üzerine oturur.
@@ -40,7 +40,7 @@ Talebiniz dört maddeden oluşuyordu; her biri kök nedeniyle çözüldü:
 | 13 | Kapanış | 2:49–3:03 | Kapanış kartı (hareketsiz) | 11 sinyal, tek skor, tam açıklama |
 
 **Seslendirme:** `tr-TR-AhmetNeural` (Bing ses motoru), `rate=+40%`, `pitch=-1Hz`
-— 445 kelime, ölçülen **2,56 kelime/sn** (doğal Türkçe sunum temposu).
+— 440 kelime, ölçülen **2,57 kelime/sn** (doğal Türkçe sunum temposu).
 Ses `loudnorm -16 LUFS` + 70 Hz highpass ile mastarlandı.
 
 **Tutarlılık:** video boyunca tek bir vaka anlatılır — **IEYHO.IS, 01.12.2026,
@@ -75,7 +75,8 @@ Her adım ölçüm üretir; hiçbir sayı elle yazılmadı:
 - `beats.json` — sahne süreleri, `ffprobe` ile ölçülen gerçek ses sürelerinden
 - `docs/video/demo/senaryo.md` — aynı kaynaktan üretilen okunabilir senaryo
 - `docs/video/MARS_tanitim.srt` — sesle senkron künye (videoya basılmıyor)
-- `docs/video/seslendirme-metni.txt` — düz metin (kendiniz okumak isterseniz)
+- `docs/video/seslendirme-metni.txt` — düz metin (TTS/kendi okumanız için)
+- `docs/video/SESLENDIRME.md` — sahne sahne süreli metin + okuma notları
 
 **Tek kaynak kuralı:** metin `build_demo_script.py` içindeki `BEATS` listesinde
 durur. Sahnelerin sırası, süresi ve sesi oradan türer. Video kurgusu

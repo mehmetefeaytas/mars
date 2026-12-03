@@ -35,145 +35,141 @@ Yani analistin inceleyemeyeceği kadar çok yanlış pozitif.
 Ve yanlış pozitif doğrudan operasyonel maliyettir.
 
 10
-00:00:35,844 --> 00:00:40,068
-Yanlış pozitif doğrudan operasyonel maliyettir. MARS bu yüzden tek eşikle değil,
+00:00:35,844 --> 00:00:40,193
+MARS bu yüzden tek eşikle değil, on bir sinyalin kanıt birleştirmesiyle çalışıyor.
 
 11
-00:00:40,068 --> 00:00:44,292
-on bir sinyalin kanıt birleştirmesiyle çalışıyor. On bir sinyal, dört aile:
+00:00:40,193 --> 00:00:44,542
+On bir sinyal, dört aile: sağlam istatistik, geometri, finansal model ve öğrenme.
 
 12
-00:00:44,292 --> 00:00:48,132
-sağlam istatistik, geometri, finansal model ve öğrenme. Karşınızda canlı tarama:
+00:00:44,542 --> 00:00:49,253
+Karşınızda canlı tarama: elli iki hisse, son işlem günü için tek tek puanlandı
 
 13
-00:00:48,132 --> 00:00:53,892
-elli iki hisse, son işlem günü için tek tek puanlandı ve şüphe skoruna göre sıralandı.
+00:00:49,253 --> 00:00:53,964
+ve şüphe skoruna göre sıralandı. Her satır, on bir sinyalin o günkü birleşimi.
 
 14
-00:00:53,892 --> 00:00:56,964
-Her satır, on bir sinyalin o günkü birleşimi.
-
-15
-00:00:57,624 --> 00:01:03,261
+00:00:54,624 --> 00:01:00,261
 En üstteki satır, yüzde dokuz buçuk yükselen IEYHO. Skoru yetmiş üç; yüksek.
 
-16
-00:01:03,261 --> 00:01:07,488
+15
+00:01:00,261 --> 00:01:04,488
 Tahta bağlamı sığ, likidite önseli yetmiş altı. Satıra tıklıyorum.
 
-17
-00:01:08,348 --> 00:01:13,600
+16
+00:01:05,348 --> 00:01:10,600
 Sistem bizi doğrudan gerekçeye götürüyor. Şüphe skoru yetmiş üç, veri güveni yüzde yüz.
 
-18
-00:01:13,600 --> 00:01:18,852
+17
+00:01:10,600 --> 00:01:15,852
 Günlük getiri yüzde dokuz buçuk; endekse göre fazlası artı yüzde on virgül altı.
 
-19
-00:01:18,852 --> 00:01:22,084
+18
+00:01:15,852 --> 00:01:19,084
 Yani hareket piyasadan değil, doğrudan hissenin kendisinden geliyor.
 
-20
-00:01:22,084 --> 00:01:25,316
+19
+00:01:19,084 --> 00:01:22,316
 Haber etkisi birden; skoru düşüren bir açıklama yok.
 
-21
-00:01:25,926 --> 00:01:31,029
+20
+00:01:22,926 --> 00:01:28,029
 Altında dokuz yüz yetmiş beş günlük fiyat geçmişi var; turuncu seri, gün gün şüphe skoru.
 
-22
-00:01:31,029 --> 00:01:34,771
+21
+00:01:28,029 --> 00:01:31,771
 Kesikli çizgiler otuz beş ve altmış beş eşikleri: orta ve yüksek.
 
-23
-00:01:34,771 --> 00:01:38,173
+22
+00:01:31,771 --> 00:01:35,173
 Grafikte başka bir güne tıkladığımda o günün bütün hesabı açılıyor:
 
-24
-00:01:38,173 --> 00:01:39,534
+23
+00:01:35,173 --> 00:01:36,534
 skor, bileşenler ve gerekçe.
 
-25
-00:01:40,244 --> 00:01:42,903
+24
+00:01:37,244 --> 00:01:39,903
 Skoru en çok artıranlar tek tek listeleniyor.
 
-26
-00:01:42,903 --> 00:01:48,222
+25
+00:01:39,903 --> 00:01:45,222
 Her çubuk, o sinyalin skora kaç puan eklediğini söylüyor; kalan, açıklanamayan bir kısım yok.
 
-27
-00:01:48,222 --> 00:01:51,641
+26
+00:01:45,222 --> 00:01:48,641
 İşlem hacmine tıklıyorum: bugünkü hacim, son altmış günün normalinin
 
-28
-00:01:51,641 --> 00:01:55,820
+27
+00:01:48,641 --> 00:01:52,820
 on dokuz virgül sekiz adım üstünde. Bu bir tahmin değil, ölçüm.
 
-29
-00:01:56,530 --> 00:01:58,995
+28
+00:01:53,530 --> 00:01:55,995
 Aynı günü sade Türkçeyle de okuyabilirsiniz.
 
-30
-00:01:58,995 --> 00:02:02,283
+29
+00:01:55,995 --> 00:01:59,283
 Yapay zekâ yorumu, istatistik bilmeyen biri için yazılıyor;
 
-31
-00:02:02,283 --> 00:02:06,392
+30
+00:01:59,283 --> 00:02:03,392
 ama sayıların hepsi aynı hesaptan geliyor. Yorum değişse bile gerekçeler
 
-32
-00:02:06,392 --> 00:02:10,090
+31
+00:02:03,392 --> 00:02:07,090
 aynı kurallarla üretiliyor; model kapalıysa kural motoru devreye giriyor.
 
-33
-00:02:10,800 --> 00:02:15,919
+32
+00:02:07,800 --> 00:02:12,919
 Aşağıda her sinyal için üç şey yazıyor: neyi ölçtüğü, o gün tam olarak ne olduğu
 
-34
-00:02:15,919 --> 00:02:19,332
+33
+00:02:12,919 --> 00:02:16,332
 ve skora kaç puan eklediği. Hangi sinyalin kaç puan verdiği
 
-35
-00:02:19,332 --> 00:02:22,744
+34
+00:02:16,332 --> 00:02:19,744
 tek bir toplama denklemiyle kapanıyor. Bunu istatistik bilmeyen biri okuyabilir;
 
-36
-00:02:22,744 --> 00:02:24,792
+35
+00:02:19,744 --> 00:02:21,792
 bilen biri koddan satır satır doğrulayabilir.
 
-37
-00:02:25,452 --> 00:02:29,919
+36
+00:02:22,452 --> 00:02:26,919
 Haber akışı ayrı bir katman. Yalnızca borsa ve ekonomi haberleri geçiyor;
 
-38
-00:02:29,919 --> 00:02:32,356
+37
+00:02:26,919 --> 00:02:29,356
 magazin, spor ve genel siyaset eleniyor.
 
-39
-00:02:32,356 --> 00:02:35,605
+38
+00:02:29,356 --> 00:02:32,605
 Skoru açıklayan doğrulanmış bir haber varsa skor düşürülür;
 
-40
-00:02:35,605 --> 00:02:40,884
+39
+00:02:32,605 --> 00:02:37,884
 açıklayan haber yoksa belirsizlik skorda kalır. Sistem bu yüzden haberin kaynağını da tartıyor.
 
-41
-00:02:41,594 --> 00:02:45,962
+40
+00:02:38,594 --> 00:02:42,962
 Bütün ağırlıklar, eşikler ve pencereler açık. Hiçbir sayı sihirli değil:
 
-42
-00:02:45,962 --> 00:02:50,330
+41
+00:02:42,962 --> 00:02:47,330
 her parametre ekrandan değiştirilebilir, her hesap koddan satır satır doğrulanabilir.
 
-43
-00:02:50,330 --> 00:02:54,698
+42
+00:02:47,330 --> 00:02:51,698
 Açıklanabilirlik sonradan eklenen bir katman değil; skorun tanımının doğal sonucu.
 
-44
-00:02:55,408 --> 00:02:59,491
+43
+00:02:52,408 --> 00:02:56,491
 On bir sinyal. Tek skor, tam açıklama. MARS.
 
-45
-00:02:59,491 --> 00:03:03,064
+44
+00:02:56,491 --> 00:03:00,064
 Skor bir kanıt değil, bir şüphe endeksidir.

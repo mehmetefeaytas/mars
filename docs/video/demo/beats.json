@@ -2,9 +2,9 @@
   "voice": "tr-TR-AhmetNeural",
   "rate": "+40%",
   "pitch": "-1Hz",
-  "total": 183.064,
-  "total_words": 445,
-  "wps": 2.555,
+  "total": 180.064,
+  "total_words": 440,
+  "wps": 2.571,
   "beats": [
     {
       "i": 0,
@@ -78,10 +78,9 @@
       "media": "app",
       "action": "screener_tour",
       "gap": 0.5,
-      "text": "Yanlış pozitif doğrudan operasyonel maliyettir. MARS bu yüzden tek eşikle değil, on bir sinyalin kanıt birleştirmesiyle çalışıyor. On bir sinyal, dört aile: sağlam istatistik, geometri, finansal model ve öğrenme. Karşınızda canlı tarama: elli iki hisse, son işlem günü için tek tek puanlandı ve şüphe skoruna göre sıralandı. Her satır, on bir sinyalin o günkü birleşimi.",
-      "words": 55,
+      "text": "MARS bu yüzden tek eşikle değil, on bir sinyalin kanıt birleştirmesiyle çalışıyor. On bir sinyal, dört aile: sağlam istatistik, geometri, finansal model ve öğrenme. Karşınızda canlı tarama: elli iki hisse, son işlem günü için tek tek puanlandı ve şüphe skoruna göre sıralandı. Her satır, on bir sinyalin o günkü birleşimi.",
+      "words": 50,
       "sentences": [
-        "Yanlış pozitif doğrudan operasyonel maliyettir.",
         "MARS bu yüzden tek eşikle değil,",
         "on bir sinyalin kanıt birleştirmesiyle çalışıyor.",
         "On bir sinyal, dört aile:",
@@ -91,9 +90,9 @@
         "ve şüphe skoruna göre sıralandı.",
         "Her satır, on bir sinyalin o günkü birleşimi."
       ],
-      "dur": 21.12,
+      "dur": 18.12,
       "lead": 0.16,
-      "slot": 21.78,
+      "slot": 18.78,
       "rec_start": 35.684,
       "audio_start": 35.844
     },
@@ -115,8 +114,8 @@
       "dur": 9.864,
       "lead": 0.16,
       "slot": 10.724,
-      "rec_start": 57.464,
-      "audio_start": 57.624
+      "rec_start": 54.464,
+      "audio_start": 54.624
     },
     {
       "i": 5,
@@ -139,8 +138,8 @@
       "dur": 16.968,
       "lead": 0.16,
       "slot": 17.578,
-      "rec_start": 68.188,
-      "audio_start": 68.348
+      "rec_start": 65.188,
+      "audio_start": 65.348
     },
     {
       "i": 6,
@@ -163,8 +162,8 @@
       "dur": 13.608,
       "lead": 0.16,
       "slot": 14.318,
-      "rec_start": 85.766,
-      "audio_start": 85.926
+      "rec_start": 82.766,
+      "audio_start": 82.926
     },
     {
       "i": 7,
@@ -187,8 +186,8 @@
       "dur": 15.576,
       "lead": 0.16,
       "slot": 16.286,
-      "rec_start": 100.084,
-      "audio_start": 100.244
+      "rec_start": 97.084,
+      "audio_start": 97.244
     },
     {
       "i": 8,
@@ -210,8 +209,8 @@
       "dur": 13.56,
       "lead": 0.16,
       "slot": 14.27,
-      "rec_start": 116.37,
-      "audio_start": 116.53
+      "rec_start": 113.37,
+      "audio_start": 113.53
     },
     {
       "i": 9,
@@ -234,8 +233,8 @@
       "dur": 13.992,
       "lead": 0.16,
       "slot": 14.652,
-      "rec_start": 130.64,
-      "audio_start": 130.8
+      "rec_start": 127.64,
+      "audio_start": 127.8
     },
     {
       "i": 10,
@@ -257,8 +256,8 @@
       "dur": 15.432,
       "lead": 0.16,
       "slot": 16.142,
-      "rec_start": 145.292,
-      "audio_start": 145.452
+      "rec_start": 142.292,
+      "audio_start": 142.452
     },
     {
       "i": 11,
@@ -280,8 +279,8 @@
       "dur": 13.104,
       "lead": 0.16,
       "slot": 13.814,
-      "rec_start": 161.434,
-      "audio_start": 161.594
+      "rec_start": 158.434,
+      "audio_start": 158.594
     },
     {
       "i": 12,
@@ -300,8 +299,8 @@
       "dur": 7.656,
       "lead": 0.16,
       "slot": 7.816,
-      "rec_start": 175.248,
-      "audio_start": 175.408
+      "rec_start": 172.248,
+      "audio_start": 172.408
     }
   ]
 }
