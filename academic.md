@@ -119,7 +119,7 @@ ağırlıkla skora girdi (her biri 0.04):
   Run-length posterioru özyinelemeli güncellenir; hazard = 1/120 (ortalama 120 günde
   bir kırılma önseli). Tek günlük sıçramayı değil, kalıcı davranış değişimini yakalar.
 
-Gözlem (gerçek veri, OZATD.IS): 27 Kasım 2026 günü BOCPD sinyali şelalede 4.40 puan
+Gözlem (gerçek veri, OZATD.IS): 27 Kasım 2026 günü BOCPD sinyali şelalede 4.37 puan
 üretti — yani rejim kırılması, klasik çekirdek sinyallerin yanında bağımsız bir
 katkı sağlayabiliyor. Sentetik veride `sig_changepoint` enjeksiyon günlerinde 0.749,
 normal günlerde 0.000 ortalama veriyor: ayrım keskin.

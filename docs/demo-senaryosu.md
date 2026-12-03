@@ -55,7 +55,7 @@ PYTHONPATH=src .venv/bin/uvicorn mars.api:app --port 8010
 **Tıkla:** tablodan **OZATD.IS** satırı → 📊 **Hisse Analizi**
 
 **Söyle:**
-> "Bu, 27 Kasım 2026. Skor 54.65. Şimdi asıl soru: **bu 54.65 nereden geliyor?**"
+> "Bu, 27 Kasım 2026. Skor 54,38. Şimdi asıl soru: **bu 54,38 nereden geliyor?**"
 
 **Gösterilecek sıra (bu sıra önemli — soyuttan somuta):**
 
@@ -91,7 +91,7 @@ PYTHONPATH=src .venv/bin/uvicorn mars.api:app --port 8010
 **Tıkla:** aynı sayfada, şelalede **"Rejim kırılması (BOCPD)"** maddesi
 
 **Söyle:**
-> "Bu sinyal **ara sunumda yoktu**. Skorda 4.40 puan üretti. Neden önemli?
+> "Bu sinyal **ara sunumda yoktu**. Skorda 4,37 puan üretti. Neden önemli?
 > Çünkü tek günlük sıçramaya bakan bir model bunu **tamamen kaçırırdı** —
 > bu bir olay değil, kalıcı bir davranış değişimi."
 

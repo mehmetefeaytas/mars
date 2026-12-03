@@ -443,7 +443,7 @@ text_block(s, 0.55, 3.95, 12.2, 0.34,
              "size": 11, "color": MUTED}])
 
 stats = [("52", "hisse taranıyor"), ("11", "bağımsız sinyal"),
-         ("89", "otomatik test"), ("1", "0–100 skor")]
+         ("94", "otomatik test"), ("1", "0–100 skor")]
 xx = 0.55
 for v, l in stats:
     card(s, xx, 4.44, 2.92, 0.80)
@@ -540,7 +540,7 @@ bullet_list(s, 0.55, 4.16, 6.30, 1.80, [
 card(s, 7.05, 1.60, 5.73, 2.95)
 card_title(s, 7.05, 1.76, 5.2, "SAYISAL ÖRNEK — HACİM · OZATD.IS · 20 KASIM 2026")
 ex = [("Ham gözlem", "vol_z = 3.92"), ("MAD z'ye çevir", "z = 6.26"),
-      ("Sigmoid", "a = g(6.26) = 0.963"), ("Skora katkı", "14.66 puan")]
+      ("Sigmoid", "a = g(6.16) = 0.959"), ("Skora katkı", "13.77 puan")]
 yy = 2.12
 for a, b in ex:
     text_block(s, 7.28, yy, 2.10, 0.30, [{"content": a, "size": 10, "color": MUTED}])
@@ -548,7 +548,7 @@ for a, b in ex:
     yy += 0.50
 rect(s, 7.28, 4.10, 5.25, 0.012, fill=LINE)
 text_block(s, 7.28, 4.18, 5.2, 0.30,
-           [{"content": "Aynı gün OZATD.IS 559 günlük geçmişin en yüksek hacimlerinden birini üretti.",
+           [{"content": "Aynı gün OZATD.IS 561 günlük geçmişin en yüksek hacimlerinden birini üretti.",
              "size": 9.5, "color": BLUE}])
 
 card(s, 7.05, 4.66, 5.73, 1.05, accent=TEAL)
@@ -757,7 +757,7 @@ text_block(s, 0.80, 3.10, 5.8, 0.80,
 bullet_list(s, 0.55, 4.18, 6.35, 1.85, [
     ("Tehlike oranı 1/120. ", "Ortalama 120 günde bir kırılma önseli; keyfî değil, yapılandırılabilir."),
     ("Tek günlük gürültüye kapalı. ", "Sabit seride tetiklenmiyor (test: max < 0.5)."),
-    ("Gerçek veride çalıştı. ", "27 Kasım 2026 OZATD.IS: 4.40 puan ile şelalede ilk beşe girdi."),
+    ("Gerçek veride çalıştı. ", "27 Kasım 2026 OZATD.IS: 4.37 puan ile şelalede ilk beşe girdi."),
 ], size=10.2, gap=6, bullet_color=BLUE)
 
 card(s, 7.10, 1.58, 5.68, 2.30, accent=AMBER)
@@ -1029,12 +1029,29 @@ header(s, f"Uçtan uca bir gün: {CASE['date']} · {CASE['ticker']}",
        "On bir sinyal → ağırlıklı füzyon. Sayılar çalışan sistemin gerçek çıktısıdır.",
        17, accent=BLUE)
 
+# a_j ve w_j case.json'dan okunur. Onceki surumde bunlar elle yazilmisti ve
+# a_j degerleri bir gunden, puanlar baska gunden alinmisti (slayt kendi
+# icinde celisiyordu: "cok gunluk desen" icin a=1.000 yaziyordu, gercek 0.986).
+_CASE_SIGNAL_NAMES = ["İşlem hacmi", "Genel anormallik (MCD)", "Çok günlük desen",
+                      "Benzersiz hareket (iForest)", "Rejim kırılması (BOCPD)"]
+
+
+def _fmt_a(x):
+    return "—" if x is None else f"{x:.3f}"
+
+
+def _fmt_w(x):
+    return "—" if x is None else f"{x:.3f}"
+
+
 rows = [
-    ["İşlem hacmi", "0.963", "0.170", f"{CASE['waterfall'][0]['points']:.2f}"],
-    ["Genel anormallik (MCD)", "1.000", "0.120", f"{CASE['waterfall'][1]['points']:.2f}"],
-    ["Çok günlük desen", "1.000", "0.080", f"{CASE['waterfall'][2]['points']:.2f}"],
-    ["Benzersiz hareket (iForest)", "0.450", "0.070", f"{CASE['waterfall'][3]['points']:.2f}"],
-    ["Rejim kırılması (BOCPD)", "0.740", "0.040", f"{CASE['waterfall'][4]['points']:.2f}"],
+    [_CASE_SIGNAL_NAMES[i],
+     _fmt_a(CASE["waterfall"][i].get("a")),
+     _fmt_w(CASE["waterfall"][i].get("w")),
+     f"{CASE['waterfall'][i]['points']:.2f}"]
+    for i in range(5)
+]
+rows += [
     ["Diğer 6 sinyal", "—", "—", "—"],
     ["!Toplam", "!—", "!Σw = 1.000", f"!{CASE['score']:.2f}"],
 ]
@@ -1058,7 +1075,7 @@ text_block(s, 8.57, 4.32, 4.0, 1.72,
            [{"content": "Dört terim skorun büyük bölümünü üretiyor: “çok işlem oldu” (hacim), "
                         "“piyasadan koptu” (MCD), “birkaç gündür sürüyor” (desen) ve "
                         "“normal günlere benzemiyor” (iForest).\n\n"
-                        "BOCPD 4.40 puan ekliyor — tek günlük modele görünmezdi.",
+                        "BOCPD 4.37 puan ekliyor — tek günlük modele görünmezdi.",
              "size": 9, "color": INK, "line": 1.2}])
 
 card(s, 0.55, 4.34, 7.55, 1.10)
@@ -1080,22 +1097,31 @@ header(s, "Aynı matematik, ekranda — demo burada başlıyor",
        "Katkı şelalesi ve günlük analiz: her puanın hangi sinyalden geldiği, grafikle aynı eksende okunur.",
        18, accent=TEAL)
 
-IMG_W = 5.70
+# Gorseller 3200x2000 (1.6 oran). Genislik, kartin icine aciklama satiri da
+# sigacak sekilde secilir: onceki 5.70 inc'te resim + aciklama kartin alt
+# kenarini 0.08 inc asiyor ve alttaki paragrafin uzerine biniyordu (PDF'te
+# aciklama yazisi kesiliyordu).
+IMG_W = 5.60
 IMG_H = IMG_W / 1.6
-card(s, 0.55, 1.62, 6.00, IMG_H + 0.30)
-s.shapes.add_picture(str(ASSETS / "03-waterfall.png"), Inches(0.70), Inches(1.69), width=Inches(IMG_W))
-text_block(s, 0.55, 1.69 + IMG_H + 0.07, 6.0, 0.24,
+CAP_H = 0.26                      # aciklama satiri icin ayrilan yukseklik
+CARD_H = IMG_H + CAP_H + 0.34     # ust dolgu + resim + aciklama + alt dolgu
+
+card(s, 0.55, 1.62, 6.00, CARD_H)
+s.shapes.add_picture(str(ASSETS / "03-waterfall.png"),
+                     Inches(0.55 + (6.00 - IMG_W) / 2), Inches(1.78), width=Inches(IMG_W))
+text_block(s, 0.70, 1.78 + IMG_H + 0.06, 5.70, CAP_H,
            [{"content": "Sinyal katkı şelalesi — hangi sinyal kaç puan ekledi", "size": 9, "color": MUTED}])
 
-card(s, 6.78, 1.62, 6.00, IMG_H + 0.30)
-s.shapes.add_picture(str(ASSETS / "02-analysis.png"), Inches(6.93), Inches(1.69), width=Inches(IMG_W))
-text_block(s, 6.78, 1.69 + IMG_H + 0.07, 6.0, 0.24,
+card(s, 6.78, 1.62, 6.00, CARD_H)
+s.shapes.add_picture(str(ASSETS / "02-analysis.png"),
+                     Inches(6.78 + (6.00 - IMG_W) / 2), Inches(1.78), width=Inches(IMG_W))
+text_block(s, 6.93, 1.78 + IMG_H + 0.06, 5.70, CAP_H,
            [{"content": "Hisse analizi — mum, hacim ve şüphe serisi senkron", "size": 9, "color": MUTED}])
 
-text_block(s, 0.55, 5.50, 12.2, 0.30,
-           [{"content": "Arayüz yeni bir model değil: aynı φⱼ terimlerinin okunabilir hali. "
-                        "Grafiğe tıklanan gün, aynı formülle yeniden hesaplanır.",
-             "size": 10, "color": MUTED, "line": 1.05}])
+# NOT: Buraya bir alt paragraf daha konuyordu ("Arayüz yeni bir model değil...").
+# Resim + aciklama karti 4.10 inc yer kapladigi icin alttaki formül kartlariyla
+# cakisiyordu; ayrica ayni mesaji slaytin alt basligi zaten veriyor.
+# Kaldirildi: slayt nefes aliyor, formül kartlari 5.90'da rahat duruyor.
 
 mapping = [
     ("Şelale çubuğu", "φⱼ = 100·wⱼaⱼ / Σwⱼ"),
@@ -1343,7 +1369,7 @@ NOTES = [
     "3:30–4:15 · Dört aile. 'C ailesi ara sunumda 3 sinyaldi, şimdi 5' — EVT ve BOCPD burada. "
     "Ortak sözleşmeyi vurgula: 0–1 ve yüksek = anormal.",
     # 6 MAD — 4:15–5:15
-    "4:15–5:15 · MAD. 1.4826'nın neden keyfî olmadığını söyle. Sayısal örneği hızlı geç: 3.92 → 6.26 → 0.963 → 14.66.",
+    "4:15–5:15 · MAD. 1.4826'nın neden keyfî olmadığını söyle. Sayısal örneği hızlı geç: 3.92 → 6.16 → 0.959 → 13.77.",
     # 7 MCD — 5:15–6:15
     "5:15–6:15 · MCD. 'Eşik ki-kare dağılımından geliyor, 3 sigma gibi keyfî bir sabit yok' — bu cümleyi kur. "
     "Alt sağdaki kalibrasyon uyarısına işaret et: 'buna geri döneceğiz'.",
@@ -1358,7 +1384,7 @@ NOTES = [
     "şüphe eklemiyoruz'. Bu, sinyalin dürüstlük sözleşmesi.",
     # 11 BOCPD — 8:55–9:45
     "8:55–9:45 · BOCPD. 'Tek günlük sıçrama olay, rejim değişimi yapı'. Sonra gerçek veri: 27 Kasım'da "
-    "4.40 puan, şelalede ilk beşe girdi. 'Tek günlük model bunu görmezdi'.",
+    "4.37 puan, şelalede ilk beşe girdi. 'Tek günlük model bunu görmezdi'.",
     # 12 füzyon — 9:45–10:30
     "9:45–10:30 · Füzyon. Kısıtı söyle (Σw=1, w≥0), gün-bazlı normalizasyonu söyle. Sonra 'ama bedeli var' "
     "deyip sonraki slayda köprü kur.",

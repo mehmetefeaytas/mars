@@ -16,6 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 warnings.filterwarnings("ignore")
@@ -192,15 +193,65 @@ def fig_auc_ci() -> None:
 
 
 # ---------------------------------------------------------------- 5 selale yakalari
+CASE_TICKER = "OZATD.IS"
+# Vaka gunu SABITLENIR. Sabitlenmezse "son islem gunu" alinir ve her veri
+# guncellemesinde sunum/makale baska bir gunu anlatmaya baslar. Dahasi
+# sig_volume gibi sinyaller TUM seri uzerinden ikinci kez z-skorlandigi icin
+# yeni gunler geldikce gecmis bir gunun skoru da hafifce kayar; sabit gun
+# sayesinde belgeler tek bir tutarli vaka uzerinde durur.
+CASE_DATE = "2026-11-27"
+
+
 def fig_waterfall_case() -> None:
     from mars.config import load_settings
     from mars.pipeline import analyze
 
     s = load_settings()
-    r = analyze("OZATD.IS", settings=s)
-    wf = r.waterfall() if callable(r.waterfall) else r.waterfall
-    score = float(r.fusion.frame["suspicion"].iloc[-1])
-    date = r.fusion.frame.index[-1].date()
+    r = analyze(CASE_TICKER, settings=s)
+    frame = r.fusion.frame
+    ts = pd.Timestamp(CASE_DATE)
+    if ts not in frame.index:
+        raise SystemExit(
+            f"Vaka gunu veride yok: {CASE_DATE} "
+            f"({frame.index[0].date()}–{frame.index[-1].date()})")
+    score = float(frame.loc[ts, "suspicion"])
+    date = ts.date()
+
+    # Selale VAKA GUNUNE ait olmali. `r.waterfall()` parametresiz cagrilirsa
+    # son islem gununu verir; belgeler ise sabit bir gunu anlatir. Ikisi
+    # ayristiginda sunumda bir gunun puani, baska gunun skoru yaziliyordu.
+    from mars.explain import contributions_row
+
+    # SOZLESME: case.json "ilk bes katki" tutar. Sunum tablosu waterfall[0..4]
+    # indeksler, makale ise "ilk bes terim arasina girdi" derken [-1] kullanir.
+    # Tum sinyalleri yazmak bu iki kullanimi da bozar.
+    contrib = contributions_row(frame.loc[ts]).head(5)
+    wf = [
+        {"signal": row.signal, "key": row.key, "points": round(float(row.points), 2)}
+        for row in contrib.itertuples()
+        if np.isfinite(float(row.points))
+    ]
+
+    # a_j ve w_j de veriye baglanir. Sunumda bunlar elle yazilmisti: a_j
+    # degerleri bir gunden, puanlar baska gunden alinmis ve slayt kendi
+    # icinde celisiyordu (a=0.963 "cok gunluk desen" icin 1.000 yaziyordu).
+    weights = s.weights.as_dict() if hasattr(s.weights, "as_dict") else s.weights
+    # Sinyal adi -> agirlik anahtari eslemesi fuzyonda tanimli; burada kopyası
+    # tutulmaz, aksi halde "volume" anahtari agirliklarda bulunamaz (agirlik
+    # anahtari "volume_z") ve JSON'a NaN yazilir.
+    from mars.fusion.weighted import _SIGNAL_TO_WEIGHT
+
+    srow = r.signal_frame.loc[ts]
+    detail = []
+    for item in wf:
+        col = "sig_" + item["key"]
+        a = float(srow[col]) if col in srow.index else float("nan")
+        wkey = _SIGNAL_TO_WEIGHT.get(col)
+        w = float(weights[wkey]) if wkey in weights else float("nan")
+        detail.append({**item,
+                       "a": round(a, 3) if np.isfinite(a) else None,
+                       "w": round(w, 3) if np.isfinite(w) else None})
+    wf = detail
 
     labels = [w["signal"] for w in wf][::-1]
     vals = [w["points"] for w in wf][::-1]
@@ -214,12 +265,13 @@ def fig_waterfall_case() -> None:
     ax.set_xlim(0, max(vals) * 1.18)
     ax.grid(axis="x", color=LINE, linewidth=0.6, alpha=0.7)
     ax.set_axisbelow(True)
-    ax.set_title(f"Katkı şelalesi — OZATD.IS, {date} (S = {score:.2f}/100)",
+    ax.set_title(f"Katkı şelalesi — {CASE_TICKER}, {date} (S = {score:.2f}/100)",
                  fontsize=9, loc="left")
     save(fig, "05-selale")
     (OUT / "case.json").write_text(json.dumps({
         "ticker": r.ticker, "date": str(date), "score": round(score, 2),
-        "waterfall": [{"signal": w["signal"], "points": round(w["points"], 2)} for w in wf],
+        "waterfall": [{"signal": w["signal"], "key": w["key"], "points": w["points"],
+                       "a": w.get("a"), "w": w.get("w")} for w in wf],
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
