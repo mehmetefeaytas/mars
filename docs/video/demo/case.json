@@ -1,0 +1,29 @@
+{
+  "ticker": "IEYHO.IS",
+  "date": "2026-12-01",
+  "score": 72.92,
+  "waterfall": [
+    {
+      "signal": "İşlem hacmi",
+      "points": 14.9
+    },
+    {
+      "signal": "Endeksten kopma",
+      "points": 13.5
+    },
+    {
+      "signal": "Genel anormallik",
+      "points": 12.4
+    },
+    {
+      "signal": "Öğrenilmiş şüphe",
+      "points": 11.4
+    },
+    {
+      "signal": "Benzersiz hareket",
+      "points": 6.7
+    }
+  ],
+  "source": "http://127.0.0.1:8010/api/analyze?ticker=IEYHO.IS",
+  "note": "Canli demo kapanis karti icin uretildi; sayilar API'den gelir. Sunum/makale docs/figures/case.json kullanmaya devam eder."
+}

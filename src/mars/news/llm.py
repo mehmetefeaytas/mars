@@ -17,11 +17,18 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
 import requests
 
 from ..config import Settings, load_settings
 from .sources import SentimentResult
+
+# Erisilebilirlik probe'u icin onbellek: (zaman, sonuc) ciftleri.
+# /api/meta her sayfa gecisinde cagriliyor; onbelleksiz probe rozeti
+# sayfalar arasinda yanip sonduruyordu.
+_LLM_PROBE: dict[tuple, tuple[float, bool]] = {}
+_LLM_PROBE_TTL = 60.0
 
 # --------------------------------------------------------------------------
 # Hatalar
@@ -84,17 +91,38 @@ def _extract_error(resp: requests.Response) -> tuple[str, int | None]:
 # Kesif uclari
 # --------------------------------------------------------------------------
 def llm_available(settings: Settings | None = None) -> bool:
+    """Saglayiciya erisilebiliyor mu? (kisa TTL onbellekli)
+
+    DIKKAT — iki tuzak:
+      1) Uzak saglayicilar icin 3 sn timeout cok kisaydi. Gateway bir an
+         yavasladiginda arayuz "LLM erisilemez" diyordu; oysa ayni anda
+         /api/explain basariyla cevap veriyordu (videoda Ayarlar ekraninda
+         tam olarak bu goruldu: kirmizi "LLM erisilemez" rozeti).
+      2) /api/meta her sayfa gecisinde cagriliyor; probe onbelleksiz olunca
+         rozet sayfalar arasinda yanip sonuyordu.
+    Cozum: uzak icin 8 sn timeout + 60 sn TTL onbellek.
+    """
     settings = settings or load_settings()
     if not settings.llm_enabled:
         return False
-    if not is_remote(settings):
-        # Yerel Ollama: anahtar gerekmez
-        pass
+
+    key = (settings.llm_base_url, settings.llm_model,
+           bool(settings.llm_api_key), settings.llm_provider)
+    now = time.monotonic()
+    hit = _LLM_PROBE.get(key)
+    if hit and now - hit[0] < _LLM_PROBE_TTL:
+        return hit[1]
+
+    timeout = 8.0 if is_remote(settings) else 3.0
     try:
-        r = requests.get(_url(settings, "models"), headers=auth_headers(settings), timeout=3)
-        return r.status_code == 200
+        r = requests.get(_url(settings, "models"), headers=auth_headers(settings),
+                         timeout=timeout)
+        ok = r.status_code == 200
     except Exception:  # noqa: BLE001
-        return False
+        ok = False
+
+    _LLM_PROBE[key] = (now, ok)
+    return ok
 
 
 def fetch_models(settings: Settings | None = None) -> list[dict]:

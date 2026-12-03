@@ -55,3 +55,70 @@ def test_prompt_forbids_inventing_dates():
     assert "2026-10-16" in prompt
     assert "hacim 6 kat" in prompt
     assert "haber yok" in prompt.lower()
+
+
+# --- Erisilebilirlik probe'u: onbellek ve timeout ---
+def test_llm_probe_is_cached():
+    """Ayni ayarlarla ikinci cagri aga CIKMAMALI.
+
+    /api/meta her sayfa gecisinde cagriliyor; onbelleksiz probe hem yavas
+    hem de rozeti sayfalar arasinda yanip sonduren bir davranisti.
+    """
+    from mars.news import llm as mod
+
+    calls = {"n": 0}
+    real_get = mod.requests.get
+
+    class R:
+        status_code = 200
+
+    def fake_get(*a, **k):
+        calls["n"] += 1
+        return R()
+
+    mod.requests.get = fake_get
+    mod._LLM_PROBE.clear()
+    try:
+        settings = mod.load_settings()
+        settings.llm_enabled = True
+        settings.llm_base_url = "https://example.invalid/v1"
+        settings.llm_api_key = "x"
+        assert mod.llm_available(settings) is True
+        assert mod.llm_available(settings) is True
+        assert mod.llm_available(settings) is True
+        assert calls["n"] == 1, f"ag cagrisi {calls['n']} kez yapildi, 1 olmaliydi"
+    finally:
+        mod.requests.get = real_get
+        mod._LLM_PROBE.clear()
+
+
+def test_llm_probe_timeout_is_longer_for_remote():
+    """Uzak saglayici icin probe timeout'u 8 sn olmali (3 sn cok kisaydi).
+
+    Video cekimi sirasinda gateway bir an yavasladi ve Ayarlar ekrani
+    'LLM erisilemez' gosterdi; oysa /api/explain ayni anda calisiyordu.
+    """
+    from mars.news import llm as mod
+
+    seen = {}
+
+    class R:
+        status_code = 200
+
+    def fake_get(*a, **k):
+        seen["timeout"] = k.get("timeout")
+        return R()
+
+    real_get = mod.requests.get
+    mod.requests.get = fake_get
+    mod._LLM_PROBE.clear()
+    try:
+        settings = mod.load_settings()
+        settings.llm_enabled = True
+        settings.llm_base_url = "https://example.invalid/v1"
+        settings.llm_api_key = "x"
+        mod.llm_available(settings)
+        assert seen["timeout"] == 8.0
+    finally:
+        mod.requests.get = real_get
+        mod._LLM_PROBE.clear()

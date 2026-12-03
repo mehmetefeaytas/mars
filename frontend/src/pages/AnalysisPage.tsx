@@ -382,7 +382,7 @@ export default function AnalysisPage(): JSX.Element {
           )}
         </Card>
 
-        <Card title="Neden Bu Skor? (kısa özet)">
+        <Card title={`Neden Bu Skor? (kısa özet) — ${analysis.dates[i]}`}>
           {i === last && analysis.reasons.length ? (
             analysis.reasons.map((r, idx) => (
               <div className="reason" key={idx}>
@@ -395,10 +395,30 @@ export default function AnalysisPage(): JSX.Element {
             ))
           ) : (
             <p style={{ fontSize: ".8rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
-              {analysis.summary}
+              {/* DIKKAT: analysis.summary HER ZAMAN son islem gunu icin uretilir.
+                  Once burada kosulsuz gosteriliyordu; kullanici grafikten baska bir
+                  gune tiklayinca baslik o gunu, metin ise son gunu anlatiyordu
+                  (or. baslik 2025-01-10, metin "2026-12-01 icin suphe skoru 73").
+                  Artik secili gunun kendi sayilarindan ozet uretiliyor. */}
+              {analysis.dates[i]} için şüphe skoru {(analysis.suspicion[i] ?? 0).toFixed(0)}/100
+              {" "}(veri güveni {(analysis.data_confidence[i] ?? 0).toFixed(0)}/100).
+              {contribs.length ? (
+                <>
+                  {" "}Skoru en çok artıranlar:{" "}
+                  {contribs.slice(0, 3).map((c, k) => (
+                    <span key={c.key}>
+                      {k > 0 ? ", " : ""}
+                      {c.label} (+{c.pts.toFixed(1)} puan)
+                    </span>
+                  ))}
+                  .
+                </>
+              ) : (
+                " Bu gün skoru belirgin şekilde artıran bir sinyal yok."
+              )}
               <br /><br />
               <span style={{ color: "var(--text-faint)" }}>
-                Seçtiğiniz güne özel açıklama için aşağıdaki <b>“Bu sinyaller ne anlama
+                Günlük ayrıntılı gerekçe için aşağıdaki <b>“Bu sinyaller ne anlama
                 geliyor?”</b> listesini ya da <b>LLM Açıklama</b> sayfasını kullanın.
               </span>
             </p>

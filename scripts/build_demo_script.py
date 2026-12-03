@@ -1,0 +1,380 @@
+#!/usr/bin/env python
+# SPDX-License-Identifier: AGPL-3.0-only
+"""MARS tanitim videosu — CANLI DEMO metni ve zaman cizelgesi (tek kaynak).
+
+Bu betik iki sey uretir:
+  1) Her sahnenin seslendirme metni (edge-tts ile ayri ayri sentezlenir),
+  2) Sahne zamanlamasi — GERCEK ses suresinden olculur, tahmin edilmez.
+
+Neden sahne sahne ses? Cunku video artik canli ekran kaydi: her cumle ekranda
+gerceklesen bir eyleme (tik, kaydirma, sayfa gecisi) karsilik geliyor. Tek parca
+ses kullanilirsa eylem ile soz kayar. Sahne basina ayri ses ile soz ve eylem
+ayni ana kilitlenir.
+
+Zamanlama sozlesmesi (record_demo.py bunu aynen uygular):
+  slot[i] = lead + sure[i] + bosluk[i]     (kayit saatinin ilerlemesi)
+  start[i] = slot[0] + ... + slot[i-1] + lead   (seste baslama ani)
+  i=0 icin slot[0] = lead0 + sure[0] + bosluk[0]
+
+Kullanim:
+    .venv/bin/python scripts/build_demo_script.py            # sesleri de uret
+    .venv/bin/python scripts/build_demo_script.py --no-tts   # sadece zamanlama
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "docs" / "video" / "demo"
+BEATS_JSON = OUT_DIR / "beats.json"
+
+VOICE = "tr-TR-AhmetNeural"
+RATE = "+40%"
+PITCH = "-1Hz"
+
+LEAD0 = 0.70      # ilk sahne: karartmadan sonra sesin baslamasi
+LEAD = 0.16       # sonraki sahneler: eylem basladiktan sonra ses
+
+# (id, baslik, media, eylem, bosluk, [cumleler])
+# media : "app" = canli ekran kaydi, "title"/"threshold"/"closing" = tam kare grafik.
+#         Grafikler HAREKETSIZ gosterilir (ken-burns yok).
+# eylem : record_demo.py icindeki ACTIONS sozlugunun anahtari.
+BEATS: list[tuple[str, str, str, float, list[str]]] = [
+    (
+        "kanca", "Kanca", "title", "idle", 0.55,
+        [
+            "Bir hisse senedi bir günde yüzde dokuz buçuk yükseldi.",
+            "Bu bir haber midir, sığ bir tahtanın tesadüfü müdür,",
+            "yoksa fiyatı birileri mi yönlendiriyor?",
+        ],
+    ),
+    (
+        "esik-mat", "Eşiğin matematiği", "threshold", "prepare_screener", 0.45,
+        [
+            "Aynı gözlem, üç tamamen farklı hikâye;",
+            "ve üçü aynı müdahaleyi gerektirmez.",
+            "Klasik yaklaşım tek bir eşiğe bakar:",
+            "hacim sınırı geçtiyse alarm ver.",
+            "Ama getiriler kalın kuyrukludur:",
+            "Gauss varsayımıyla binde bir görülen bir hareket,",
+            "gerçek dağılımda yüzde ikide görülür.",
+        ],
+    ),
+    (
+        "esik-sonuc", "Eşiğin bedeli", "app", "table_scan", 0.40,
+        [
+            "Yirmi sekiz bin gözlemde bu,",
+            "otuz dokuz uyarı yerine beş yüz yetmiş altı uyarı demek.",
+            "Yani analistin inceleyemeyeceği kadar çok yanlış pozitif.",
+            "Ve yanlış pozitif doğrudan operasyonel maliyettir.",
+        ],
+    ),
+    (
+        "tarama", "Sepet taraması", "app", "screener_tour", 0.50,
+        [
+            "Yanlış pozitif doğrudan operasyonel maliyettir.",
+            "MARS bu yüzden tek eşikle değil,",
+            "on bir sinyalin kanıt birleştirmesiyle çalışıyor.",
+            "On bir sinyal, dört aile:",
+            "sağlam istatistik, geometri, finansal model ve öğrenme.",
+            "Karşınızda canlı tarama:",
+            "elli iki hisse, son işlem günü için tek tek puanlandı",
+            "ve şüphe skoruna göre sıralandı.",
+            "Her satır, on bir sinyalin o günkü birleşimi.",
+        ],
+    ),
+    (
+        "sec", "Satırı seç", "app", "click_top_row", 0.70,
+        [
+            "En üstteki satır, yüzde dokuz buçuk yükselen IEYHO.",
+            "Skoru yetmiş üç; yüksek.",
+            "Tahta bağlamı sığ, likidite önseli yetmiş altı.",
+            "Satıra tıklıyorum.",
+        ],
+    ),
+    (
+        "gerekce", "Gerekçe", "app", "spot_kpis", 0.45,
+        [
+            "Sistem bizi doğrudan gerekçeye götürüyor.",
+            "Şüphe skoru yetmiş üç, veri güveni yüzde yüz.",
+            "Günlük getiri yüzde dokuz buçuk;",
+            "endekse göre fazlası artı yüzde on virgül altı.",
+            "Yani hareket piyasadan değil,",
+            "doğrudan hissenin kendisinden geliyor.",
+            "Haber etkisi birden; skoru düşüren bir açıklama yok.",
+        ],
+    ),
+    (
+        "grafik", "Zaman içinde", "app", "chart_click", 0.55,
+        [
+            "Altında dokuz yüz yetmiş beş günlük fiyat geçmişi var;",
+            "turuncu seri, gün gün şüphe skoru.",
+            "Kesikli çizgiler otuz beş ve altmış beş eşikleri:",
+            "orta ve yüksek.",
+            "Grafikte başka bir güne tıkladığımda",
+            "o günün bütün hesabı açılıyor:",
+            "skor, bileşenler ve gerekçe.",
+        ],
+    ),
+    (
+        "sinyal", "Sinyal katkısı", "app", "signals_click", 0.55,
+        [
+            "Skoru en çok artıranlar tek tek listeleniyor.",
+            "Her çubuk, o sinyalin skora kaç puan eklediğini söylüyor;",
+            "kalan, açıklanamayan bir kısım yok.",
+            "İşlem hacmine tıklıyorum:",
+            "bugünkü hacim, son altmış günün normalinin",
+            "on dokuz virgül sekiz adım üstünde.",
+            "Bu bir tahmin değil, ölçüm.",
+        ],
+    ),
+    (
+        "yorum", "Sade dil", "app", "explain_llm", 0.55,
+        [
+            "Aynı günü sade Türkçeyle de okuyabilirsiniz.",
+            "Yapay zekâ yorumu, istatistik bilmeyen biri için yazılıyor;",
+            "ama sayıların hepsi aynı hesaptan geliyor.",
+            "Yorum değişse bile gerekçeler",
+            "aynı kurallarla üretiliyor;",
+            "model kapalıysa kural motoru devreye giriyor.",
+        ],
+    ),
+    (
+        "gerekceler", "Denetlenebilir gerekçe", "app", "explain_reasons", 0.50,
+        [
+            "Aşağıda her sinyal için üç şey yazıyor:",
+            "neyi ölçtüğü, o gün tam olarak ne olduğu",
+            "ve skora kaç puan eklediği.",
+            "Hangi sinyalin kaç puan verdiği",
+            "tek bir toplama denklemiyle kapanıyor.",
+            "Bunu istatistik bilmeyen biri okuyabilir;",
+            "bilen biri koddan satır satır doğrulayabilir.",
+        ],
+    ),
+    (
+        "haber", "Haber katmanı", "app", "news_browse", 0.55,
+        [
+            "Haber akışı ayrı bir katman.",
+            "Yalnızca borsa ve ekonomi haberleri geçiyor;",
+            "magazin, spor ve genel siyaset eleniyor.",
+            "Skoru açıklayan doğrulanmış bir haber varsa skor düşürülür;",
+            "açıklayan haber yoksa belirsizlik skorda kalır.",
+            "Sistem bu yüzden haberin kaynağını da tartıyor.",
+        ],
+    ),
+    (
+        "ayar", "Şeffaflık", "app", "settings_spot", 0.55,
+        [
+            "Bütün ağırlıklar, eşikler ve pencereler açık.",
+            "Hiçbir sayı sihirli değil:",
+            "her parametre ekrandan değiştirilebilir,",
+            "her hesap koddan satır satır doğrulanabilir.",
+            "Açıklanabilirlik sonradan eklenen bir katman değil;",
+            "skorun tanımının doğal sonucu.",
+        ],
+    ),
+    (
+        "kapanis", "Kapanış", "closing", "idle", 0.00,
+        [
+            "On bir sinyal. Tek skor, tam açıklama.",
+            "MARS.",
+            "Skor bir kanıt değil, bir şüphe endeksidir.",
+        ],
+    ),
+]
+
+
+def words(sentences: list[str]) -> int:
+    return sum(len(s.split()) for s in sentences)
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256((VOICE + RATE + PITCH + text).encode()).hexdigest()[:16]
+
+
+async def _tts(text: str, out: Path) -> None:
+    import edge_tts
+
+    tmp = out.with_suffix(".part.mp3")
+    com = edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH)
+    await com.save(str(tmp))
+    tmp.replace(out)
+
+
+def _dur(p: Path) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(p)],
+        capture_output=True, text=True, check=True).stdout.strip()
+    return float(out)
+
+
+def _srt_ts(sec: float) -> str:
+    h, rem = divmod(max(0.0, sec), 3600)
+    m, s = divmod(rem, 60)
+    return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}"
+
+
+def _srt_groups(sentences: list[str], max_sec: float = 7.0,
+                max_chars: int = 95) -> list[tuple[str, int]]:
+    """Cumleleri okunabilir altyazi kunyelerine gruplar.
+
+    Kural: bir kunye en fazla 2 cumle, ~7 saniye ve ~95 karakter.
+    Donus: [(metin, kelime)]. Kelime sayisi, kunyenin sahne icindeki sure
+    payini hesaplamak icin kullanilir — TTS temposu sabit oldugu icin bu,
+    ses ile birebir oturur.
+    """
+    max_words = int(max_sec * 2.56)
+    out: list[tuple[str, int]] = []
+    cur: list[str] = []
+    cur_w = 0
+    cur_len = 0
+
+    def flush() -> None:
+        nonlocal cur, cur_w, cur_len
+        if cur:
+            out.append((" ".join(cur), cur_w))
+            cur, cur_w, cur_len = [], 0, 0
+
+    for s in sentences:
+        w = len(s.split())
+        cand_len = cur_len + (1 if cur else 0) + len(s)
+        if cur and (cur_w + w > max_words or len(cur) >= 2 or cand_len > max_chars):
+            flush()
+            cand_len = len(s)
+        cur.append(s)
+        cur_w += w
+        cur_len = cand_len
+    flush()
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-tts", action="store_true", help="sesleri uretme, mevcutları kullan")
+    ap.add_argument("--force", action="store_true", help="metin degismese de yeniden sentezle")
+    args = ap.parse_args()
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    rows: list[dict] = []
+    total_words = 0
+
+    async def synth_all(pending: list[tuple[int, str, Path]]) -> None:
+        for _, text, path in pending:
+            await _tts(text, path)
+
+    pending: list[tuple[int, str, Path]] = []
+    plan: list[dict] = []
+
+    for i, (bid, title, media, action, gap, sents) in enumerate(BEATS):
+        text = " ".join(sents)
+        w = words(sents)
+        total_words += w
+        audio = OUT_DIR / f"beat_{i:02d}_{bid}.mp3"
+        stamp = OUT_DIR / f"beat_{i:02d}_{bid}.sha"
+        digest = _sha(text)
+        fresh = (audio.exists() and stamp.exists()
+                 and stamp.read_text().strip() == digest)
+        if not fresh or args.force:
+            pending.append((i, text, audio))
+        plan.append({"i": i, "id": bid, "title": title, "media": media,
+                     "action": action, "gap": gap, "text": text, "words": w,
+                     "audio": audio, "sha": digest, "fresh": fresh,
+                     "sentences": sents})
+
+    if pending and not args.no_tts:
+        asyncio.run(synth_all(pending))
+        for _, _, path in pending:
+            pass
+    elif pending and args.no_tts:
+        missing = [p["id"] for p in plan if not p["audio"].exists()]
+        if missing:
+            raise SystemExit(f"Ses yok ve --no-tts verildi: {missing}")
+
+    for p in plan:
+        if not p["audio"].exists():
+            raise SystemExit(f"Ses uretilemedi: {p['audio']}")
+        (OUT_DIR / f"beat_{p['i']:02d}_{p['id']}.sha").write_text(p["sha"], encoding="utf-8")
+        p["dur"] = round(_dur(p["audio"]), 3)
+
+    # --- zamanlama (sozlesme: build_demo_script.py ust bilgi notuna bakin)
+    t = 0.0
+    for p in plan:
+        lead = LEAD0 if p["i"] == 0 else LEAD
+        p["lead"] = lead
+        p["slot"] = round(lead + p["dur"] + p["gap"], 3)
+        p["rec_start"] = round(t, 3)          # kayit saatinde eylem baslangici
+        p["audio_start"] = round(t + lead, 3)  # video/ses saatinde konusma baslangici
+        t += p["slot"]
+    total = round(t, 3)
+
+    # eylem ile soz uyumu icin kaba kontrol: kelime/sn
+    wps = total_words / sum(p["dur"] for p in plan)
+
+    payload = {
+        "voice": VOICE, "rate": RATE, "pitch": PITCH,
+        "total": total, "total_words": total_words, "wps": round(wps, 3),
+        "beats": [{k: v for k, v in p.items() if k not in ("audio", "sha", "fresh")}
+                  for p in plan],
+    }
+    BEATS_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+
+    # --- aksesuar dosyalar: duz metin + altyazi (videoya BASILMIYOR)
+    flat = " ".join(p["text"] for p in plan)
+    (ROOT / "docs" / "video" / "seslendirme-metni.txt").write_text(flat + "\n", encoding="utf-8")
+
+    # --- SRT: sahne basina TEK kunye yerine cumle gruplari.
+    # Sahne basina tek kunye 10-16 sn suruyor ve YouTube'da okunamaz.
+    # Her kunye <= 2 cumle ve <= ~7 sn; zaman, kunyenin kelime sayisina
+    # gore sahne icinde dogrusal dagitilir (TTS temposu sabit oldugu icin
+    # bu, gercek sesle birebir oturur).
+    srt: list[str] = []
+    n = 1
+    for p in plan:
+        groups = _srt_groups(p["sentences"], max_sec=7.0)
+        w_total = sum(g[1] for g in groups) or 1
+        t0 = p["audio_start"]
+        for text, w in groups:
+            span = p["dur"] * (w / w_total)
+            srt += [str(n), f"{_srt_ts(t0)} --> {_srt_ts(t0 + span)}", text, ""]
+            n += 1
+            t0 += span
+    (ROOT / "docs" / "video" / "MARS_tanitim.srt").write_text(
+        "\n".join(srt).strip() + "\n", encoding="utf-8")
+
+    (OUT_DIR / "senaryo.md").write_text(
+        "# MARS canlı demo — sahne senaryosu\n\n"
+        f"*Bu dosya `scripts/build_demo_script.py` tarafından üretilir.*\n\n"
+        f"**Toplam {total_words} kelime · {int(total // 60)}:{int(total % 60):02d} · "
+        f"ölçülen {wps:.2f} kelime/sn**\n\n"
+        "| # | Sahne | Medya | Eylem | Süre | Ses başlangıcı |\n"
+        "|---|---|---|---|---|---|\n"
+        + "\n".join(
+            f"| {p['i'] + 1} | {p['title']} | {p['media']} | `{p['action']}` "
+            f"| {p['dur']:.1f} sn | {p['audio_start']:.1f} sn |" for p in plan)
+        + "\n\n---\n\n"
+        + "\n\n".join(f"### {p['i'] + 1}. {p['title']}\n\n> {p['text']}" for p in plan)
+        + "\n", encoding="utf-8")
+
+    print(f"kelime    : {total_words}")
+    print(f"ses hizi  : {wps:.2f} kelime/sn ({RATE})")
+    print(f"sure      : {int(total // 60)}:{int(total % 60):02d} ({total:.1f} sn)")
+    sc = json.loads((ROOT / "docs" / "video" / "sahneler.json").read_text(encoding="utf-8")) \
+        if (ROOT / "docs" / "video" / "sahneler.json").exists() else None
+    if sc:
+        print("not       : sahneler.json eski kurguya ait (kullanilmiyor)")
+    print(f"yazildi   : {BEATS_JSON.relative_to(ROOT)}")
+    if not (168 <= total <= 195):
+        print(f"UYARI: sure {total:.1f} sn — 168-195 sn hedefi disinda")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

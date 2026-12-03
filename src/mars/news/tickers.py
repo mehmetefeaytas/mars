@@ -142,5 +142,9 @@ def match_text_for_ticker(text: str, ticker: str) -> bool:
         return True
     code = ticker.split(".")[0]
     if len(code) >= 4:
-        return bool(_CODE_RE[code].search(text))
+        # TICKER_NAMES'te adi tanimli olmayan hisseler de taranabilmeli; aksi
+        # halde _CODE_RE[code] KeyError verir ve o hissenin analizi tamamen duser.
+        pat = _CODE_RE.get(code) or re.compile(
+            rf"(?<![A-Z0-9]){re.escape(code)}(?![A-Z0-9])")
+        return bool(pat.search(text))
     return False

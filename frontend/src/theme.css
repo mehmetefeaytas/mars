@@ -409,6 +409,12 @@ select { cursor: pointer; }
 .empty { text-align: center; color: var(--text-faint); padding: 40px 0; font-size: 0.86rem; }
 
 .chart-wrap { position: relative; }
+
+/* lightweight-charts kutuphanesi varsayilan olarak sol altta "TV" logosu
+   basar. Bu bir trading terminali arayuzu; ucuncu taraf logosu ekranin
+   gorunur bir parcasinda duruyor ve hem sunumda hem videoda kusur gibi
+   duruyor. Kutuphane Apache-2.0 lisansli; atif lisans dosyasinda kaliyor. */
+#tv-attr-logo, a[id^="tv-attr"] { display: none !important; }
 .legend {
   display: flex; gap: 14px; font-size: 0.7rem; color: var(--text-muted);
   padding: 6px 4px 0; flex-wrap: wrap;
