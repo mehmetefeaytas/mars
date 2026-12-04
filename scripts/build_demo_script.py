@@ -189,6 +189,23 @@ BEATS: list[tuple[str, str, str, float, list[str]]] = [
 ]
 
 
+_AUDIO_EXTS = (".wav", ".mp3", ".m4a", ".aiff", ".aif", ".flac")
+
+
+def _audio_for(i: int, bid: str) -> Path:
+    """Sahnenin ses dosyasini uzantidan bagimsiz bulur.
+
+    Kendi kaydinizi wav olarak koyarsaniz eski kod yalnizca .mp3 aradigi icin
+    dosyayi gormez ve yeniden TTS uretirdi. Artik var olan ilk uzanti kullanilir;
+    hicbiri yoksa varsayilan .mp3 yolu doner (TTS oraya yazar).
+    """
+    for ext in _AUDIO_EXTS:
+        p = OUT_DIR / f"beat_{i:02d}_{bid}{ext}"
+        if p.exists() and not p.name.endswith(".part.mp3"):
+            return p
+    return OUT_DIR / f"beat_{i:02d}_{bid}.mp3"
+
+
 def words(sentences: list[str]) -> int:
     return sum(len(s.split()) for s in sentences)
 
@@ -258,9 +275,44 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-tts", action="store_true", help="sesleri uretme, mevcutları kullan")
     ap.add_argument("--force", action="store_true", help="metin degismese de yeniden sentezle")
+    ap.add_argument(
+        "--audio-dir", type=Path, default=None,
+        help="Kendi seslendirmenizi koydugunuz dizin. Dosya adlari "
+             "beat_00_kanca.wav gibi olmali (sahne no + id); wav/mp3/m4a/aiff/flac "
+             "kabul edilir. Verilirse TTS calistirilmaz, sureler bu dosyalardan olculur.")
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # --- Kendi seslendirmeniz: dosyalari yerine kopyala ve sha'yi metne esitle.
+    # Boylece "taze" sayilir, TTS'e hic gidilmez; sureler de sizin sesinizden
+    # olculur. Metin sonradan degisirse sha uyusmaz ve yeniden kayit gerekir.
+    if args.audio_dir is not None:
+        if not args.audio_dir.is_dir():
+            raise SystemExit(f"dizin yok: {args.audio_dir}")
+        exts = {".wav", ".mp3", ".m4a", ".aiff", ".aif", ".flac"}
+        found: dict[int, Path] = {}
+        for f in sorted(args.audio_dir.iterdir()):
+            if f.suffix.lower() not in exts:
+                continue
+            stem = f.stem.lower()
+            for i, (bid, *_rest) in enumerate(BEATS):
+                key = f"{i:02d}_{bid}".lower()
+                if stem in {key, f"beat_{key}"} or stem.endswith(key):
+                    found[i] = f
+        missing = [f"beat_{i:02d}_{bid}" for i, (bid, *_r) in enumerate(BEATS)
+                   if i not in found]
+        if missing:
+            raise SystemExit(
+                f"{args.audio_dir} icinde {len(missing)} sahnenin sesi yok:\n  "
+                + "\n  ".join(missing)
+                + "\n\nDosya adi: beat_<sahne no>_<id>.wav  (wav/mp3/m4a/aiff/flac)")
+        for i, (bid, *_r) in enumerate(BEATS):
+            src = found[i]
+            dst = OUT_DIR / f"beat_{i:02d}_{bid}{src.suffix.lower()}"
+            if dst.resolve() != src.resolve():
+                dst.write_bytes(src.read_bytes())
+        print(f"kendi sesiniz kullanilacak: {len(found)} dosya · {args.audio_dir}")
 
     # --- Tekrar denetimi: ayni cumle iki sahnede gecmemeli.
     # Bir kez tam olarak bu oldu: "Ve yanlis pozitif dogrudan operasyonel
@@ -292,7 +344,7 @@ def main() -> int:
         text = " ".join(sents)
         w = words(sents)
         total_words += w
-        audio = OUT_DIR / f"beat_{i:02d}_{bid}.mp3"
+        audio = _audio_for(i, bid)
         stamp = OUT_DIR / f"beat_{i:02d}_{bid}.sha"
         digest = _sha(text)
         fresh = (audio.exists() and stamp.exists()
@@ -336,7 +388,9 @@ def main() -> int:
     payload = {
         "voice": VOICE, "rate": RATE, "pitch": PITCH,
         "total": total, "total_words": total_words, "wps": round(wps, 3),
-        "beats": [{k: v for k, v in p.items() if k not in ("audio", "sha", "fresh")}
+        "beats": [{"audio_file": p["audio"].name,
+                   **{k: v for k, v in p.items()
+                      if k not in ("audio", "sha", "fresh")}}
                   for p in plan],
     }
     BEATS_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
@@ -387,7 +441,11 @@ def main() -> int:
     if sc:
         print("not       : sahneler.json eski kurguya ait (kullanilmiyor)")
     print(f"yazildi   : {BEATS_JSON.relative_to(ROOT)}")
-    if not (168 <= total <= 195):
+    if args.audio_dir is not None:
+        # Kullanici kaydinda sure kisinin kendi temposudur; "hedef" uyarisi
+        # anlamsiz olur. Yalnizca TTS uretiminde bant kontrolu yapilir.
+        print(f"not       : sure sizin kaydinizdan geldi ({total:.1f} sn)")
+    elif not (168 <= total <= 195):
         print(f"UYARI: sure {total:.1f} sn — 168-195 sn hedefi disinda")
     return 0
 

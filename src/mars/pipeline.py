@@ -60,10 +60,25 @@ def analyze(
     atlanip agdan taze veriyle bir kez daha denenir.
     """
     settings = settings or load_settings()
+
+    # Demo/sunum verisini dondur: MARS_ASOF_DATE verilmisse analiz o gunde
+    # biter. Anlatim belirli sayilari soylerken canli verinin ilerlemesi
+    # ekranla metni celistiriyordu (video "yetmis uc" derken ekran 51 gosterdi).
+    if end is None and settings.asof_date:
+        end = settings.asof_date
+
     try:
         aligned, source = _load_aligned(ticker, settings, start, end, allow_network, force_refresh=False)
     except RuntimeError:
         aligned, source = _load_aligned(ticker, settings, start, end, allow_network, force_refresh=True)
+
+    # `end` yalnizca onbellegi GECERSIZ kilmak icin kullanilir; onbellek
+    # istenen tarihten ilerideyse de kabul edilir (bkz. _read_cache). Bu yuzden
+    # kirpma islemi burada, yuklemeden SONRA yapilir. Aksi halde MARS_ASOF_DATE
+    # verilse bile analiz son islem gunune kadar ilerliyordu.
+    if settings.asof_date:
+        cutoff = pd.Timestamp(settings.asof_date)
+        aligned = aligned.loc[aligned.index <= cutoff]
 
     sf: SignalFrame = compute_signals(aligned, settings)
     ar = sf.frame.get("abnormal_ret")

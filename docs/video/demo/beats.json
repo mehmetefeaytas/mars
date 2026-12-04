@@ -7,6 +7,7 @@
   "wps": 2.571,
   "beats": [
     {
+      "audio_file": "beat_00_kanca.mp3",
       "i": 0,
       "id": "kanca",
       "title": "Kanca",
@@ -27,6 +28,7 @@
       "audio_start": 0.7
     },
     {
+      "audio_file": "beat_01_esik-mat.mp3",
       "i": 1,
       "id": "esik-mat",
       "title": "Eşiğin matematiği",
@@ -51,6 +53,7 @@
       "audio_start": 9.522
     },
     {
+      "audio_file": "beat_02_esik-sonuc.mp3",
       "i": 2,
       "id": "esik-sonuc",
       "title": "Eşiğin bedeli",
@@ -72,6 +75,7 @@
       "audio_start": 24.364
     },
     {
+      "audio_file": "beat_03_tarama.mp3",
       "i": 3,
       "id": "tarama",
       "title": "Sepet taraması",
@@ -97,6 +101,7 @@
       "audio_start": 35.844
     },
     {
+      "audio_file": "beat_04_sec.mp3",
       "i": 4,
       "id": "sec",
       "title": "Satırı seç",
@@ -118,6 +123,7 @@
       "audio_start": 54.624
     },
     {
+      "audio_file": "beat_05_gerekce.mp3",
       "i": 5,
       "id": "gerekce",
       "title": "Gerekçe",
@@ -142,6 +148,7 @@
       "audio_start": 65.348
     },
     {
+      "audio_file": "beat_06_grafik.mp3",
       "i": 6,
       "id": "grafik",
       "title": "Zaman içinde",
@@ -166,6 +173,7 @@
       "audio_start": 82.926
     },
     {
+      "audio_file": "beat_07_sinyal.mp3",
       "i": 7,
       "id": "sinyal",
       "title": "Sinyal katkısı",
@@ -190,6 +198,7 @@
       "audio_start": 97.244
     },
     {
+      "audio_file": "beat_08_yorum.mp3",
       "i": 8,
       "id": "yorum",
       "title": "Sade dil",
@@ -213,6 +222,7 @@
       "audio_start": 113.53
     },
     {
+      "audio_file": "beat_09_gerekceler.mp3",
       "i": 9,
       "id": "gerekceler",
       "title": "Denetlenebilir gerekçe",
@@ -237,6 +247,7 @@
       "audio_start": 127.8
     },
     {
+      "audio_file": "beat_10_haber.mp3",
       "i": 10,
       "id": "haber",
       "title": "Haber katmanı",
@@ -260,6 +271,7 @@
       "audio_start": 142.452
     },
     {
+      "audio_file": "beat_11_ayar.mp3",
       "i": 11,
       "id": "ayar",
       "title": "Şeffaflık",
@@ -283,6 +295,7 @@
       "audio_start": 158.594
     },
     {
+      "audio_file": "beat_12_kapanis.mp3",
       "i": 12,
       "id": "kapanis",
       "title": "Kapanış",

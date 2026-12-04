@@ -246,6 +246,19 @@ class Rec:
 
 
 # ------------------------------------------------------------- sahne eylemleri
+def _at(b: dict, frac: float) -> float:
+    """Sahne icindeki eylemi SLOT ORANINA baglar (mutlak saniye degil).
+
+    Neden? Metin seslendirilirken sahne suresi sesin gercek uzunlugundan
+    gelir. Eylemler mutlak saniyeye bagliysa, anlatici yavas okudugunda
+    eylemler sahnenin sonunu asar ve bir sonraki sahneye tasar; hizli
+    okudugunda ise eylemler bitmeden sahne kapanir. Oran kullanildiginda
+    kurgu hangi tempoda okunursa okunsun kendi icine sigar.
+    """
+    return b["rec_start"] + b["slot"] * frac
+
+
+
 async def a_idle(rec: Rec, b: dict) -> None:
     await rec.at(b["rec_start"] + 0.2)
     await rec.unspot()
@@ -253,68 +266,65 @@ async def a_idle(rec: Rec, b: dict) -> None:
 
 async def a_prepare_screener(rec: Rec, b: dict) -> None:
     """Kart gosterilirken canli sayfa taramaya hazirlanir."""
-    await rec.at(b["rec_start"] + 0.2)
+    await rec.at(_at(b, 0.02))
     await rec.unspot()
     await rec.movexy(1290, 620, 1500)
-    await rec.at(b["rec_start"] + b["slot"] - 0.4)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_table_scan(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.3)
+    await rec.at(_at(b, 0.03))
     await rec.spot("table.table", 8)
     await rec.move("tbody tr::1", 0.35, 0.5, 700)
-    await rec.at(t + 2.6)
+    await rec.at(_at(b, 0.24))
     await rec.move("tbody tr::3", 0.30, 0.5, 900)
-    await rec.at(t + 4.8)
+    await rec.at(_at(b, 0.44))
     await rec.hover("tbody tr:nth-child(4)")
-    await rec.at(t + 6.0)
+    await rec.at(_at(b, 0.55))
     await rec.unspot()
-    await rec.at(t + b["slot"] - 0.4)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_screener_tour(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.3)
+    await rec.at(_at(b, 0.02))
     # 1) siralama basligi: skor sutunu
     await rec.spot("thead", 6)
     await rec.move("thead th::3", 0.5, 0.5, 800)
-    await rec.at(t + 4.6)
+    await rec.at(_at(b, 0.25))
     # 2) ilk satirlar
     await rec.unspot()
     await rec.move("tbody tr", 0.10, 0.5, 700)
     await rec.hover("tbody tr:nth-child(1)")
-    await rec.at(t + 6.4)
+    await rec.at(_at(b, 0.35))
     await rec.move("tbody tr::2", 0.10, 0.5, 900)
     await rec.hover("tbody tr:nth-child(3)")
-    await rec.at(t + 8.6)
+    await rec.at(_at(b, 0.48))
     # 3) elli iki hisse: asagi kaydir, sonra yukari
     await rec.movexy(1500, 700, 600)
     await rec.scroll(620, 1500)
-    await rec.at(t + 13.0)
+    await rec.at(_at(b, 0.72))
     await rec.scroll(-620, 1200)
-    await rec.at(t + 16.2)
+    await rec.at(_at(b, 0.90))
     # 4) tekrar en ust satira don
     await rec.move("tbody tr", 0.16, 0.5, 900)
     await rec.hover("tbody tr:nth-child(1)")
-    await rec.at(t + b["slot"] - 0.5)
+    await rec.at(_at(b, 0.97))
 
 
 async def a_click_top_row(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.4)
+    await rec.at(_at(b, 0.04))
     await rec.spot("tbody tr", 6)
     await rec.move("tbody tr", 0.14, 0.5, 700)
-    await rec.at(t + 2.6)
+    await rec.at(_at(b, 0.26))
     await rec.click("tbody tr:nth-child(1)", settle=0.5)
-    await rec.at(t + 3.6)
+    await rec.at(_at(b, 0.36))
     await rec.unspot()
     # analiz sayfasi yuklenene kadar bekle
     try:
         await rec.pg.wait_for_selector(".kpi-grid", timeout=30000)
     except Exception as exc:  # noqa: BLE001
         print(f"    ! analiz yuklenmedi: {exc}")
-    await rec.at(t + b["slot"] - 0.4)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_spot_kpis(rec: Rec, b: dict) -> None:
@@ -326,26 +336,25 @@ async def a_spot_kpis(rec: Rec, b: dict) -> None:
     Ilk surumde yalnizca ilk 4 kart geziliyordu; anlatim "haber etkisi birden"
     derken ekranda vurgu yoktu. 6 kart / kalan sure = adil yayilim.
     """
-    t = b["rec_start"]
     order = [0, 1, 2, 3, 4, 5]
-    # Sureyi sahneye gore bol: 0.5 sn girizgah, sonunda 0.9 sn kapanis.
-    span = max(2.0, b["slot"] - 1.4)
-    step = span / len(order)
+    # Sahne suresine ORANLA yayilir (mutlak saniye degil): okuyucu hangi
+    # tempoda okursa okunsun alti kart da esit pay alir.
+    first, last = 0.04, 0.88
+    step = (last - first) / len(order)
     for k, idx in enumerate(order):
-        await rec.at(t + 0.5 + k * step)
+        await rec.at(_at(b, first + k * step))
         await rec.spot(f".kpi::{idx}", 7)
         await rec.move(f".kpi::{idx}", 0.6, 0.5, 620)
-    await rec.at(t + 0.5 + span + 0.3)
+    await rec.at(_at(b, last + 0.06))
     await rec.unspot()
-    await rec.at(t + b["slot"] - 0.4)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_chart_click(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.4)
+    await rec.at(_at(b, 0.03))
     await rec.spot(".chart-wrap", 6)
     await rec.move(".chart-wrap", 0.52, 0.42, 900)
-    await rec.at(t + 3.4)
+    await rec.at(_at(b, 0.25))
     # grafigin soluna dogru bir gune tikla
     pos = await rec.js("""() => {
         const r = document.querySelector('.chart-wrap > div').getBoundingClientRect();
@@ -353,56 +362,54 @@ async def a_chart_click(rec: Rec, b: dict) -> None:
     }""")
     if pos:
         await rec.movexy(pos["x"], pos["y"], 700)
-        await rec.at(t + 5.0)
+        await rec.at(_at(b, 0.37))
         await rec.click((pos["x"], pos["y"]), settle=0.6)
-    await rec.at(t + 7.2)
+    await rec.at(_at(b, 0.53))
     await rec.spot(".kpi", 7)
-    await rec.at(t + 10.0)
+    await rec.at(_at(b, 0.74))
     await rec.unspot()
-    await rec.at(t + b["slot"] - 0.4)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_signals_click(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.4)
+    await rec.at(_at(b, 0.03))
     await rec.spot(".sig-row", 8)
     await rec.move(".sig-row .name", 0.5, 0.5, 800)
-    await rec.at(t + 4.2)
+    await rec.at(_at(b, 0.27))
     await rec.click(".sig-row", settle=0.6)
-    await rec.at(t + 6.4)
+    await rec.at(_at(b, 0.41))
     # acilan aciklamayi goster
     await rec.spot(".sig-detail", 8)
-    await rec.at(t + 9.6)
+    await rec.at(_at(b, 0.62))
     await rec.unspot()
     await rec.spot(".sig-row", 8)
-    await rec.at(t + 11.0)
+    await rec.at(_at(b, 0.71))
     await rec.click(".sig-row", settle=0.6)
-    await rec.at(t + b["slot"] - 0.5)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_explain_llm(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.3)
+    await rec.at(_at(b, 0.02))
     await rec.unspot()
     # sol menuden "LLM Aciklama"
     await rec.move(".nav-item::3", 0.5, 0.5, 700)
-    await rec.at(t + 1.4)
+    await rec.at(_at(b, 0.10))
     await rec.spot(".nav-item::3", 6)
-    await rec.at(t + 2.2)
+    await rec.at(_at(b, 0.16))
     await rec.nav(3)
-    await rec.at(t + 2.8)
+    await rec.at(_at(b, 0.21))
     await rec.unspot()
     try:
         await rec.pg.wait_for_selector("button.btn", timeout=15000)
     except Exception:  # noqa: BLE001
         pass
-    await rec.at(t + 3.4)
+    await rec.at(_at(b, 0.25))
     btn = rec.pg.locator("button.btn").filter(has_text="Açıkla").first
     try:
         box = await btn.bounding_box()
         if box:
             await rec.movexy(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, 700)
-            await rec.at(t + 4.6)
+            await rec.at(_at(b, 0.34))
             await rec.click(btn, settle=0.4)
     except Exception as exc:  # noqa: BLE001
         print(f"    ! Acikla dugmesi: {exc}")
@@ -411,83 +418,80 @@ async def a_explain_llm(rec: Rec, b: dict) -> None:
         await rec.pg.wait_for_selector(".llm-box", timeout=40000)
     except Exception as exc:  # noqa: BLE001
         print(f"    ! llm kutusu gelmedi: {exc}")
-    await rec.at(t + 8.2)
+    await rec.at(_at(b, 0.60))
     await rec.spot(".llm-box", 9)
     await rec.move(".llm-box", 0.5, 0.3, 800)
-    await rec.at(t + b["slot"] - 0.5)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_explain_reasons(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.3)
+    await rec.at(_at(b, 0.02))
     await rec.unspot()
     # "Gerekceler" kartina in
     await rec.scroll(520, 1100)
-    await rec.at(t + 2.2)
+    await rec.at(_at(b, 0.16))
     await rec.spot(".reason", 8)
     await rec.move(".reason .head", 0.4, 0.5, 800)
-    await rec.at(t + 5.4)
+    await rec.at(_at(b, 0.39))
     await rec.move(".reason::2 .head", 0.4, 0.5, 900)
-    await rec.at(t + 8.0)
+    await rec.at(_at(b, 0.57))
     await rec.scroll(360, 900)
-    await rec.at(t + 10.4)
+    await rec.at(_at(b, 0.74))
     await rec.unspot()
-    await rec.at(t + b["slot"] - 0.5)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_news_browse(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.3)
+    await rec.at(_at(b, 0.02))
     await rec.unspot()
     await rec.move(".nav-item::2", 0.5, 0.5, 700)
-    await rec.at(t + 1.2)
+    await rec.at(_at(b, 0.08))
     await rec.spot(".nav-item::2", 6)
-    await rec.at(t + 2.0)
+    await rec.at(_at(b, 0.13))
     await rec.nav(2)
-    await rec.at(t + 2.8)
+    await rec.at(_at(b, 0.18))
     await rec.unspot()
     try:
         await rec.pg.wait_for_selector(".news-card", timeout=25000)
     except Exception:  # noqa: BLE001
         pass
-    await rec.at(t + 4.0)
+    await rec.at(_at(b, 0.26))
     await rec.spot(".news-card", 8)
     await rec.move(".news-card .t", 0.45, 0.5, 800)
-    await rec.at(t + 7.0)
+    await rec.at(_at(b, 0.46))
     await rec.scroll(420, 1200)
-    await rec.at(t + 10.0)
+    await rec.at(_at(b, 0.65))
     await rec.spot(".news-card::2", 8)
-    await rec.at(t + 12.2)
+    await rec.at(_at(b, 0.79))
     await rec.unspot()
-    await rec.at(t + b["slot"] - 0.5)
+    await rec.at(_at(b, 0.96))
 
 
 async def a_settings_spot(rec: Rec, b: dict) -> None:
-    t = b["rec_start"]
-    await rec.at(t + 0.3)
+    await rec.at(_at(b, 0.02))
     await rec.unspot()
     await rec.move(".nav-item::4", 0.5, 0.5, 700)
-    await rec.at(t + 1.2)
+    await rec.at(_at(b, 0.09))
     await rec.spot(".nav-item::4", 6)
-    await rec.at(t + 2.0)
+    await rec.at(_at(b, 0.15))
     await rec.nav(4)
-    await rec.at(t + 2.9)
+    await rec.at(_at(b, 0.22))
     await rec.unspot()
     try:
         await rec.pg.wait_for_selector(".card", timeout=20000)
     except Exception:  # noqa: BLE001
         pass
-    await rec.at(t + 3.8)
+    await rec.at(_at(b, 0.29))
     await rec.spot(".card::0", 6)
     await rec.move(".card::0", 0.5, 0.55, 800)
-    await rec.at(t + 6.6)
+    await rec.at(_at(b, 0.50))
     await rec.scroll(520, 1100)
-    await rec.at(t + 8.6)
+    await rec.at(_at(b, 0.66))
     await rec.spot(".card::2", 6)
     await rec.move(".card::2", 0.5, 0.5, 900)
-    await rec.at(t + 11.6)
+    await rec.at(_at(b, 0.89))
     await rec.unspot()
-    await rec.at(t + b["slot"] - 0.4)
+    await rec.at(_at(b, 0.96))
 
 
 ACTIONS = {
@@ -609,9 +613,12 @@ def build_audio(beats: dict) -> Path:
     filters: list[str] = []
     labels: list[str] = []
     for b in beats["beats"]:
-        p = DEMO / f"beat_{b['i']:02d}_{b['id']}.mp3"
+        # Dosya adi beats.json'dan gelir: TTS ciktisi .mp3, kullanici kaydi
+        # .wav/.m4a olabilir. Tahmin edilirse kullanici kaydi sessizce atlanir.
+        name = b.get("audio_file") or f"beat_{b['i']:02d}_{b['id']}.mp3"
+        p = DEMO / name
         if not p.exists():
-            raise SystemExit(f"ses yok: {p}")
+            raise SystemExit(f"ses yok: {p}\n  once build_demo_script.py calistirin")
         inputs += ["-i", str(p)]
         ms = int(round(b["audio_start"] * 1000))
         filters.append(f"[{len(labels)}:a]aresample=48000,adelay={ms}|{ms}[a{len(labels)}]")

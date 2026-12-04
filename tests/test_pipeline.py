@@ -62,3 +62,34 @@ def test_subtle_scenario_multidimensional_beats_volume():
     auc_volume = roc_auc_score(labels, sf.frame["sig_volume"].fillna(0.0))
     auc_fusion = roc_auc_score(labels, f.frame["suspicion"])
     assert auc_fusion >= auc_volume
+
+
+# --- MARS_ASOF_DATE: demo/sunum verisini dondurur ---
+def test_asof_date_freezes_analysis_window(monkeypatch):
+    """MARS_ASOF_DATE verilince analiz o gunde bitmeli.
+
+    Neden? Anlatim somut sayilar soyluyor (suphe skoru 73, getiri %9,52).
+    Canli sistem "son islem gunu"nu gosterdigi icin veri ilerledikce ekranda
+    baska sayilar cikiyor ve video metniyle celisiyordu. Kayit sirasinda tam
+    olarak bu oldu: anlatim "yetmis uc" derken ekran 51/100 gosterdi.
+    """
+    import pandas as pd
+    from mars.pipeline import analyze
+    from mars.config import load_settings
+
+    s = load_settings()
+    s.asof_date = "2026-12-01"
+    r = analyze("IEYHO.IS", settings=s, news_by_date=None)
+    assert r.fusion.frame.index.max() <= pd.Timestamp("2026-12-01")
+    assert r.signal_frame.index.max() <= pd.Timestamp("2026-12-01")
+
+
+def test_asof_date_empty_keeps_latest(monkeypatch):
+    """Bos asof_date davranisi degistirmemeli (varsayilan)."""
+    from mars.pipeline import analyze
+    from mars.config import load_settings
+
+    s = load_settings()
+    s.asof_date = ""
+    r = analyze("IEYHO.IS", settings=s, news_by_date=None)
+    assert len(r.fusion.frame) > 0

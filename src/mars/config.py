@@ -90,6 +90,11 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path("data"))
     cache_ttl_hours: int = 12
     lookback_days: int = 400
+    # Demo/sunum icin veriyi belirli bir gunde dondurur (YYYY-MM-DD).
+    # Canli sistem "son islem gunu"nu gosterir; ama video ve sunum belirli
+    # bir vakayi anlatir. Veri guncellendikce ekranda baska sayilar cikmasi
+    # anlatimla celisir. Bu ayar bos ise davranis degismez.
+    asof_date: str = ""
     benchmark_ticker: str = "XU100.IS"
 
     # --- Anomali ---
@@ -157,6 +162,7 @@ def load_settings(dotenv: Path | None = None) -> Settings:
     s = Settings()
     s.data_dir = Path(_env_str("MARS_DATA_DIR", "data"))
     s.cache_ttl_hours = _env_int("MARS_CACHE_TTL_HOURS", s.cache_ttl_hours)
+    s.asof_date = _env_str("MARS_ASOF_DATE", s.asof_date)
     s.lookback_days = _env_int("MARS_LOOKBACK_DAYS", s.lookback_days)
     s.benchmark_ticker = _env_str("MARS_BENCHMARK_TICKER", s.benchmark_ticker)
 
