@@ -1,12 +1,55 @@
 # Kendi Sesinizle Seslendirme — Kayıt Kılavuzu
 
-Video 3:00 ve şu an yapay sesle (`tr-TR-AhmetNeural`) seslendirilmiş.
-Kendi sesinizle okumak istiyorsanız bu dosya iki şeyi verir: **metin** ve
+**Mevcut teslim (`video/MARS_tanitim.mp4`, 3:11) sizin kendi ses kayıtlarınızla
+üretildi.** Yapay ses kullanılmıyor. Bu dosya iki şeyi verir: **metin** ve
 **kaydın videoya nasıl oturacağı**.
 
-Kritik nokta: **videoyu elle kurgulamanız gerekmiyor.** Betik, sizin
-kayıtlarınızın süresini `ffprobe` ile ölçüp sahne geçişlerini ve ekran
-eylemlerini yeniden zamanlıyor. Yani istediğiniz hızda okuyabilirsiniz.
+Kritik nokta: **videoyu elle kurgulamanız gerekmiyor.** Betik süreleri
+`ffprobe` ile ölçüp sahne geçişlerini ve ekran eylemlerini yeniden zamanlıyor.
+Ekran eylemleri ayrıca **sesin içindeki işaretlere** bağlı: "tıklıyorum"
+dediğiniz anda tıklama oluyor.
+
+İki kayıt yolu var:
+
+| Yol | Ne zaman | Komut |
+|---|---|---|
+| **Tek parça kayıt** (mevcut sürüm) | Telefonla / WhatsApp ile baştan sona okuyun | `scripts/align_user_audio.py` |
+| **13 ayrı dosya** | Her sahneyi ayrı take olarak kaydedin | `scripts/build_demo_script.py --audio-dir` |
+
+---
+
+## 0. Tek parça kayıt (mevcut sürümün yolu)
+
+WhatsApp `.m4a` gibi tek bir dosyayı sahnelere betik böler:
+
+```bash
+# 1) Transkript + sahne sınırları + cue'lar
+.venv/bin/python scripts/align_user_audio.py --audio-dir kayit/ --out docs/video/demo
+
+# 2) Zamanlama (kendi sesiniz varsa TTS hiç çalışmaz)
+.venv/bin/python scripts/build_demo_script.py --audio-dir docs/video/demo --target 190
+
+# 3) Canlı kayıt + kurgu + müzik
+.venv/bin/python scripts/record_demo.py
+```
+
+`align_user_audio.py` şunu yapar:
+
+1. Whisper **`small`** + `word_timestamps` ile kelime kelime transkript çıkarır
+   (16 kHz kopyadan — **Silero VAD 16 kHz ister**, 48 kHz verilirse sessizce
+   0 segment döner).
+2. Transkripti senaryoya `difflib` ile hizalar. **Sayı içeren kelimeler
+   ("28.000", "%9,5") eşleştirmede atlanır**, yoksa sınırlar kayar.
+3. Her sahne sınırını komşu konuşma aralıkları arasındaki **en uzun
+   sessizliğe** oturtur; kesimi 48 kHz kopyadan yapar.
+4. `PAD_HEAD=0.32` — kelime damgasının ~0,3 sn gecikmesini telafi eder.
+5. Sahne içi işaret oranlarını (`cue_ratio`) ve KPI vurgu sıralarını
+   (`kpi_marks`) ölçüp `_cues.json`'a yazar.
+
+Doğrulama: 13/13 kesim doğru başlangıç (whisper `small` ile yeniden dinlenerek).
+
+> Kayıt temiz değilse (gürültü, uzun duraklamalar, cümle tekrarı) hizalama
+> şaşabilir. O durumda 13 ayrı dosya yolu daha güvenli.
 
 ---
 
@@ -137,8 +180,8 @@ gerekmez, sadece okuma hızı.
   Betik bunu videoda otomatik kısaltmaz, sadece konuşmanın başını hizalar.
 - **Tek take'te tek sahne.** Cümle ortasında durup devam ederseniz cümle
   baştan okunmalı — aksi halde ton kırılır.
-- **Mastering gerekmiyor:** betik son seste `loudnorm -16 LUFS` + 70 Hz
-  highpass uyguluyor. Kaydı olduğu gibi bırakın.
+- **Mastering gerekmiyor:** betik konuşmayı `loudnorm -16 LUFS` + 70 Hz
+  highpass ile mastarlıyor. Kaydı olduğu gibi bırakın.
 - **Gürültü temizliği** yapmayın; `loudnorm` zaten seviyeyi normalize eder,
   agresif denoise sesi metalik yapar.
 
@@ -155,6 +198,44 @@ gerekmez, sadece okuma hızı.
 - **Ton**: iddialı değil, ölçülü. Video kanıt sunmuyor, yöntem gösteriyor.
   Son cümle (*"bir kanıt değil, bir şüphe endeksidir"*) bilinçli olarak
   yumuşak kalmalı — sunumun en güçlü anı bu.
+
+```bash
+S=video/MARS_tanitim.mp4
+for t in 4 66 95 109 118 140 152 168 186; do
+  ffmpeg -y -ss $t -i $S -frames:v 1 /tmp/k$t.png
+done
+```
+
+| An | Bakılan |
+|---|---|
+| 0:04 | Başlık kartı **%9,5** (eski kart %9 diyordu) |
+| 1:06 | Satıra tıklama sonrası KPI'lar 73 / %9,5 / +%10,7 |
+| 1:35 | Grafikte tıklanan gün (2026-11-17, 73/100) |
+| 1:49 | Sinyal çubukları — hacim 19,8 adım / +14,9 puan |
+| 3:06 | Kapanış kartı şelalesi: toplam 72,92 |
+
+---
+
+## Fon müziği
+
+Parça: `video/muzik/arkafon.mp3` — "Ambient Light Background Corporate",
+331music, Pixabay Content License (ticari kullanım serbest, atıf gerekmiyor).
+Lisans kaydı `video/muzik/LISANS.md`.
+
+`record_demo.py` müziği şu sırayla arar: `mars-demo/muzik.wav` →
+**`video/muzik/arkafon.mp3`** (depoda, başka makinede de üretilebilir) →
+müzik yok. Kapatmak için `MARS_NO_MUSIC=1`.
+
+Miks üç kez yanlış yapıldı, ölçümle düzeltildi:
+
+1. **`loudnorm` tüm karışıma uygulanmamalı.** Uygulandığında müzik konuşmayı
+   bastırdı (boşluk RMS 0,197 > konuşma 0,162). Artık **yalnızca konuşma**
+   mastarlanıyor; müzik RMS ölçümüyle konuşmanın 18 dB altına ayarlanıyor.
+2. **`sidechaincompress` çıkışı sidechain süresine kırpılır** (190 sn ana +
+   8 sn sidechain → 8 sn çıktı). Miks ayrık adımlara bölündü, her çıktı `atrim`
+   ile sabitlendi.
+3. Müzik seviyesi kulakla değil **ölçümle** doğrulandı: boşluklarda −38…−45 dB,
+   konuşmada −15…−16 dB (≈22 dB fark).
 
 ---
 

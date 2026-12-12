@@ -1,23 +1,23 @@
 # MARS Tanıtım Videosu — Teslim
 
-**Dosya:** `video/MARS_tanitim.mp4` · **3:00** · 1920×1080 · 30 fps · H.264 + AAC · 14,7 MB
+**Dosya:** `video/MARS_tanitim.mp4` · **3:11** · 1920×1080 · 30 fps · H.264 + AAC · ~16 MB
 
 Bu sürüm **canlı sistem turu**dur: uygulama gerçekten çalıştırılır, gerçek API'ye
-bağlanır, gerçek tıklamalar yapılır ve anlatım bu eylemlerin üzerine oturur.
-Ekran görüntüsü slaytı yoktur; altyazı da yoktur (anlatım seslendirmededir).
+bağlanır, gerçek tıklamalar yapılır ve **sizin kendi ses kayıtlarınız** bu
+eylemlerin üzerine oturur. Ekran görüntüsü slaytı yoktur; altyazı da yoktur.
 
 ---
 
-## Ne değişti (rev3)
+## Bu sürümde ne değişti (rev4)
 
-Talebiniz dört maddeden oluşuyordu; her biri kök nedeniyle çözüldü:
-
-| Talep | Nasıl çözüldü |
+| Konu | Ne yapıldı |
 |---|---|
-| **Altyazı olmasın** | Altyazı üretimi ve yakma tamamen kaldırıldı. SRT yine üretiliyor (YouTube/Teams için) ama videoya basılmıyor. |
-| **Ekran görüntüsü kötü** | Sunum için alınmış statik PNG'ler (`docs/sunum-assets/*.png`, 3200×2000, tarayıcı kenarlıklı) artık kullanılmıyor. Yerine **canlı uygulama** 1920×1080 tam kare kaydediliyor. |
-| **Görüntüler uzaklaşmasın/yakınlaşmasın** | Ken-burns/zoom tamamen kaldırıldı. Canlı kareler olduğu gibi akar; üç tam-kare grafik (başlık, eşik, kapanış) **hareketsiz** gösterilir. |
-| **Canlı çalışır hâl + tıklamalar + vurgu** | Gerçek Chrome, gerçek tıklama. Her etkileşimde imleç kayar, hedef alan **spotlight** ile aydınlanır (çevresi %52 karartılır), amber halka çizilir, tıklamada dalga animasyonu oynar. |
+| **Seslendirme** | TTS (`tr-TR-AhmetNeural`) tamamen kaldırıldı. WhatsApp `.m4a` kayıtlarınız (114,2 sn + 74,2 sn) **13 sahneye** otomatik bölündü ve videoya yerleştirildi. |
+| **Senkron** | Ekran eylemleri sabit saniyeden çıkarıldı; artık **sesin içindeki işaretlere** bağlı (`cue_ratio`, `kpi_marks`). Anlatım "satıra tıklıyorum" dediği anda tıklama gerçekten oluyor. |
+| **Tempo** | Kayıtlar 188,5 sn'ydi; `atempo=1.045` ile **perde bozulmadan** 190,4 sn'ye oturtuldu — 13 sahne tek bir sunum temposuna geldi. |
+| **Sayı çelişkisi** | Başlık kartı "%9" diyordu, anlatım "%9,5". Kart `make_video_cards.py` içinde düzeltildi; artık üç yerde de **%9,5**. |
+| **Fon müziği** | Pixabay'den telifsiz parça (`331music — Ambient Light Background Corporate`) eklendi. Seviye **ölçülerek** konuşmanın 18 dB altına ayarlandı; konuşma varken ~7 dB daha kısılıyor (ducking). |
+| **Tarih tutarlılığı** | Grafikte "başka bir güne tıklıyorum" sahnesi rastgele bir güne (2025-01-10, skor 5/100) düşüyor ve **sonraki sahne** o günün çubuklarını gösteriyordu. Artık tıklama sonrası gün 2026-11-17'ye sabitleniyor, sahne sonunda son güne (2026-12-01) dönülüyor. |
 
 ---
 
@@ -25,58 +25,64 @@ Talebiniz dört maddeden oluşuyordu; her biri kök nedeniyle çözüldü:
 
 | # | Sahne | Süre | Ekranda ne var | Anlatılan |
 |---|---|---|---|---|
-| 1 | Kanca | 0:00–0:08 | Başlık kartı (hareketsiz) | Üç farklı hikâye, üç farklı müdahale |
-| 2 | Eşiğin matematiği | 0:08–0:23 | Kalın kuyruk grafiği (hareketsiz) | Gauss'ta binde bir, gerçekte yüzde iki |
-| 3 | Eşiğin bedeli | 0:23–0:34 | Canlı tarama tablosu, satırlar vurgulanır | 39 değil 576 uyarı = operasyonel maliyet |
-| 4 | Sepet taraması | 0:34–0:56 | Sıralama başlığı, satırlar, aşağı-yukarı kaydırma | 52 hisse, 11 sinyal, tek skor |
-| 5 | Satırı seç | 0:56–1:06 | En üst satır vurgulanır → **gerçek tıklama** | IEYHO %9,5 yükseldi, skor 73 |
-| 6 | Gerekçe | 1:06–1:23 | **Altı** KPI kartı sırayla vurgulanır | Skor 73, getiri %9,5, endeks fazlası %10,7 |
-| 7 | Zaman içinde | 1:23–1:37 | Grafikte **başka bir güne tıklanır** | 975 günlük geçmiş, gün gün şüphe serisi |
-| 8 | Sinyal katkısı | 1:37–1:53 | Hacim satırı **açılır / kapanır** | Her çubuk = o sinyalin kattığı puan |
-| 9 | Sade dil | 1:53–2:06 | LLM sayfası, **Açıkla**'ya tıklanır | Aynı gün, sade Türkçe |
-| 10 | Denetlenebilir gerekçe | 2:06–2:20 | Gerekçe kartı, maddeler vurgulanır | Neyi ölçtü / ne oldu / kaç puan |
-| 11 | Haber katmanı | 2:20–2:35 | Haber akışı, kartlar vurgulanır | Haber skoru düşürür, yoksa belirsizlik kalır |
-| 12 | Şeffaflık | 2:35–2:49 | Ayarlar, iki kart vurgulanır | Her parametre ekranda, her hesap izlenebilir |
-| 13 | Kapanış | 2:49–3:03 | Kapanış kartı (hareketsiz) | 11 sinyal, tek skor, tam açıklama |
+| 1 | Kanca | 0:00–0:09 | Başlık kartı (hareketsiz) | Bir hisse %9,5 yükseldi — haber mi, tesadüf mü, yönlendirme mi? |
+| 2 | Eşiğin matematiği | 0:09–0:26 | Kalın kuyruk grafiği (hareketsiz) | Gauss'ta binde bir, gerçekte yüzde iki |
+| 3 | Eşiğin bedeli | 0:26–0:36 | Canlı tarama tablosu, satırlar vurgulanır | 39 değil 576 uyarı = operasyonel maliyet |
+| 4 | Sepet taraması | 0:36–0:56 | Sıralama başlığı, satırlar, kaydırma | 52 hisse, 11 sinyal, tek skor |
+| 5 | Satırı seç | 0:56–1:06 | En üst satır vurgulanır → **gerçek tıklama** | IEYHO %9,5, skor 73, tahta sığ |
+| 6 | Gerekçe | 1:07–1:24 | **Altı** KPI kartı sırayla vurgulanır | Skor 73, getiri %9,5, endeks fazlası %10,7 |
+| 7 | Zaman içinde | 1:24–1:39 | Grafikte **başka bir güne tıklanır**, sonra son güne dönülür | 975 günlük geçmiş, gün gün şüphe serisi |
+| 8 | Sinyal katkısı | 1:40–1:55 | Hacim satırı **açılır**: 19,8 adım / +14,9 puan | Her çubuk = o sinyalin kattığı puan |
+| 9 | Sade dil | 1:56–2:12 | LLM sayfası, **Açıkla**'ya tıklanır | Aynı gün, sade Türkçe |
+| 10 | Denetlenebilir gerekçe | 2:12–2:28 | Gerekçe kartı, maddeler vurgulanır | Neyi ölçtü / ne oldu / kaç puan |
+| 11 | Haber katmanı | 2:28–2:46 | Haber akışı, kartlar vurgulanır | Haber skoru düşürür, yoksa belirsizlik kalır |
+| 12 | Şeffaflık | 2:46–3:02 | Ayarlar, iki kart vurgulanır | Her parametre ekranda, her hesap izlenebilir |
+| 13 | Kapanış | 3:03–3:10 | Kapanış kartı (hareketsiz) | 11 sinyal, tek skor, tam açıklama |
 
-**Seslendirme:** `tr-TR-AhmetNeural` (Bing ses motoru), `rate=+40%`, `pitch=-1Hz`
-— 440 kelime, ölçülen **2,57 kelime/sn** (doğal Türkçe sunum temposu).
-Ses `loudnorm -16 LUFS` + 70 Hz highpass ile mastarlandı.
+**Ses:** kendi kaydınız, `48 kHz` mono · konuşma RMS **−17,4 dBFS** mastarlı ·
+boşluklarda müzik **−13,8 dBFS → ölçeklenmiş −24 dB altı** · tepe **0,95**
+(pop yok).
 
 **Tutarlılık:** video boyunca tek bir vaka anlatılır — **IEYHO.IS, 01.12.2026,
-şüphe skoru 72,9**. Kapanış kartındaki şelale de aynı hissenin API'den gelen
-katkılarıdır. Sunum ve makale `docs/figures/case.json` (OZATD vakası) kullanmaya
-devam eder; iki doküman ayrı vakaları anlatabilir, ama **video kendi içinde
-tutarlıdır**.
+şüphe skoru 72,9**; günlük getiri %9,5, endekse göre fazlası %10,7, hacim
+normalin 19,8 adım üstünde, tahta sığ (likidite önseli 0,76). Kapanış
+kartındaki şelale de aynı hissenin **API'den gelen** gerçek katkılarıdır.
+
+> Anlatımdaki sayılar seçilmiş bir güne aittir: `MARS_ASOF_DATE=2026-12-01`.
+> Bu değişken ayarlanmazsa API **bugünün** verisini döndürür ve videodaki
+> sayılarla eşleşmez.
+
+---
 
 ## Nasıl üretildi (yeniden üretilebilir)
 
 ```bash
-# 0) Uygulamayı çalıştır (API + üretim derlemesi)
-PYTHONPATH=src .venv/bin/uvicorn mars.api:app --port 8010 &
+# 0) Uygulamayı çalıştır. MARS_ASOF_DATE videodaki günü sabitler.
+MARS_ASOF_DATE=2026-12-01 PYTHONPATH=src .venv/bin/uvicorn mars.api:app --port 8010 &
 cd frontend && npx vite build && npx vite preview --port 4173 &
 cd ..
 
-# 1) Kapanış kartının şelalesi — canlı demodaki hissenin GERÇEK verisi
-.venv/bin/python scripts/make_demo_case.py          # → docs/video/demo/case.json
+# 1) Ses kayıtlarını sahnelere böl (whisper small + Silero VAD)
+.venv/bin/python scripts/align_user_audio.py --audio-dir /yol/kayitlar --out docs/video/demo
 
-# 2) Kartlar (bu adım 1'i okur)
-.venv/bin/python scripts/make_video_cards.py        # → video/assets/*.png
+# 2) Kartlar (kapanış şelalesi canlı demodaki hissenin gerçek verisi)
+.venv/bin/python scripts/make_demo_case.py
+.venv/bin/python scripts/make_video_cards.py
 
-# 3) Metin + sahne zamanlaması + sesler (sesler sahne sahne üretilir)
-.venv/bin/python scripts/build_demo_script.py
+# 3) Metin + sahne zamanlaması + cue'lar (kendi sesiniz varsa TTS çalışmaz)
+.venv/bin/python scripts/build_demo_script.py --audio-dir docs/video/demo --target 190
 
-# 4) Canlı kayıt + kurgu  (~4 dk)
+# 4) Canlı kayıt + kurgu + müzik miksi  (~9 dk)
 .venv/bin/python scripts/record_demo.py
 ```
 
 Her adım ölçüm üretir; hiçbir sayı elle yazılmadı:
 
 - `beats.json` — sahne süreleri, `ffprobe` ile ölçülen gerçek ses sürelerinden
+- `docs/video/demo/_hizalama.json` — hangi kayıt aralığının hangi sahneye gittiği
+- `docs/video/demo/_cues.json` — sahne içi işaret oranları (tıklama/vurgu anları)
 - `docs/video/demo/senaryo.md` — aynı kaynaktan üretilen okunabilir senaryo
 - `docs/video/MARS_tanitim.srt` — sesle senkron künye (videoya basılmıyor)
-- `docs/video/seslendirme-metni.txt` — düz metin (TTS/kendi okumanız için)
-- `docs/video/SESLENDIRME.md` — sahne sahne süreli metin + okuma notları
 
 **Tek kaynak kuralı:** metin `build_demo_script.py` içindeki `BEATS` listesinde
 durur. Sahnelerin sırası, süresi ve sesi oradan türer. Video kurgusu
@@ -91,34 +97,61 @@ durur. Sahnelerin sırası, süresi ve sesi oradan türer. Video kurgusu
 `page.screenshot()` döngüsü kare başına 20–50 ms yer; 30 fps'e yetmez ve zamanla
 kayar (anlatım ile eylem ayrışır). Bunun yerine Chrome DevTools Protocol'in
 `Page.startScreencast`'i kullanıldı: Chrome **her boyadığı anda** kareyi zaman
-damgasıyla gönderir. Ölçüm: hareketli bölgede **37 kare/sn**, statik bölgede
-kare gönderilmez (Chrome zaten boyamıyor). Kurgu, her an için "o ana kadar
-üretilmiş en son kare"yi kullanır — statik içerik doğru kalır.
+damgasıyla gönderir. Kurgu, her an için "o ana kadar üretilmiş en son kare"yi
+kullanır — statik içerik doğru kalır. Bu render: **2005 kare / 191,2 sn**.
 
 ### 2. İmleç ve spotlight sayfaya enjekte edilir
 
 Gerçek fare imleci kayıtta görünmez (işletim sistemi çizer, sayfa değil).
-Bu yüzden sayfaya `#__ov` katmanı enjekte edildi:
+Bu yüzden sayfaya `#__ov` katmanı enjekte edildi: imleç SVG oku (620 ms
+`cubic-bezier` kayma), spotlight (dört karartma bandı + amber halka), tıklamada
+dalga. Tıklamalar `window.__mars` API'siyle değil, **gerçek** `locator.click()`
+ile yapılır; uygulamanın gerçek davranışı kaydedilir.
 
-- **İmleç**: SVG ok, `cubic-bezier(.22,.61,.36,1)` ile 620 ms'de kayar
-- **Spotlight**: hedef alanın çevresine dört karartma bandı (%52 opaklık) +
-  amber halka + yumuşak parlama
-- **Tıklama**: imleç küçülür → halka dalgası yayılır → gerçek DOM tıklaması
+### 3. Kendi sesinizi hizalama: kelime damgası → sahne sınırı
 
-Tıklamalar `window.__mars` API'siyle değil, **gerçek** `locator.click()` ile
-yapılır; yani uygulamanın gerçek davranışı kaydedilir.
+Kayıt tek parça olduğu için sahne sınırları **sessizlik haritasından** çıkarıldı:
 
-### 3. Isınma turu (soğuk önbellek sorunu)
+1. Whisper `small` + `word_timestamps` ile kelime kelime transkript (16 kHz kopya —
+   **Silero VAD 16 kHz ister**; 48 kHz verilirse sessizce 0 segment döner).
+2. Transkript senaryoya `difflib` ile hizalandı; sayı içeren kelimeler
+   ("28.000", "%9,5") eşleştirmede **atlanır**, yoksa sınırlar kayar.
+3. Her sahne sınırı, komşu konuşma aralıkları arasındaki **en uzun sessizliğe**
+   oturtuldu; kesme 48 kHz kopyadan yapıldı.
+4. `PAD_HEAD=0.32` — kelime damgasının ~0,3 sn gecikmesini telafi eder.
 
-İlk tarama verileri indirdiği için ~40 sn, ilk LLM yorumu ~10 sn sürer. Kayıt
-sırasında ekran boş kalmasın diye kayıttan önce tüm uçlar bir kez çağrılır
-(ölçülen: 4 sn, önbellek sıcak). Kayıt başladığında her ekran anında gelir.
+Doğrulama: 13/13 kesim doğru başlangıç (whisper `small` ile yeniden dinlenerek).
 
-### 4. Zamanlama sözleşmesi
+### 4. Cue (işaret) çıkarımı — senkronun kalbi
+
+Sesin hangi oranında "tıklıyorum" dendiği ölçülüp sahne planına yazıldı:
+
+| Sahne | İşaret | Oran |
+|---|---|---|
+| `sec` (satıra tıkla) | "tıklıyorum" | 0,92 |
+| `grafik` (güne tıkla) | "tıkladığımda" | 0,71 |
+| `sinyal` (hacme tıkla) | "tıklıyorum" | 0,57 |
+| `yorum` (Açıkla) | "okuyabilirsiniz" | 0,15 |
+| `gerekce` | KPI sırası | 0,15 / 0,25 / 0,33 / 0,42 / 0,83 |
+
+`record_demo.py` içindeki `_cue(b, varsayılan)` bu oranı kullanır; cue yoksa
+eski sabit orana düşer. Böylece **ses değişse de eylem sesi takip eder**.
+
+### 5. Müzik miksi — üç kez yanlış yapıldı, ölçümle düzeltildi
+
+1. `loudnorm` **tüm karışıma** uygulandı: müzik konuşmayı bastırdı
+   (boşluk RMS 0,197 > konuşma 0,162). Artık **yalnızca konuşma** mastarlanıyor.
+2. `sidechaincompress` çıkışı **sidechain girdisinin süresine kırpılıyor**
+   (190 sn ana + 8 sn sidechain → 8 sn çıktı). Miks ayrı adımlara bölündü ve her
+   çıktı `atrim` ile sabitlendi.
+3. Müzik seviyesi kulakla değil **RMS ölçümüyle** ayarlandı: konuşmanın 18 dB
+   altı, sonra ducking, sonra `alimiter`.
+
+### 6. Zamanlama sözleşmesi
 
 ```
-slot[i]       = lead + ses_süresi[i] + boşluk[i]     (kayıt saati)
-audio_start[i]= slot[0] + … + slot[i-1] + lead        (video saati)
+slot[i]        = lead + ses_süresi[i] + boşluk[i]        (kayıt saati)
+audio_start[i] = slot[0] + … + slot[i-1] + lead          (video saati)
 ```
 
 Eylemler `rec_start`'ta başlar, ses `audio_start`'ta duyulur. Lead = 0,16 sn
@@ -129,7 +162,7 @@ Eylemler `rec_start`'ta başlar, ses `audio_start`'ta duyulur. Lead = 0,16 sn
 ## Doğrulama
 
 ```bash
-# Test paketi (bu sürümde 94 test)
+# Test paketi (bu sürümde 96 test)
 PYTHONPATH=src .venv/bin/python -m pytest tests -q
 
 ffprobe -v error -show_entries format=duration,size \
@@ -137,86 +170,93 @@ ffprobe -v error -show_entries format=duration,size \
         -of default=noprint_wrappers=1 video/MARS_tanitim.mp4
 ```
 
-Kare kare kontrol için:
+Kare kare kontrol (bu sürümde bakılan anlar):
 
 ```bash
-ffmpeg -ss 42 -i video/MARS_tanitim.mp4 -frames:v 1 /tmp/k42.png
-ffmpeg -ss 96 -i video/MARS_tanitim.mp4 -frames:v 1 /tmp/k96.png
+S=video/MARS_tanitim.mp4
+for t in 4 66 95 109 118 140 152 168 186; do
+  ffmpeg -y -ss $t -i $S -frames:v 1 /tmp/k$t.png
+done
 ```
+
+| An | Bakılan |
+|---|---|
+| 0:04 | Başlık kartı **%9,5** (eski kart %9 diyordu) |
+| 1:06 | Satıra tıklama sonrası KPI'lar 73 / %9,5 / +%10,7 |
+| 1:35 | Grafikte tıklanan gün (2026-11-17, 73/100) |
+| 1:49 | Sinyal çubukları — hacim 19,8 adım / +14,9 puan |
+| 3:06 | Kapanış kartı şelalesi: toplam 72,92 |
 
 ---
 
 ## Yol boyunca bulunan ve düzeltilen gerçek hatalar
 
 1. **Sepetteki 8 hisse analizden tamamen düşüyordu.** `match_text_for_ticker()`
-   içinde `_CODE_RE[code]` sözlüğünde olmayan kod (ALKLC, VSNMD, BİGEN, BURVA,
-   DMRGD, GMTAS, TEHOL, TRHOL) `KeyError` fırlatıyor, o hissenin tüm analizi
-   iptal oluyordu. API "44 satır, 8 hata" dönüyordu; artık **52/52**. Regresyon
-   testi eklendi (`test_unlisted_basket_code_does_not_crash`).
+   içinde `_CODE_RE[code]` sözlüğünde olmayan kodlar `KeyError` fırlatıyor, o
+   hissenin tüm analizi iptal oluyordu. API "44 satır, 8 hata" dönüyordu; artık
+   **52/52**. Regresyon testi eklendi.
 
 2. **Üretim derlemesi API'yi bulamıyordu.** `vite preview` için proxy tanımlı
-   değildi; `dist` ile açılan arayüz boş ekran veriyordu. `vite.config.ts`'e
-   `preview.proxy` eklendi.
+   değildi; `vite.config.ts`'e `preview.proxy` eklendi.
 
-3. **Grafikte TradingView "TV" filigranı vardı.** `lightweight-charts` kendi
-   logosunu sol alta basıyor; sunumda ve videoda üçüncü taraf logosu olarak
-   duruyordu. `#tv-attr-logo { display: none }` ile kaldırıldı (lisans atfı
-   `node_modules`/lisans dosyasında kalıyor).
+3. **Grafikte TradingView "TV" filigranı vardı.** `#tv-attr-logo { display: none }`
+   ile kaldırıldı (lisans atfı lisans dosyasında kalıyor).
 
-4. **Spotlight hiç çalışmıyordu.** Playwright Python'un `page.evaluate()`
-   imzası tek argüman alır; ilk sürüm argümanları ayrı ayrı geçtiği için her
-   çağrı sessizce `TypeError` verdi. Sonuç: imleç/karartma yok **ve** ekran
-   boyanmadığı için kayıt 1,3 kare/sn'ye düştü. Argümanlar tek diziye alındı;
-   kayıt 37 kare/sn'ye çıktı.
+4. **Spotlight hiç çalışmıyordu.** Playwright Python'un `page.evaluate()` imzası
+   tek argüman alır; ilk sürüm argümanları ayrı geçtiği için her çağrı sessizce
+   `TypeError` verdi. Argümanlar tek diziye alındı; kayıt 1,3 → 37 kare/sn.
 
-5. **SVG `mask` ile karartma görünmüyordu.** Bazı Chrome sürümlerinde maske
-   uygulanmadığı için karartma katmanı hiç çizilmiyordu. Dört düz dikdörtgen
-   bandına geçildi — her yerde çalışır.
+5. **SVG `mask` ile karartma görünmüyordu.** Dört düz dikdörtgen bandına geçildi.
 
-6. **`has_text=` Playwright Python'da yok.** `locator.filter(has_text=...)`
-   ile değiştirildi; "Açıkla" düğmesi tıklanabilir oldu.
+6. **`has_text=` Playwright Python'da yok.** `locator.filter(has_text=...)` ile
+   değiştirildi.
 
-7. **Grafikten başka bir güne tıklayınca özet yanlış günü anlatıyordu.**
-   "Neden Bu Skor?" kartı koşulsuz olarak `analysis.summary` gösteriyordu; o
-   metin **her zaman son işlem günü** için üretilir. 2025-01-10 seçildiğinde
-   başlık o günü, metin ise "2026-12-01 için şüphe skoru 73" diyordu. Özet
-   artık seçili günün kendi sayılarından üretiliyor (video karesi 1:52 ve 1:58
-   bunu doğruluyor: 2025-01-10 · 5/100 · özet aynı gün).
+7. **Grafikte seçilen gün ile özet çelişiyordu.** "Neden Bu Skor?" kartı koşulsuz
+   `analysis.summary` gösteriyordu (her zaman son işlem günü). Özet artık seçili
+   günün kendi sayılarından üretiliyor.
 
 8. **Kapanış kartı video ile çelişiyordu.** Kart `docs/figures/case.json`
-   okuyordu (OZATD.IS · 54,65) ama video baştan sona IEYHO · 73 anlatıyor.
-   `make_demo_case.py` eklendi: kartın şelalesi artık canlı demodaki hissenin
-   **API'den gelen** gerçek katkıları (IEYHO · 72,92). `case.json` dokunulmadı —
-   sunum ve makale onu kullanmaya devam ediyor.
+   okuyordu (OZATD · 54,65) ama video IEYHO · 73 anlatıyor. `make_demo_case.py`
+   eklendi; kart artık canlı demodaki hissenin API'den gelen katkıları.
 
-9. **Kartlar ile kayıt farklı dizinden okunuyordu.** `make_video_cards.py`
-   `MARS_VIDEO_ASSETS`'e yazarken `record_demo.py` sabit `video/assets`
-   okuyordu; bir turda eski kart kaydedildi. Kayıt betiği de aynı ortam
-   değişkenini okuyacak şekilde düzeltildi.
+9. **Kartlar ile kayıt farklı dizinden okunuyordu.** Bir turda eski kart
+   kaydedildi (bu sürümde tekrar yaşandı: başlıkta %9 kaldı). `ASSETS` artık
+   **önce geçici dizini** okuyor, yoksa depoya düşüyor.
 
-10. **`spot_kpis` altı KPI'dan yalnızca dördünü geziyordu.** Anlatım
-    "haber etkisi birden" derken ekranda vurgu yoktu. Vurgu artık sahne
-    süresine eşit yayılıyor ve altı kartın hepsini kapsıyor.
+10. **`spot_kpis` altı KPI'dan yalnızca dördünü geziyordu.** Vurgu artık sahne
+    süresine eşit yayılıyor ve altısını da kapsıyor.
 
-11. **Ayarlar ekranı "LLM erişilemez" diyordu, oysa LLM çalışıyordu.**
-    `llm_available()` uzak sağlayıcıya **3 saniye** timeout ile bakıyordu;
-    gateway bir an yavaşlayınca rozet kırmızıya düşüyordu — aynı karede
-    LLM yorumu başarıyla üretilmişti. Ayrıca `/api/meta` her sayfa geçişinde
-    çağrıldığı için probe her seferinde ağa çıkıyor, rozet sayfalar arasında
-    yanıp sönüyordu. Uzak için timeout **8 sn**'ye çıkarıldı ve **60 sn TTL
-    önbellek** eklendi (iki regresyon testiyle kilitlendi).
+11. **Ayarlar "LLM erişilemez" diyordu, oysa LLM çalışıyordu.** Uzak probe
+    3 sn timeout'la yapılıyordu; 8 sn'ye çıkarıldı ve 60 sn TTL önbellek eklendi.
+
+12. **`/api/analyze` 90 saniye sürüyordu (rev4'te bulundu).** VeriShield her
+    haber için SQLite'a ayrı commit atıyor; DB bir ara **iCloud Drive** altında
+    kaldı ve her `commit()` bulut senkronizasyonunu bekledi. Aynı iş geçici
+    dizinde **1,5 sn** (60×). `_ensure_not_icloud()` uyarısı eklendi; DB yolu
+    her zaman `tempfile.gettempdir()` altında.
+
+13. **"Başka bir güne tıklıyorum" sahnesi rastgele güne düşüyordu (rev4).**
+    Tıklama piksel koordinatıyla yapıldığı için hangi güne denk geldiği
+    belirsizdi; bir render'da 2025-01-10 (skor **5/100**) seçildi ve sonraki
+    sinyal sahnesi o günün çubuklarını gösterdi — anlatım 73 diyordu. Artık
+    tıklamadan sonra gün `2026-11-17`'ye sabitleniyor, sahne sonunda son güne
+    dönülüyor ve sinyal sahnesi de son günü doğruluyor.
 
 ---
 
 ## Notlar
 
-- **Müzik yok.** İstenirse:
-  `ffmpeg -i MARS_tanitim.mp4 -i muzik.mp3 -filter_complex "[1:a]volume=0.10[m];[0:a][m]amix=inputs=2:duration=first" -c:v copy cikti.mp4`
-- **Kendi sesinizle okumak isterseniz:** `docs/video/seslendirme-metni.txt`
-  düz metindir; `docs/video/demo/senaryo.md` hangi cümlenin hangi ekranda
-  söylendiğini gösterir. Kayıt betiği `--no-tts` ile sesleri yeniden üretmez.
+- **Fon müziği lisansı:** `video/muzik/LISANS.md` — Pixabay Content License,
+  atıf gerekmiyor, ticari kullanım serbest. Kaynak dosya
+  `video/muzik/arkafon.mp3` olarak depoda duruyor.
+- **Müzik olmadan üretmek:** `MARS_NO_MUSIC=1 .venv/bin/python scripts/record_demo.py`
+- **Farklı gün için üretmek:** `MARS_ASOF_DATE` değiştirin **ve** `BEATS`
+  metnindeki sayıları güncelleyin; ikisi ayrışırsa video kendi içinde çelişir.
 - **Video iCloud'da üretilemiyor:** `frontend/dist` okunurken iCloud zaman
   aşımına düşüyor. Tüm iş `/private/var/folders/.../mars-demo` altında yapılır,
   yalnızca sonuç `video/` altına kopyalanır.
-- **Eski sürüm:** rev2 (`zoompan`sız kart videosu) `git show fee05f1:video/MARS_tanitim.mp4`
-  ile geri alınabilir; betikleri `scripts/render_video.py` olarak duruyor.
+- **Kendi ses kayıtlarınız depoda tutulmuyor** (kişisel veri): `.gitignore`
+  `docs/video/demo/beat_*.wav` desenini dışlar. Hizalama metadata'sı
+  (`_hizalama.json`, `_cues.json`) izlenir; yeniden üretim için kayıt dosyaları
+  gerekir.
+- **Eski sürüm:** rev3 (TTS sesli, müziksiz) `git show 898d5da:video/MARS_tanitim.mp4`.

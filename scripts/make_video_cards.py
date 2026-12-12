@@ -411,7 +411,9 @@ def card_title() -> Image.Image:
     card_x, card_w = col_span(8, 4)      # 560 px: uc etiket karti
 
     eyebrow(d, MARGIN, 360, "BIST · PİYASA ANOMALİSİ")
-    headline = "Bir hisse %9 yükseldi."
+    # Anlatim "%9,5" diyor; kartta "%9" yaziyordu ve videoda ekranla ses
+    # celisiyordu. Tek kaynak: vaka gununun getirisi (config'ten).
+    headline = "Bir hisse %9,5 yükseldi."
     text(d, (MARGIN, 424), headline, font("demi", 96), C.TEXT)
 
     question = "Haber mi? Tahta mı? Manipülasyon mu?"

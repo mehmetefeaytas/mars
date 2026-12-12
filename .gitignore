@@ -40,3 +40,9 @@ data/settings.local.json
 
 # Ajan dogrulama ekran goruntuleri
 .claude-screenshots/
+
+# Kullanici ses kaydi (telif/kisisel veri) — hizalama metadata'si izlenir,
+# ses dosyalarinin kendisi depoda tutulmaz. Yeniden uretim icin kayit gerekir.
+docs/video/demo/beat_*.wav
+docs/video/demo/beat_*.mp3
+docs/video/demo/beat_*.m4a

@@ -1,0 +1,84 @@
+{
+ "total": 188.4,
+ "scenes": [
+  {
+   "id": "kanca",
+   "start": 0.12,
+   "end": 8.655,
+   "dur": 8.535
+  },
+  {
+   "id": "esik-mat",
+   "start": 8.655,
+   "end": 25.21,
+   "dur": 16.555
+  },
+  {
+   "id": "esik-sonuc",
+   "start": 25.21,
+   "end": 35.45,
+   "dur": 10.24
+  },
+  {
+   "id": "tarama",
+   "start": 35.45,
+   "end": 55.32,
+   "dur": 19.87
+  },
+  {
+   "id": "sec",
+   "start": 55.32,
+   "end": 65.55,
+   "dur": 10.23
+  },
+  {
+   "id": "gerekce",
+   "start": 65.55,
+   "end": 82.9,
+   "dur": 17.35
+  },
+  {
+   "id": "grafik",
+   "start": 82.9,
+   "end": 98.145,
+   "dur": 15.245
+  },
+  {
+   "id": "sinyal",
+   "start": 98.145,
+   "end": 114.311,
+   "dur": 16.166
+  },
+  {
+   "id": "yorum",
+   "start": 114.311,
+   "end": 130.38,
+   "dur": 16.069
+  },
+  {
+   "id": "gerekceler",
+   "start": 130.38,
+   "end": 146.681,
+   "dur": 16.301
+  },
+  {
+   "id": "haber",
+   "start": 146.681,
+   "end": 164.281,
+   "dur": 17.6
+  },
+  {
+   "id": "ayar",
+   "start": 164.281,
+   "end": 180.891,
+   "dur": 16.61
+  },
+  {
+   "id": "kapanis",
+   "start": 180.891,
+   "end": 188.523,
+   "dur": 7.631
+  }
+ ],
+ "words": 426
+}

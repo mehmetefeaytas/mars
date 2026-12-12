@@ -1,0 +1,56 @@
+{
+ "kanca": {
+  "dur": 8.535
+ },
+ "esik-mat": {
+  "dur": 16.555
+ },
+ "esik-sonuc": {
+  "dur": 10.24
+ },
+ "tarama": {
+  "dur": 19.87
+ },
+ "sec": {
+  "dur": 10.23,
+  "cue": 0.9189,
+  "cue_word": "tıklıyorum."
+ },
+ "gerekce": {
+  "dur": 17.35,
+  "kpi_marks": [
+   0.1539,
+   0.2496,
+   0.3349,
+   0.4248,
+   0.8259
+  ]
+ },
+ "grafik": {
+  "dur": 15.245,
+  "cue": 0.7111,
+  "cue_word": "etikladığında"
+ },
+ "sinyal": {
+  "dur": 16.166,
+  "cue": 0.5663,
+  "cue_word": "tıklıyorum."
+ },
+ "yorum": {
+  "dur": 16.069,
+  "cue": 0.15,
+  "cue_word": "okuyabilirsiniz."
+ },
+ "gerekceler": {
+  "dur": 16.301
+ },
+ "haber": {
+  "dur": 17.6
+ },
+ "ayar": {
+  "dur": 16.61
+ },
+ "kapanis": {
+  "dur": 7.632
+ }
+}

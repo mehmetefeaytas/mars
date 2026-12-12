@@ -37,6 +37,8 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "docs" / "video" / "demo"
 BEATS_JSON = DEMO / "beats.json"
@@ -44,11 +46,17 @@ BEATS_JSON = DEMO / "beats.json"
 # MARS_VIDEO_ASSETS'e yaziyor. Burasi da ayni degiskeni okumazsa kayit eski
 # kartlarla yapilir (bir kez tam olarak bu oldu: kapanis karti OZATD 54,65
 # gosterirken video IEYHO 73 anlatiyordu).
-ASSETS = Path(os.environ.get("MARS_VIDEO_ASSETS", ROOT / "video" / "assets"))
 STAGE = Path(os.environ.get(
     "MARS_VIDEO_STAGE",
     "/private/var/folders/v_/vcr_n0s153d9mxt1fgnb2fyw0000gn/T/mars-demo",
 ))
+# Kartlar: once gecici dizin (make_video_cards.py'nin varsayilan ciktisi),
+# yoksa depo kopyasi. Depo oncelikli olsaydi, kart yeniden uretilip gecici
+# dizine yazildiginda render ESKI karti kullanirdi (bir kez oldu: baslik
+# kartinda %9 kaldi, anlatim %9,5 diyordu).
+ASSETS = Path(os.environ.get("MARS_VIDEO_ASSETS", STAGE / "assets"))
+if not os.environ.get("MARS_VIDEO_ASSETS") and not (ASSETS / "card-title.png").exists():
+    ASSETS = ROOT / "video" / "assets"
 FRAMES = STAGE / "frames"
 OUT = STAGE / "MARS_tanitim.mp4"
 
@@ -175,6 +183,10 @@ class Rec:
         if d > 0:
             await asyncio.sleep(d)
 
+    async def wait(self, sec: float) -> None:
+        if sec > 0:
+            await asyncio.sleep(sec)
+
     async def js(self, script: str, *args):
         """Playwright Python `evaluate` TEK arguman alir.
 
@@ -246,6 +258,16 @@ class Rec:
 
 
 # ------------------------------------------------------------- sahne eylemleri
+def _cue(b: dict, default: float) -> float:
+    """Anlatimdaki isaret zamani (varsa) — yoksa varsayilan oran.
+
+    "Satira tikliyorum" cumlesi kaydin neresinde soylendiyse ekran eylemi
+    tam o anda olmali. Metne bagli isaret (cue_ratio) bu yuzden tercih edilir.
+    """
+    c = b.get("cue_ratio")
+    return float(c) if c is not None else default
+
+
 def _at(b: dict, frac: float) -> float:
     """Sahne icindeki eylemi SLOT ORANINA baglar (mutlak saniye degil).
 
@@ -312,12 +334,15 @@ async def a_screener_tour(rec: Rec, b: dict) -> None:
 
 
 async def a_click_top_row(rec: Rec, b: dict) -> None:
-    await rec.at(_at(b, 0.04))
+    t_click = _cue(b, 0.55)
+    await rec.at(_at(b, 0.03))
     await rec.spot("tbody tr", 6)
     await rec.move("tbody tr", 0.14, 0.5, 700)
-    await rec.at(_at(b, 0.26))
+    await rec.at(_at(b, max(0.05, t_click - 0.18)))
+    await rec.move("tbody tr", 0.14, 0.5, 500)
+    await rec.at(_at(b, t_click))
     await rec.click("tbody tr:nth-child(1)", settle=0.5)
-    await rec.at(_at(b, 0.36))
+    await rec.at(_at(b, min(0.97, t_click + 0.06)))
     await rec.unspot()
     # analiz sayfasi yuklenene kadar bekle
     try:
@@ -337,17 +362,38 @@ async def a_spot_kpis(rec: Rec, b: dict) -> None:
     derken ekranda vurgu yoktu. 6 kart / kalan sure = adil yayilim.
     """
     order = [0, 1, 2, 3, 4, 5]
-    # Sahne suresine ORANLA yayilir (mutlak saniye degil): okuyucu hangi
-    # tempoda okursa okunsun alti kart da esit pay alir.
-    first, last = 0.04, 0.88
-    step = (last - first) / len(order)
+    # Anlatimda KPI'lar sirayla anilir ("suphe skoru 73", "veri guveni %100"...).
+    # Isaretler (kpi_marks) o sozcuklerin sahne icindeki oranini verir; vurgu
+    # tam o anda gelir. Isaret yoksa esit yayilima dusulur.
+    marks = b.get("kpi_marks") or []
     for k, idx in enumerate(order):
-        await rec.at(_at(b, first + k * step))
+        if k < len(marks):
+            frac = max(0.02, float(marks[k]) - 0.01)
+        elif marks:
+            frac = min(0.92, float(marks[-1]) + 0.04 * (k - len(marks) + 1))
+        else:
+            frac = 0.04 + (0.84 / len(order)) * k
+        await rec.at(_at(b, frac))
         await rec.spot(f".kpi::{idx}", 7)
-        await rec.move(f".kpi::{idx}", 0.6, 0.5, 620)
-    await rec.at(_at(b, last + 0.06))
+        await rec.move(f".kpi::{idx}", 0.6, 0.5, 560)
+    await rec.at(_at(b, 0.93))
     await rec.unspot()
-    await rec.at(_at(b, 0.96))
+    await rec.at(_at(b, 0.97))
+
+
+async def _goto_day(rec: Rec, date: str, settle: float = 0.5) -> None:
+    """Sayfayi belirli bir gune getir (tarih alanini doldurarak).
+
+    Grafikte serbest bir yere tiklamak hangi gune denk gelecegini
+    belirsiz birakiyor; bir kez 2025-01-10'a (skor 5/100) tiklandi ve
+    sonraki sahne o gunun sinyallerini gosterdi, anlatim ise 73 diyordu.
+    """
+    try:
+        await rec.pg.fill("input[type=date]", date)
+        await rec.pg.evaluate("() => document.activeElement.blur()")
+        await rec.wait(settle)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 async def a_chart_click(rec: Rec, b: dict) -> None:
@@ -355,37 +401,59 @@ async def a_chart_click(rec: Rec, b: dict) -> None:
     await rec.spot(".chart-wrap", 6)
     await rec.move(".chart-wrap", 0.52, 0.42, 900)
     await rec.at(_at(b, 0.25))
-    # grafigin soluna dogru bir gune tikla
-    pos = await rec.js("""() => {
+    # Sona yakin bir gune tikla. Tiklama noktasinin hangi gune denk
+    # geldigi pikselden kesin bilinmedigi icin hemen ardindan gunu
+    # 2026-11-17'ye sabitliyoruz (skor 73/100, getiri %9,5): anlatim
+    # "o gunun butun hesabi aciliyor" derken ekrandaki sayilar tutarli
+    # kalsin. MARS_ASOF_DATE=2026-12-01 sabit oldugu icin bu gun sabit.
+    tk = await rec.js("""() => {
         const r = document.querySelector('.chart-wrap > div').getBoundingClientRect();
-        return { x: r.left + r.width * 0.44, y: r.top + r.height * 0.42 };
+        return { x: r.left + r.width * 0.93, y: r.top + r.height * 0.42 };
     }""")
-    if pos:
-        await rec.movexy(pos["x"], pos["y"], 700)
-        await rec.at(_at(b, 0.37))
-        await rec.click((pos["x"], pos["y"]), settle=0.6)
+    if tk:
+        await rec.movexy(tk["x"], tk["y"], 700)
+        await rec.at(_at(b, max(0.10, _cue(b, 0.37) - 0.02)))
+        await rec.click((tk["x"], tk["y"]), settle=0.4)
+    await rec.at(_at(b, 0.42))
+    await _goto_day(rec, "2026-11-17", settle=0.7)
     await rec.at(_at(b, 0.53))
     await rec.spot(".kpi", 7)
     await rec.at(_at(b, 0.74))
     await rec.unspot()
-    await rec.at(_at(b, 0.96))
+    # Sahne sonunda son gune don: sinyal sahnesi 2026-12-01'in
+    # cubuklarini (19,8 adim / +14,9 puan) gostermeli.
+    await rec.at(_at(b, 0.90))
+    last = await rec.js("""() => {
+        const el = document.querySelector('input[type=date]');
+        return el ? el.max : null;
+    }""")
+    if last:
+        await _goto_day(rec, last, settle=0.6)
+    await rec.at(_at(b, 0.97))
 
 
 async def a_signals_click(rec: Rec, b: dict) -> None:
+    t_open = _cue(b, 0.45)
     await rec.at(_at(b, 0.03))
+    # Once son gune don: "islem hacmi"nin 19,8 adim / +14,9 puan dedigi
+    # gun 2026-12-01. Baska bir gunde cubuklar farkli cikar ve anlatim
+    # ekrandaki sayilarla celisir.
+    last = await rec.js("""() => {
+        const el = document.querySelector('input[type=date]');
+        return el ? el.max : null;
+    }""")
+    if last:
+        await _goto_day(rec, last, settle=0.5)
     await rec.spot(".sig-row", 8)
     await rec.move(".sig-row .name", 0.5, 0.5, 800)
-    await rec.at(_at(b, 0.27))
+    await rec.at(_at(b, max(0.08, t_open - 0.03)))
     await rec.click(".sig-row", settle=0.6)
-    await rec.at(_at(b, 0.41))
+    await rec.at(_at(b, min(0.90, t_open + 0.10)))
     # acilan aciklamayi goster
     await rec.spot(".sig-detail", 8)
-    await rec.at(_at(b, 0.62))
+    await rec.at(_at(b, min(0.93, t_open + 0.30)))
     await rec.unspot()
-    await rec.spot(".sig-row", 8)
-    await rec.at(_at(b, 0.71))
-    await rec.click(".sig-row", settle=0.6)
-    await rec.at(_at(b, 0.96))
+    await rec.at(_at(b, 0.97))
 
 
 async def a_explain_llm(rec: Rec, b: dict) -> None:
@@ -403,13 +471,13 @@ async def a_explain_llm(rec: Rec, b: dict) -> None:
         await rec.pg.wait_for_selector("button.btn", timeout=15000)
     except Exception:  # noqa: BLE001
         pass
-    await rec.at(_at(b, 0.25))
+    await rec.at(_at(b, 0.04))
     btn = rec.pg.locator("button.btn").filter(has_text="Açıkla").first
     try:
         box = await btn.bounding_box()
         if box:
             await rec.movexy(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, 700)
-            await rec.at(_at(b, 0.34))
+            await rec.at(_at(b, 0.12))
             await rec.click(btn, settle=0.4)
     except Exception as exc:  # noqa: BLE001
         print(f"    ! Acikla dugmesi: {exc}")
@@ -607,14 +675,23 @@ async def record(beats: dict) -> tuple[list[tuple[float, Path]], float]:
 
 # =========================================================== ses
 def build_audio(beats: dict) -> Path:
+    """Sahne seslerini birlestirir, fon muzigini ducking ile altina koyar.
+
+    NEDEN AYRI ADIMLAR?
+        Tek bir dev filter_complex'te `sidechaincompress` cikisini SIDECHAIN
+        girdisinin suresine kirpiyor (bu ffmpeg surumunde olculdu: 190 sn main
+        + 8 sn sidechain -> 8 sn cikti). Sonuc: 3 dakikalik video, 8 saniyelik
+        ses. Bu yuzden her adim ayri calistirilir ve her cikti T'ye sabitlenir.
+    """
     out = STAGE / "audio.wav"
-    total = beats["total"] + 0.8
+    total = round(beats["total"] + 0.8, 3)
+    voice = STAGE / "voice.wav"
+
+    # --- 1) sahne sesleri -> tek parca
     inputs: list[str] = []
     filters: list[str] = []
     labels: list[str] = []
     for b in beats["beats"]:
-        # Dosya adi beats.json'dan gelir: TTS ciktisi .mp3, kullanici kaydi
-        # .wav/.m4a olabilir. Tahmin edilirse kullanici kaydi sessizce atlanir.
         name = b.get("audio_file") or f"beat_{b['i']:02d}_{b['id']}.mp3"
         p = DEMO / name
         if not p.exists():
@@ -625,15 +702,114 @@ def build_audio(beats: dict) -> Path:
         labels.append(f"[a{len(labels)}]")
 
     filt = (";".join(filters) + ";"
-            + "".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest[mix];"
-            + f"[mix]apad,atrim=0:{total:.3f},highpass=f=70,"
-            + "loudnorm=I=-16:TP=-1.5:LRA=11[out]")
+            + "".join(labels)
+            + f"amix=inputs={len(labels)}:normalize=0:duration=longest[mix];"
+            + f"[mix]highpass=f=80,apad,atrim=0:{total:.3f},asetpts=N/SR/TB,"
+              "aformat=sample_fmts=flt:channel_layouts=mono[v]")
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    *inputs, "-filter_complex", filt, "-map", "[v]",
+                    "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "1", str(voice)],
+                   check=True)
 
-    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
-           "-filter_complex", filt, "-map", "[out]",
-           "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "1", str(out)]
-    subprocess.run(cmd, check=True)
+    # Fon muzigi: once gecici dizin (hazir 48k wav), yoksa DEPODAKI dosya
+    # (video/muzik/arkafon.mp3). Ikincisi surum kontrolunde durur; boylece
+    # baska bir makinede de ayni video uretilebilir.
+    music_src = STAGE / "muzik.wav"
+    if not music_src.exists():
+        repo_music = ROOT / "video" / "muzik" / "arkafon.mp3"
+        if repo_music.exists():
+            music_src = STAGE / "muzik.wav"
+            subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                            "-i", str(repo_music), "-ac", "1", "-ar", "48000",
+                            str(music_src)], check=True)
+        else:
+            music_src = DEMO / "muzik.wav"
+
+    # --- 2) konusmayi KENDI BASINA mastarla
+    # TUM karisimi loudnorm'a vermek yanlisti: muzik kesintisiz oldugu icin
+    # toplam enerjiyi domine ediyor, konusma kisiliyordu (olculdu: boslukta
+    # RMS 0.20, konusmada 0.16 — yani muzik konusmadan YUKSEK).
+    voice_m = STAGE / "voice_mast.wav"
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    "-i", str(voice), "-af",
+                    f"loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:{total:.3f}",
+                    "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "1", str(voice_m)],
+                   check=True)
+
+    if os.environ.get("MARS_NO_MUSIC") or not music_src.exists():
+        shutil.copy(voice_m, out)
+        return out
+
+    # --- 3) muzigi T'ye getir (gerekirse crossfade ile dongu)
+    loop = STAGE / "muzik_loop.wav"
+    dur_src = float(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(music_src)], capture_output=True, text=True,
+        check=True).stdout.strip())
+    xf = 6.0
+    if dur_src < total:
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-i", str(music_src), "-i", str(music_src),
+                        "-filter_complex",
+                        f"[0:a]atrim=0:{dur_src - xf / 2:.3f}[a];"
+                        f"[1:a]atrim=0:{dur_src - xf / 2:.3f}[b];"
+                        f"[a][b]acrossfade=d={xf}:c1=tri:c2=tri[o]",
+                        "-map", "[o]", "-c:a", "pcm_s16le", "-ar", "48000",
+                        "-ac", "1", str(loop)], check=True)
+    else:
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-i", str(music_src), "-c:a", "pcm_s16le", "-ar", "48000",
+                        "-ac", "1", str(loop)], check=True)
+
+    # --- 4) muzik seviyesi: konusmanin 18 dB alti (olculerek, tahmin degil)
+    r_voice = _rms(voice_m)
+    r_music = _rms(loop)
+    if r_music <= 0:
+        shutil.copy(voice_m, out)
+        return out
+    gain = (r_voice * 10 ** (-18 / 20)) / r_music
+    print(f"  mizik: konusma RMS {20*np.log10(r_voice+1e-12):.1f} dBFS, "
+          f"muzik {20*np.log10(r_music+1e-12):.1f} dBFS -> gain x{gain:.4f}")
+
+    mus = STAGE / "muzik_T.wav"
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    "-stream_loop", "-1", "-i", str(loop), "-af",
+                    f"atrim=0:{total:.3f},asetpts=N/SR/TB,"
+                    f"highpass=f=55,lowpass=f=7000,volume={gain:.5f}",
+                    "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "1", str(mus)],
+                   check=True)
+
+    # --- 5) ducking: konusma varken 7 dB daha kis
+    ducked = STAGE / "muzik_duck.wav"
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    "-i", str(mus), "-i", str(voice_m),
+                    "-filter_complex",
+                    "[0:a][1:a]sidechaincompress=threshold=0.010:ratio=4:"
+                    "attack=15:release=350:makeup=1[d];"
+                    f"[d]apad,atrim=0:{total:.3f},asetpts=N/SR/TB[o]",
+                    "-map", "[o]", "-c:a", "pcm_s16le", "-ar", "48000",
+                    "-ac", "1", str(ducked)], check=True)
+
+    # --- 6) karistir; loudnorm YOK (oran korunsun), sadece tepe sinirlayici
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                    "-i", str(voice_m), "-i", str(ducked),
+                    "-filter_complex",
+                    "[0:a][1:a]amix=inputs=2:normalize=0:duration=longest[m];"
+                    f"[m]alimiter=limit=0.89,atrim=0:{total:.3f}[o]",
+                    "-map", "[o]", "-c:a", "pcm_s16le", "-ar", "48000",
+                    "-ac", "1", str(out)], check=True)
+    print(f"  fon muzigi: {music_src.name} · {dur_src:.0f} sn kaynak · ducking")
     return out
+
+
+def _rms(path: Path) -> float:
+    """Dosyanin RMS seviyesi (0..1). Muzik seviyesini olcmek icin."""
+    import wave as _w
+
+    with _w.open(str(path), "rb") as w:
+        raw = w.readframes(w.getnframes())
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
 
 
 # =========================================================== kurgu

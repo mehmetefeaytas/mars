@@ -215,9 +215,13 @@ def _sha(text: str) -> str:
 
 
 async def _tts(text: str, out: Path) -> None:
+    """edge-tts yalnizca MP3 uretir. Hedef yol baska uzantiliysa (or. .wav)
+    dosyayi MP3 icerigiyle doldurup bozuk bir "wav" birakirdi; bu yuzden
+    hedef her zaman .mp3'e cevrilir."""
     import edge_tts
 
-    tmp = out.with_suffix(".part.mp3")
+    out = out.with_suffix(".mp3")
+    tmp = out.with_name(out.stem + ".part.mp3")
     com = edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH)
     await com.save(str(tmp))
     tmp.replace(out)
@@ -275,6 +279,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-tts", action="store_true", help="sesleri uretme, mevcutları kullan")
     ap.add_argument("--force", action="store_true", help="metin degismese de yeniden sentezle")
+    ap.add_argument("--target", type=float, default=None,
+                    help="Hedef toplam sure (sn). Kendi kaydiniz uzunsa ses hafifce "
+                         "hizlandirilir (atempo, perde bozulmaz).")
     ap.add_argument(
         "--audio-dir", type=Path, default=None,
         help="Kendi seslendirmenizi koydugunuz dizin. Dosya adlari "
@@ -314,6 +321,12 @@ def main() -> int:
                 dst.write_bytes(src.read_bytes())
         print(f"kendi sesiniz kullanilacak: {len(found)} dosya · {args.audio_dir}")
 
+    # Isaretler (hangi sozcukte tiklama) — varsa plan'a tasinir.
+    cue_map: dict[str, dict] = {}
+    cue_file = OUT_DIR / "_cues.json"
+    if cue_file.exists():
+        cue_map = json.loads(cue_file.read_text(encoding="utf-8"))
+
     # --- Tekrar denetimi: ayni cumle iki sahnede gecmemeli.
     # Bir kez tam olarak bu oldu: "Ve yanlis pozitif dogrudan operasyonel
     # maliyettir." sahne 3'un kapanisi ve sahne 4'un acilisiydi; seslendirmede
@@ -349,12 +362,17 @@ def main() -> int:
         digest = _sha(text)
         fresh = (audio.exists() and stamp.exists()
                  and stamp.read_text().strip() == digest)
-        if not fresh or args.force:
+        # Kullanici kaydi varsa TTS'e ASLA gidilmez: aksi halde synth ayni
+        # yola mp3 yazip kullanicinin wav'ini ezer (bir kez tam olarak bu oldu).
+        if args.audio_dir is None and (not fresh or args.force):
             pending.append((i, text, audio))
+        extra = cue_map.get(bid, {})
         plan.append({"i": i, "id": bid, "title": title, "media": media,
                      "action": action, "gap": gap, "text": text, "words": w,
                      "audio": audio, "sha": digest, "fresh": fresh,
-                     "sentences": sents})
+                     "sentences": sents,
+                     "cue_ratio": extra.get("cue"),
+                     "kpi_marks": extra.get("kpi_marks")})
 
     if pending and not args.no_tts:
         asyncio.run(synth_all(pending))
@@ -366,10 +384,33 @@ def main() -> int:
             raise SystemExit(f"Ses yok ve --no-tts verildi: {missing}")
 
     for p in plan:
+        p["audio"] = _audio_for(p["i"], p["id"])
+    for p in plan:
         if not p["audio"].exists():
             raise SystemExit(f"Ses uretilemedi: {p['audio']}")
         (OUT_DIR / f"beat_{p['i']:02d}_{p['id']}.sha").write_text(p["sha"], encoding="utf-8")
         p["dur"] = round(_dur(p["audio"]), 3)
+
+    # --- tempo: kullanici kaydi hedef sureden uzunsa hafifce hizlandir.
+    # atempo perdeyi bozmaz (time-stretch). 1.12'nin uzeri duyulur sekilde
+    # yapaylasir; o yuzden orada durulur ve sure oldugu gibi birakilir.
+    if args.audio_dir is not None and args.target is not None:
+        speech = sum(p["dur"] for p in plan)
+        gaps = sum(p["gap"] for p in plan) + LEAD0 + LEAD * (len(plan) - 1)
+        cur = speech + gaps
+        if cur > args.target + 1.0:
+            factor = min(1.12, cur / args.target)
+            if factor > 1.01:
+                print(f"tempo      : {factor:.3f}x (konusma {speech:.1f} sn -> {speech/factor:.1f} sn)")
+                for p in plan:
+                    src = p["audio"]
+                    tmp = src.with_name(src.stem + ".tempo" + src.suffix)
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                         "-i", str(src), "-filter:a", f"atempo={factor:.4f}",
+                         "-ar", "48000", "-ac", "1", str(tmp)], check=True)
+                    tmp.replace(src)
+                    p["dur"] = round(_dur(src), 3)
 
     # --- zamanlama (sozlesme: build_demo_script.py ust bilgi notuna bakin)
     t = 0.0

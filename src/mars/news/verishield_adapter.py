@@ -38,6 +38,21 @@ def verishield_available() -> bool:
     return _VENDOR_BACKEND.exists()
 
 
+def _ensure_not_icloud(path: Path) -> None:
+    """SQLite dosyasi iCloud Drive altinda kalirsa uyar.
+
+    iCloud, her yazma isleminde dosyayi buluta senkronize etmeye calisir;
+    SQLite'in commit basina fsync'i bununla birlesince islem 60 kat yavaslar.
+    """
+    p = path.as_posix()
+    if "Mobile Documents" in p or "CloudDocs" in p:
+        import warnings
+
+        warnings.warn(
+            "VeriShield veritabani iCloud Drive altinda! Bu, her haber basina "
+            f"saniyelerce gecikme yaratir: {p}", RuntimeWarning, stacklevel=2)
+
+
 def _init_embedded() -> bool:
     """VeriShield'i gomulu olarak hazirlar. Basariliysa True."""
     global _INITIALIZED, _SESSION_FACTORY, _PIPELINE, _REPORTIN, _INIT_ERROR
@@ -50,7 +65,11 @@ def _init_embedded() -> bool:
         return False
 
     # KRITIK: verishield_core import edilmeden ONCE ortam ayarlanmali.
+    # DB MUTLAKA gecici dizinde olmali. Bir kez proje kokunde (iCloud Drive)
+    # kaldi ve her haber basina bir commit iCloud senkronizasyonunu bekledi:
+    # /api/analyze 90,7 sn surdu. Ayni is gecici dizinde 1,5 sn (60x).
     db_path = Path(tempfile.gettempdir()) / "mars_verishield.db"
+    _ensure_not_icloud(db_path)
     os.environ.setdefault("DATABASE_URL", f"sqlite:///{db_path.as_posix()}")
     os.environ.setdefault("BGE_ENABLED", "false")
     os.environ.setdefault("LLM_ENABLED", "false")

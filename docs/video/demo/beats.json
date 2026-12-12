@@ -2,12 +2,12 @@
   "voice": "tr-TR-AhmetNeural",
   "rate": "+40%",
   "pitch": "-1Hz",
-  "total": 180.064,
+  "total": 190.366,
   "total_words": 440,
-  "wps": 2.571,
+  "wps": 2.425,
   "beats": [
     {
-      "audio_file": "beat_00_kanca.mp3",
+      "audio_file": "beat_00_kanca.wav",
       "i": 0,
       "id": "kanca",
       "title": "Kanca",
@@ -21,14 +21,16 @@
         "Bu bir haber midir, sığ bir tahtanın tesadüfü müdür,",
         "yoksa fiyatı birileri mi yönlendiriyor?"
       ],
-      "dur": 8.112,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 8.329,
       "lead": 0.7,
-      "slot": 9.362,
+      "slot": 9.579,
       "rec_start": 0.0,
       "audio_start": 0.7
     },
     {
-      "audio_file": "beat_01_esik-mat.mp3",
+      "audio_file": "beat_01_esik-mat.wav",
       "i": 1,
       "id": "esik-mat",
       "title": "Eşiğin matematiği",
@@ -46,14 +48,16 @@
         "Gauss varsayımıyla binde bir görülen bir hareket,",
         "gerçek dağılımda yüzde ikide görülür."
       ],
-      "dur": 14.232,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 15.934,
       "lead": 0.16,
-      "slot": 14.842,
-      "rec_start": 9.362,
-      "audio_start": 9.522
+      "slot": 16.544,
+      "rec_start": 9.579,
+      "audio_start": 9.739
     },
     {
-      "audio_file": "beat_02_esik-sonuc.mp3",
+      "audio_file": "beat_02_esik-sonuc.wav",
       "i": 2,
       "id": "esik-sonuc",
       "title": "Eşiğin bedeli",
@@ -68,14 +72,16 @@
         "Yani analistin inceleyemeyeceği kadar çok yanlış pozitif.",
         "Ve yanlış pozitif doğrudan operasyonel maliyettir."
       ],
-      "dur": 10.92,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 9.894,
       "lead": 0.16,
-      "slot": 11.48,
-      "rec_start": 24.204,
-      "audio_start": 24.364
+      "slot": 10.454,
+      "rec_start": 26.123,
+      "audio_start": 26.283
     },
     {
-      "audio_file": "beat_03_tarama.mp3",
+      "audio_file": "beat_03_tarama.wav",
       "i": 3,
       "id": "tarama",
       "title": "Sepet taraması",
@@ -94,14 +100,16 @@
         "ve şüphe skoruna göre sıralandı.",
         "Her satır, on bir sinyalin o günkü birleşimi."
       ],
-      "dur": 18.12,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 19.105,
       "lead": 0.16,
-      "slot": 18.78,
-      "rec_start": 35.684,
-      "audio_start": 35.844
+      "slot": 19.765,
+      "rec_start": 36.577,
+      "audio_start": 36.737
     },
     {
-      "audio_file": "beat_04_sec.mp3",
+      "audio_file": "beat_04_sec.wav",
       "i": 4,
       "id": "sec",
       "title": "Satırı seç",
@@ -116,14 +124,16 @@
         "Tahta bağlamı sığ, likidite önseli yetmiş altı.",
         "Satıra tıklıyorum."
       ],
-      "dur": 9.864,
+      "cue_ratio": 0.9189,
+      "kpi_marks": null,
+      "dur": 9.891,
       "lead": 0.16,
-      "slot": 10.724,
-      "rec_start": 54.464,
-      "audio_start": 54.624
+      "slot": 10.751,
+      "rec_start": 56.342,
+      "audio_start": 56.502
     },
     {
-      "audio_file": "beat_05_gerekce.mp3",
+      "audio_file": "beat_05_gerekce.wav",
       "i": 5,
       "id": "gerekce",
       "title": "Gerekçe",
@@ -141,14 +151,22 @@
         "doğrudan hissenin kendisinden geliyor.",
         "Haber etkisi birden; skoru düşüren bir açıklama yok."
       ],
-      "dur": 16.968,
+      "cue_ratio": null,
+      "kpi_marks": [
+        0.1539,
+        0.2496,
+        0.3349,
+        0.4248,
+        0.8259
+      ],
+      "dur": 16.699,
       "lead": 0.16,
-      "slot": 17.578,
-      "rec_start": 65.188,
-      "audio_start": 65.348
+      "slot": 17.309,
+      "rec_start": 67.093,
+      "audio_start": 67.253
     },
     {
-      "audio_file": "beat_06_grafik.mp3",
+      "audio_file": "beat_06_grafik.wav",
       "i": 6,
       "id": "grafik",
       "title": "Zaman içinde",
@@ -166,14 +184,16 @@
         "o günün bütün hesabı açılıyor:",
         "skor, bileşenler ve gerekçe."
       ],
-      "dur": 13.608,
+      "cue_ratio": 0.7111,
+      "kpi_marks": null,
+      "dur": 14.671,
       "lead": 0.16,
-      "slot": 14.318,
-      "rec_start": 82.766,
-      "audio_start": 82.926
+      "slot": 15.381,
+      "rec_start": 84.402,
+      "audio_start": 84.562
     },
     {
-      "audio_file": "beat_07_sinyal.mp3",
+      "audio_file": "beat_07_sinyal.wav",
       "i": 7,
       "id": "sinyal",
       "title": "Sinyal katkısı",
@@ -191,14 +211,16 @@
         "on dokuz virgül sekiz adım üstünde.",
         "Bu bir tahmin değil, ölçüm."
       ],
-      "dur": 15.576,
+      "cue_ratio": 0.5663,
+      "kpi_marks": null,
+      "dur": 15.538,
       "lead": 0.16,
-      "slot": 16.286,
-      "rec_start": 97.084,
-      "audio_start": 97.244
+      "slot": 16.248,
+      "rec_start": 99.783,
+      "audio_start": 99.943
     },
     {
-      "audio_file": "beat_08_yorum.mp3",
+      "audio_file": "beat_08_yorum.wav",
       "i": 8,
       "id": "yorum",
       "title": "Sade dil",
@@ -215,14 +237,16 @@
         "aynı kurallarla üretiliyor;",
         "model kapalıysa kural motoru devreye giriyor."
       ],
-      "dur": 13.56,
+      "cue_ratio": 0.15,
+      "kpi_marks": null,
+      "dur": 15.466,
       "lead": 0.16,
-      "slot": 14.27,
-      "rec_start": 113.37,
-      "audio_start": 113.53
+      "slot": 16.176,
+      "rec_start": 116.031,
+      "audio_start": 116.191
     },
     {
-      "audio_file": "beat_09_gerekceler.mp3",
+      "audio_file": "beat_09_gerekceler.wav",
       "i": 9,
       "id": "gerekceler",
       "title": "Denetlenebilir gerekçe",
@@ -240,14 +264,16 @@
         "Bunu istatistik bilmeyen biri okuyabilir;",
         "bilen biri koddan satır satır doğrulayabilir."
       ],
-      "dur": 13.992,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 15.692,
       "lead": 0.16,
-      "slot": 14.652,
-      "rec_start": 127.64,
-      "audio_start": 127.8
+      "slot": 16.352,
+      "rec_start": 132.207,
+      "audio_start": 132.367
     },
     {
-      "audio_file": "beat_10_haber.mp3",
+      "audio_file": "beat_10_haber.wav",
       "i": 10,
       "id": "haber",
       "title": "Haber katmanı",
@@ -264,14 +290,16 @@
         "açıklayan haber yoksa belirsizlik skorda kalır.",
         "Sistem bu yüzden haberin kaynağını da tartıyor."
       ],
-      "dur": 15.432,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 16.91,
       "lead": 0.16,
-      "slot": 16.142,
-      "rec_start": 142.292,
-      "audio_start": 142.452
+      "slot": 17.62,
+      "rec_start": 148.559,
+      "audio_start": 148.719
     },
     {
-      "audio_file": "beat_11_ayar.mp3",
+      "audio_file": "beat_11_ayar.wav",
       "i": 11,
       "id": "ayar",
       "title": "Şeffaflık",
@@ -288,14 +316,16 @@
         "Açıklanabilirlik sonradan eklenen bir katman değil;",
         "skorun tanımının doğal sonucu."
       ],
-      "dur": 13.104,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 15.99,
       "lead": 0.16,
-      "slot": 13.814,
-      "rec_start": 158.434,
-      "audio_start": 158.594
+      "slot": 16.7,
+      "rec_start": 166.179,
+      "audio_start": 166.339
     },
     {
-      "audio_file": "beat_12_kapanis.mp3",
+      "audio_file": "beat_12_kapanis.wav",
       "i": 12,
       "id": "kapanis",
       "title": "Kapanış",
@@ -309,11 +339,13 @@
         "MARS.",
         "Skor bir kanıt değil, bir şüphe endeksidir."
       ],
-      "dur": 7.656,
+      "cue_ratio": null,
+      "kpi_marks": null,
+      "dur": 7.327,
       "lead": 0.16,
-      "slot": 7.816,
-      "rec_start": 172.248,
-      "audio_start": 172.408
+      "slot": 7.487,
+      "rec_start": 182.879,
+      "audio_start": 183.039
     }
   ]
 }
