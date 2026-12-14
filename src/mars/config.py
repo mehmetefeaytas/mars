@@ -89,6 +89,13 @@ class Settings:
     # --- Veri ---
     data_dir: Path = field(default_factory=lambda: Path("data"))
     cache_ttl_hours: int = 12
+    # Onbellek "son islem gunune kadar guncel" ise aga hic cikmadan bu sure
+    # boyunca kullanilir. Hafta sonu/tatilde 12 saatlik TTL doldugunda bile
+    # yeni veri beklenmedigi icin gereksiz indirme yapilmaz.
+    cache_stale_hours: int = 96
+    # Ag hatasi alininca bu sure boyunca yfinance denenmez (dakika); onbellek
+    # varsa sistem kesintisiz calismaya devam eder.
+    cache_offline_minutes: int = 10
     lookback_days: int = 400
     # Demo/sunum icin veriyi belirli bir gunde dondurur (YYYY-MM-DD).
     # Canli sistem "son islem gunu"nu gosterir; ama video ve sunum belirli
@@ -117,6 +124,8 @@ class Settings:
         "https://www.cnnturk.com/feed/rss/ekonomi/news"
     )
     rss_max_items: int = 60
+    # RSS akislari bu sure boyunca yeniden cekilmez (bellek + disk onbellegi).
+    rss_cache_minutes: int = 10
 
     # --- ML ---
     ml_enabled: bool = True
@@ -162,6 +171,8 @@ def load_settings(dotenv: Path | None = None) -> Settings:
     s = Settings()
     s.data_dir = Path(_env_str("MARS_DATA_DIR", "data"))
     s.cache_ttl_hours = _env_int("MARS_CACHE_TTL_HOURS", s.cache_ttl_hours)
+    s.cache_stale_hours = _env_int("MARS_CACHE_STALE_HOURS", s.cache_stale_hours)
+    s.cache_offline_minutes = _env_int("MARS_CACHE_OFFLINE_MINUTES", s.cache_offline_minutes)
     s.asof_date = _env_str("MARS_ASOF_DATE", s.asof_date)
     s.lookback_days = _env_int("MARS_LOOKBACK_DAYS", s.lookback_days)
     s.benchmark_ticker = _env_str("MARS_BENCHMARK_TICKER", s.benchmark_ticker)
@@ -181,6 +192,7 @@ def load_settings(dotenv: Path | None = None) -> Settings:
     s.rss_enabled = _env_bool("MARS_RSS_ENABLED", s.rss_enabled)
     s.rss_feeds = _env_str("MARS_RSS_FEEDS", s.rss_feeds)
     s.rss_max_items = _env_int("MARS_RSS_MAX_ITEMS", s.rss_max_items)
+    s.rss_cache_minutes = _env_int("MARS_RSS_CACHE_MINUTES", s.rss_cache_minutes)
 
     s.ml_enabled = _env_bool("MARS_ML_ENABLED", s.ml_enabled)
 

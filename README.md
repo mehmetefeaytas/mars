@@ -210,7 +210,35 @@ Kritik bulgu değişmedi: ince/sığ tahta senaryosunda tekil hacim eşiği zay�
 (0.875), çok boyutlu füzyon anlamlı biçimde daha iyi ayrıştırır (0.977). Güven
 aralıkları **örtüşmüyor** — fark istatistiksel olarak anlamlı.
 
+## Önbellek ve Çevrimdışı Davranış
+
+Sistem aynı veriyi tekrar tekrar indirmez:
+
+| Katman | Yer | TTL | Not |
+|--------|-----|-----|-----|
+| OHLCV | `data/raw/*.parquet` | 12 saat + **akıllı tazelik** | Veri son işlem gününe kadarsa **96 saate kadar** ağa hiç çıkılmaz (hafta sonu/tatil) |
+| RSS haberleri | bellek + `data/cache/news_feeds.json` | 10 dk | Süreç yeniden başlasa da diskten okunur |
+| Analiz sonucu | bellek | 1 saat | Aynı parametrelerle tekrar sorgu anlık döner |
+| Haber akışı (API) | bellek | 10 dk | `GET /api/news?refresh=true` ile zorlanabilir |
+
+Ağ/DNS hatası alınırsa **devre kesici** devreye girer: `MARS_CACHE_OFFLINE_MINUTES`
+(varsayılan 10 dk) boyunca yfinance tekrar denenmez, analiz son eldeki Parquet
+önbelleğiyle (`data_source: cache-stale`) kesintisiz sürer. İlgili değişkenler:
+`MARS_CACHE_TTL_HOURS`, `MARS_CACHE_STALE_HOURS`, `MARS_CACHE_OFFLINE_MINUTES`,
+`MARS_RSS_CACHE_MINUTES`.
+
 ## Kurulum
+
+### Tek komut (demo)
+
+```bash
+./start.sh          # gerekirse venv + frontend build, sepet taramasını ısıtır, http://localhost:8010 açar
+./start.sh --dev    # geliştirme: API 8010 + Vite hot-reload 5173
+PORT=9000 ./start.sh
+WARM=0 ./start.sh   # arka plan ısınmasını atla
+```
+
+Elle kurulum:
 
 ```bash
 # Python 3.12+ ve uv (veya venv)

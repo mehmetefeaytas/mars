@@ -166,7 +166,7 @@ class TTLCache:
             self._store.clear()
 
 
-_cache = TTLCache()
+_cache = TTLCache(ttl_seconds=3600.0)  # analiz sonucu: 1 saat (demo/sunum icin)
 _news_cache = TTLCache(ttl_seconds=600.0)
 
 
@@ -229,14 +229,16 @@ def _news_payload(items: list, settings: Settings) -> list[dict]:
     return out
 
 
-def _get_news(limit: int) -> list[dict]:
+def _get_news(limit: int, *, force: bool = False) -> list[dict]:
     """Borsa-ilgili RSS haberleri (analizli, onbellekli)."""
     key = ("news", limit)
+    if force:
+        _news_cache.clear()
     cached = _news_cache.get(key)
     if cached is not None:
         return cached
     settings = load_settings()
-    items, _errors = fetch_all_feeds(settings)
+    items, _errors = fetch_all_feeds(settings, force=force)
     items = filter_market_news(items)[:limit]
     payload = _news_payload(items, settings)
     _news_cache.set(key, payload)
@@ -245,7 +247,7 @@ def _get_news(limit: int) -> list[dict]:
 
 def _news_signals_for(ticker: str, settings: Settings) -> tuple[list[NewsSignal], list[dict]]:
     """Bir hisseyle eslesen haberler -> (NewsSignal listesi, JSON temsili)."""
-    items, _errors = fetch_all_feeds(settings)
+    items, _errors = fetch_all_feeds(settings)  # bellek/disk onbellekli
     matched = news_for_ticker(ticker, items)[:8]
     signals: list[NewsSignal] = []
     payload: list[dict] = []
@@ -451,8 +453,8 @@ def api_screener(req: ScreenerRequest) -> dict:
 
 
 @app.get("/api/news")
-def api_news(limit: int = 60) -> dict:
-    items = _get_news(limit)
+def api_news(limit: int = 60, refresh: bool = False) -> dict:
+    items = _get_news(limit, force=refresh)
     matched: dict[str, int] = {}
     for it in items:
         t = it.get("ticker")
@@ -621,6 +623,7 @@ def _overrides_view() -> dict:
 
 @app.put("/api/settings")
 def put_settings(patch: SettingsPatch) -> dict:
+    from .news.rss import clear_feed_cache  # noqa: PLC0415
     from .settings_store import save_overrides, store_path  # noqa: PLC0415
 
     data = {k: v for k, v in patch.model_dump().items() if v is not None}
@@ -635,6 +638,8 @@ def put_settings(patch: SettingsPatch) -> dict:
                     break
     save_overrides(data, store_path())
     _clear_caches()
+    if {"rss_feeds", "rss_max_items", "rss_enabled"} & set(data):
+        clear_feed_cache()
     settings = load_settings()
     return {"current": _effective_settings(settings), "llm_available":
             llm_available(settings) if settings.llm_enabled else False}

@@ -20,6 +20,39 @@ from .config import Settings, load_settings
 
 OHLCV_COLUMNS = ["open", "high", "low", "close", "volume"]
 
+# Ag devre kesici: DNS/baglanti hatasi alindiginda bu ana kadar ag denenmez.
+_NETWORK_OFFLINE_UNTIL = 0.0
+
+
+def _network_offline_until() -> float:
+    return _NETWORK_OFFLINE_UNTIL
+
+
+def _mark_network_offline(settings: Settings) -> None:
+    global _NETWORK_OFFLINE_UNTIL
+    _NETWORK_OFFLINE_UNTIL = time.time() + max(1, settings.cache_offline_minutes) * 60
+
+
+def _looks_like_network_error(exc: BaseException) -> bool:
+    """DNS/baglanti hatalarini hisseye ozgu hatalardan ayirir."""
+    text = f"{type(exc).__name__}: {exc}".lower()
+    keys = (
+        "could not resolve host",
+        "nameresolutionerror",
+        "connectionerror",
+        "connection aborted",
+        "connection refused",
+        "timed out",
+        "timeout",
+        "network is unreachable",
+        "temporary failure in name resolution",
+        "failed to perform",
+        "curl: (6)",
+        "curl: (7)",
+        "curl: (28)",
+    )
+    return any(k in text for k in keys)
+
 
 @dataclass
 class LoadResult:
@@ -46,25 +79,68 @@ def _cache_path(settings: Settings, ticker: str) -> Path:
     return settings.raw_dir / f"{safe}.parquet"
 
 
+def last_expected_bar(now: pd.Timestamp | None = None) -> pd.Timestamp:
+    """En son TAMAMLANMIS islem gununu dondurur (hafta sonu atlanir).
+
+    Gunluk mum 18:00 kapanisindan once tamamlanmis sayilmaz; bu yuzden
+    kapanistan once "beklenen son bar" bir onceki is gunudur. Resmi tatiller
+    bilinmez, `cache_stale_hours` siniri bu belirsizligi absorbe eder.
+    """
+    now = pd.Timestamp.now() if now is None else pd.Timestamp(now)
+    d = now.normalize()
+    if now.hour < 18:
+        d -= pd.Timedelta(days=1)
+    while d.weekday() >= 5:  # 5 = Cumartesi, 6 = Pazar
+        d -= pd.Timedelta(days=1)
+    return d
+
+
+def _cache_is_current(
+    path: Path, df: pd.DataFrame, ttl_hours: int, stale_hours: int
+) -> bool:
+    """Onbellek taze mi? TTL dolsa bile veri son islem gunune kadarsa tazedir.
+
+    Amac: hafta sonu/tatilde veya ayni gun icinde tekrar tekrar aga cikmamak.
+    """
+    age_hours = (time.time() - path.stat().st_mtime) / 3600.0
+    if age_hours <= ttl_hours:
+        return True
+    if age_hours > stale_hours:
+        return False
+    if df is None or df.empty:
+        return False
+    return df.index.max().normalize() >= last_expected_bar()
+
+
 def _read_cache(
-    path: Path, ttl_hours: int, start: str | None = None, end: str | None = None
+    path: Path,
+    ttl_hours: int,
+    start: str | None = None,
+    end: str | None = None,
+    stale_hours: int | None = None,
 ) -> pd.DataFrame | None:
     """Onbellek gecerliyse okur; istenen tarih araligini KAPAMIYORSA reddeder.
 
     Sorun: ayni ticker icin farkli tarih araliklarinda yapilan cagirilar ayni
     parquet uzerine yazilir. Kapsam kontrolu olmazsa eski aralik doner ve hisse/
     endeks hizalama bosalir ("Hizalanmis veri bos" hatasi).
+
+    `stale_hours` verilirse: TTL dolmus olsa da onbellek son islem gunune kadar
+    guncelse kabul edilir — ayni veriyi tekrar tekrar indirmeyi onler.
     """
     if not path.exists():
         return None
     age_hours = (time.time() - path.stat().st_mtime) / 3600.0
     if age_hours > ttl_hours:
-        return None
+        if stale_hours is None or age_hours > stale_hours:
+            return None
     try:
         df = pd.read_parquet(path)
     except Exception:  # noqa: BLE001
         return None
     if df is None or df.empty:
+        return None
+    if age_hours > ttl_hours and not _cache_is_current(path, df, ttl_hours, stale_hours or 0):
         return None
     if start is not None:
         cs = df.index.min()
@@ -132,9 +208,20 @@ def load_ohlcv(
             existing = None
 
     if not force_refresh:
-        cached = _read_cache(cache, settings.cache_ttl_hours, start, end)
+        cached = _read_cache(
+            cache,
+            settings.cache_ttl_hours,
+            start,
+            end,
+            stale_hours=settings.cache_stale_hours,
+        )
         if cached is not None and not cached.empty:
             return LoadResult(frame=cached, source="cache", ticker=ticker)
+
+    # Ag devre kesici: bir istek ag/DNS hatasiyla dusse ayni turda 52 hisse icin
+    # tekrar tekrar denenmesin (sunum/offline senaryosunda dakikalarca bekleme).
+    if allow_network and time.time() < _network_offline_until():
+        allow_network = False
 
     if allow_network:
         try:
@@ -142,6 +229,8 @@ def load_ohlcv(
             _write_cache(cache, df, existing)
             return LoadResult(frame=df, source="network", ticker=ticker)
         except Exception as exc:  # noqa: BLE001
+            if _looks_like_network_error(exc):
+                _mark_network_offline(settings)
             # Ag hatasinda: kapsam disi bile olsa bayat onbellek son caredir.
             if existing is not None and not existing.empty:
                 return LoadResult(frame=existing, source="cache-stale", ticker=ticker)

@@ -6,6 +6,7 @@ __pycache__/
 build/
 dist/
 .venv/
+.venv
 venv/
 env/
 
@@ -15,6 +16,7 @@ env/
 htmlcov/
 
 # Veri (buyuk arsivler commit edilmez; data/sample haric)
+data/cache/
 data/raw/
 data/processed/
 *.parquet
