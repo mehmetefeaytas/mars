@@ -132,7 +132,7 @@ class Settings:
 
     # --- Duygu / LLM ---
     sentiment_backend: str = "auto"  # auto | bert | lexicon
-    sentiment_model: str = "savasy/bert-base-turkish-sentiment-cased"
+    sentiment_model: str = "ff112/FinTurkBERT"  # finans alanina ozel, 3 sinif
     llm_enabled: bool = False
     llm_provider: str = "ollama"     # ollama | evren | openai | custom
     llm_base_url: str = "http://localhost:11434/v1"
