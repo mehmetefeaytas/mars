@@ -43,8 +43,11 @@ Haber sinyali iki eksende modellenir:
 1. **Güvenilirlik (0–1):** [VeriShield](https://github.com/mehmetefeaytas/verishield-core)
    motoru (6 kanal: metin, görsel, mekân-zaman, çapraz doğrulama, koordinasyon,
    resmi kaynak) **gömülü kütüphane** olarak kullanılır (git submodule, AGPL-3.0).
-2. **Polarite & şiddet:** Türkçe **BERT** duygu modeli (birincil) → **lexicon**
-   fallback → opsiyonel **LLM** fallback.
+2. **Polarite & şiddet:** **hibrit** — finans alanına özel **FinTurkBERT**
+   (3 sınıf: olumsuz/nötr/olumlu) + Türkçe finans **sözlüğü (lexicon)**, kurallarla
+   birleştirilir: ikisi aynı yöndeyse o yön; çelişki, düşük güven veya soru/bilgi
+   başlığı ("Dolar ne kadar oldu?") → nötr. `transformers`/`torch` kurulu değilse
+   yalnız sözlük çalışır. Ayrıntı ve model seçimi gerekçesi: `academic.md` §4.
 3. **RSS akışları:** BloombergHT ve CNN Türk Ekonomi canlı çekilir; haberler
    BIST şirket adlarıyla otomatik eşleştirilir (52 hisse eşlemesi).
 4. **Borsa dışı filtre:** magazin, spor, sağlık ve genel siyaset haberleri
@@ -268,7 +271,7 @@ src/mars/
   signals.py       normalize [0,1] sinyal montajı (+ sig_ml)
   anomaly/         robust_stats (MCD), iforest, evt, changepoint, tahta
   models/          market_model (event study / CAR)
-  news/            sentiment (BERT+lexicon), llm (çok sağlayıcılı), rss, tickers, filters
+  news/            sentiment (FinTurkBERT+lexicon hibrit), llm (çok sağlayıcılı), rss, tickers, filters
   fusion/          weighted (kısıtlı, gün-bazlı normalize), evidence (D-S), calibration
   ml.py            denetimli sınıflandırıcı (eğit/yükle/tahmin)
   explain.py       katkı şelalesi + sade gerekçeler + doğal dil özeti

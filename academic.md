@@ -180,8 +180,26 @@ guvenilirlikli soylentide notr kalir, celisen guvenilir haberde supheyi artirir.
 | Veri kaynagi | yfinance (.IS) + yerel ornek arsiv | Hizli MVP, lisans riskini arsiv fallback ile yonetme |
 | VeriShield | Gomulu kutuphane (AGPL), adaptor + fallback | Ayni yazar; jerarside kopukluga karsi degisken adaptor |
 | Matematik | Katmanli: cekirdek zorunlu + ileri opsiyonel | 10 haftalik takvim kistinda risk yonetimi |
-| Duygu modeli | Hibrit BERT + LLM fallback | Cevrimdisi determinizm + zor orneklerde esneklik |
+| Duygu modeli | Hibrit: FinTurkBERT + finans sozlugu (kural tabanli birlestirme) | Alan uyumu + aciklanabilirlik; model yoksa sozlukle calismaya devam |
 | Dil | TR dokuman, EN kod | Ekip icin okunabilirlik + uluslararasi kod standarti |
+
+### Duygu modeli secimi (2026-12-14)
+
+Ilk tasarimda genel amacli Turkce BERT (`savasy/bert-base-turkish-sentiment-cased`;
+film/urun yorumu + tweet, 2 sinif) birincil model olarak planlanmisti. Canli
+BloombergHT/CNN Turk basliklarinda (20 baslik, elle etiketlenmemis goz kontrolu)
+bu model finans dilinde bariz hatalar yapti ("Sirket rekor kar acikladi" ->
+olumsuz) ve notr sinifi olmadigi icin rutin duyurulari da olumlu/olumsuz
+siniflandirdi. Bu nedenle finans metniyle ek egitilmis, 3 sinifli
+`ff112/FinTurkBERT` (Turkce Financial PhraseBank) secildi.
+
+Karar kurallari (`src/mars/news/sentiment.py`, `hybrid_sentiment`):
+soru/bilgi basligi -> notr; model "notr" -> notr (sozluk >= 2 kelime bulduysa
+sozluk yonu, dusuk guvenle); sozluk yon bulamadi -> model cok eminse (>= 0.90)
+model, degilse notr; model kararsiz (< 0.60) -> sozluk; ayni yon -> o yon, yuksek
+guven; ters yon -> sozluk >= 2 kelime ise sozluk, degilse notr. Esikler kucuk
+bir ornekle secildi; elle etiketli bir test kumesiyle kalibre edilmesi acik is
+olarak kalmaktadir.
 
 ## 5. Deneysel Bulgular
 

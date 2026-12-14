@@ -693,7 +693,7 @@ def _tab_news(params: dict, settings: Settings):
             unsafe_allow_html=True,
         )
     st.markdown("</div>", unsafe_allow_html=True)
-    st.caption("Polarite: lexicon/BERT hibrit · Güvenilirlik: VeriShield 6-kanal motoru.")
+    st.caption("Polarite: FinTurkBERT + sözlük hibrit · Güvenilirlik: VeriShield 6-kanal motoru.")
 
 
 # --------------------------------------------------------------------------

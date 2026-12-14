@@ -32,8 +32,9 @@ export default function NewsPage(): JSX.Element {
         <p className="hint">
           Yalnızca <b>borsa/ekonomi ile ilgili</b> haberler listelenir; magazin, spor
           ve genel siyaset haberleri elenir. Haberler BloombergHT ve CNN Türk ekonomi
-          akışlarından alınır. “Duygu” haberin olumlu/olumsuz tonunu, “güvenilirlik”
-          ise kaynağın ne kadar sağlam olduğunu gösterir.
+          akışlarından alınır. “Duygu” haberin piyasa açısından olumlu, olumsuz ya da
+          nötr olduğunu gösterir (finans alanına özel FinTurkBERT modeli + sözlük
+          kontrolü). “Güvenilirlik” ise kaynağın ne kadar sağlam olduğunu gösterir.
         </p>
         {Object.keys(matched).length ? (
           <div className="status-line">
