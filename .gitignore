@@ -50,4 +50,7 @@ docs/video/demo/beat_*.m4a
 # BERT kurulum / kalibrasyon ciktilari (yerel)
 bert_kurulum_log.txt
 bert_kalibrasyon.csv
+finturk_kalibrasyon.csv
+finturk_log.txt
+finturk_dene.bat
 _yedek_hibrit_oncesi/

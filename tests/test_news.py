@@ -97,12 +97,20 @@ def test_hybrid_agree_raises_confidence():
     assert r.confidence >= lex.confidence
 
 
-def test_hybrid_conflict_strong_bert_overrides():
-    # lexicon sadece "kâr" gorur (olumlu); baglam olumsuz.
+def test_hybrid_conflict_strong_bert_does_not_override():
+    # lexicon sadece "kâr" gorur (olumlu); BERT ters ve emin -> yine de notr.
     lex, hits = _lex("Kâr beklentisi düşürüldü.")
-    assert lex.label == "pozitif"
-    r = hybrid_sentiment(lex, hits, _bert(-1, 0.93))
-    assert r.label == "negatif" and r.backend == "hybrid:bert-override"
+    assert lex.label == "pozitif" and hits == 1
+    r = hybrid_sentiment(lex, hits, _bert(-1, 0.97))
+    assert r.label == "notr" and r.backend == "hybrid:conflict"
+
+
+def test_hybrid_conflict_strong_lexicon_wins():
+    # Gercek kalibrasyonda BERT bu tip basliklari olumsuz buldu.
+    lex, hits = _lex("Şirket güçlü kâr açıkladı")
+    assert hits >= 2
+    r = hybrid_sentiment(lex, hits, _bert(-1, 0.97))
+    assert r.label == "pozitif" and r.backend == "hybrid:lexicon-strong"
 
 
 def test_hybrid_conflict_weak_bert_is_neutral():
@@ -113,7 +121,7 @@ def test_hybrid_conflict_weak_bert_is_neutral():
 
 def test_hybrid_unsure_bert_defers_to_lexicon():
     lex, hits = _lex("Şirket hakkında soruşturma açıldı.")
-    r = hybrid_sentiment(lex, hits, _bert(+1, 0.60))
+    r = hybrid_sentiment(lex, hits, _bert(+1, 0.50))
     assert r.label == "negatif" and r.backend == "hybrid:lexicon"
     assert r.confidence < lex.confidence
 
@@ -131,3 +139,33 @@ def test_analyze_sentiment_without_bert_is_unchanged(monkeypatch):
     text = "Şirket rekor kâr açıkladı."
     assert sent_mod.analyze_sentiment(text) == sent_mod.lexicon_sentiment(text)
     assert sent_mod.analyze_sentiment(text, backend="hybrid").backend == "lexicon(bert-unavailable)"
+
+
+def test_question_headline_is_neutral():
+    # Gercek RSS ornekleri: BERT bunlara 0.93-0.99 guvenle yon verdi.
+    for t in ("Dolar ne kadar oldu? 14 Aralık 2026, Dolar kurunda son durum ne?",
+              "AKARYAKIT FİYATLARI 13 ARALIK 2026: Benzin ve Motorine Zam veya İndirim Var Mı?"):
+        r = sent_mod.hybrid_for_text(t, _bert(+1, 0.99))
+        assert r.label == "notr" and r.backend == "hybrid:question"
+    # Soru olmayan baslik etkilenmez
+    r = sent_mod.hybrid_for_text("Altın yeni haftaya düşüşle girdi", _bert(-1, 0.98))
+    assert r.label == "negatif"
+
+
+def test_bert_label_mapping_binary_and_three_class():
+    class C2: num_labels = 2
+    class C3: num_labels = 3
+    d = sent_mod._bert_label_direction
+    assert d("positive") == 1 and d("negative") == -1 and d("neutral") == 0
+    assert d("olumsuz") == -1 and d("olumlu") == 1
+    assert d("LABEL_1", C2) == 1 and d("LABEL_0", C2) == -1
+    assert d("LABEL_1", C3) == 0 and d("LABEL_2", C3) == 1 and d("LABEL_0", C3) == -1
+
+
+def test_hybrid_bert_neutral():
+    neutral = SentimentResult(polarity=0.0, label="notr", confidence=0.9, backend="bert")
+    lex, hits = _lex("Citi'den Türkiye için cari denge analizi")
+    assert hybrid_sentiment(lex, hits, neutral).backend == "hybrid:bert-neutral"
+    lex, hits = _lex("Şirket güçlü kâr açıkladı")
+    weak_neutral = SentimentResult(polarity=0.0, label="notr", confidence=0.6, backend="bert")
+    assert hybrid_sentiment(lex, hits, weak_neutral).label == "pozitif"

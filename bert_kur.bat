@@ -13,6 +13,10 @@ echo [2/4] transformers kuruluyor...
 echo ===== [2/4] transformers ===== >> %LOG%
 .venv\Scripts\python -m pip install transformers >> %LOG% 2>&1
 
+echo [2b] regex paketi daha eski (yaygin) bir surume sabitleniyor...
+echo ===== [2b] regex ===== >> %LOG%
+.venv\Scripts\python -m pip install "regex<2026.12" >> %LOG% 2>&1
+
 echo [3/4] testler calisiyor...
 echo ===== [3/4] pytest ===== >> %LOG%
 .venv\Scripts\python -m pytest -q >> %LOG% 2>&1

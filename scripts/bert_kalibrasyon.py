@@ -32,16 +32,37 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20, help="kac baslik (varsayilan 20)")
     ap.add_argument("--out", default=str(ROOT / "bert_kalibrasyon.csv"))
+    ap.add_argument("--model", default=None, help="farkli bir HF modeli denemek icin")
     args = ap.parse_args()
 
     settings = load_settings()
-    model = settings.sentiment_model
+    model = args.model or settings.sentiment_model
+
+    # 0) Paketler yuklenebiliyor mu? (Windows Uygulama Denetimi bazi DLL'leri engelleyebilir)
+    import importlib
+    bad = []
+    for mod in ("regex", "safetensors", "tokenizers", "torch", "transformers"):
+        try:
+            m = importlib.import_module(mod)
+            print(f"  {mod:13s} OK  {getattr(m, '__version__', '')}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  {mod:13s} HATA: {type(e).__name__}: {e}")
+            bad.append(mod)
+    if bad:
+        print("Yuklenemeyen paketler:", ", ".join(bad))
+        return 1
 
     # 1) Kurulum ve etiket eslemesi kontrolu
     t0 = time.perf_counter()
     pipe = S._try_load_bert(model)
     if pipe is None:
-        print("BERT yuklenemedi. Kontrol edin: pip install transformers torch")
+        print("BERT yuklenemedi. Asil hata:")
+        import traceback
+        try:
+            from transformers import pipeline
+            pipeline("sentiment-analysis", model=model)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc(file=sys.stdout)
         return 1
     print(f"Model yuklendi: {model} ({time.perf_counter() - t0:.1f} sn)")
     print("Etiketler:", getattr(pipe.model.config, "id2label", "?"))
@@ -64,7 +85,7 @@ def main() -> int:
     for it in items:
         lex, hits = S._lexicon_core(it.text)
         bert = S._bert_sentiment(it.text, model)
-        hyb = S.hybrid_sentiment(lex, hits, bert)
+        hyb = S.hybrid_for_text(it.text, bert)
         rows.append({
             "kaynak": it.source,
             "baslik": it.headline,

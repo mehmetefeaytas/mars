@@ -3,8 +3,12 @@
 
 Hibrit tasarim:
   1. BERT: BERTurk tabanli duygu modeli (varsa `transformers`+`torch`).
-     Varsayilan: savasy/bert-base-turkish-sentiment-cased. Ikili (olumlu/olumsuz)
-     siniflandirir; NOTR SINIFI YOKTUR ve film/urun yorumu + tweet ile egitilmistir.
+     Varsayilan: ff112/FinTurkBERT (Turkce finans metniyle ek egitim + Turkce
+     Financial PhraseBank; 3 sinif: olumsuz/notr/olumlu).
+     Onceki varsayilan savasy/bert-base-turkish-sentiment-cased ikiliydi (notr yok)
+     ve film/urun yorumu + tweet ile egitilmisti; finans basliklarinda belirgin
+     hatalar yaptigi icin 2026-12-14'te degistirildi. Geri donmek icin
+     MARS_SENTIMENT_MODEL ayari yeterli.
   2. Lexicon: Turkce finansal sozluk + olumsuzlama/bogus kurallari.
   3. Hibrit karar (BERT kuruluysa varsayilan): BERT ve lexicon birlikte calisir,
      kurallarla birlestirilir (bkz. `hybrid_sentiment`). Amac: BERT'in "her seyi
@@ -90,16 +94,42 @@ def _bert_sentiment(text: str, model_name: str) -> SentimentResult | None:
         out = pipe(text[:512], truncation=True)[0]
     except Exception:  # noqa: BLE001
         return None
-    label = str(out.get("label", "")).upper()
+    direction = _bert_label_direction(
+        str(out.get("label", "")), getattr(getattr(pipe, "model", None), "config", None)
+    )
     score = float(out.get("score", 0.5))
-    positive = ("POS" in label) or ("LABEL_1" in label) or ("OLUM" in label)
-    polarity = score if positive else -score
     return SentimentResult(
-        polarity=round(polarity, 4),
-        label="pozitif" if positive else "negatif",
+        polarity=round(direction * score, 4),
+        label={1: "pozitif", -1: "negatif", 0: "notr"}[direction],
         confidence=round(abs(score), 4),
         backend="bert",
     )
+
+
+def _bert_label_direction(label: str, config=None) -> int:
+    """Model etiketini yone cevirir: +1 olumlu, -1 olumsuz, 0 notr.
+
+    Hem ikili (savasy: negative/positive) hem 3 sinifli modelleri
+    (or. FinTurkBERT: negative/neutral/positive) destekler. Etiket adi yoksa
+    (LABEL_n), sinif sayisina gore: 2 sinif -> 0 neg, 1 poz; 3 sinif -> 0 neg, 1 notr, 2 poz.
+    """
+    lab = label.strip().upper()
+    if lab.startswith("LABEL_"):
+        try:
+            idx = int(lab.split("_", 1)[1])
+        except ValueError:
+            idx = -1
+        n = int(getattr(config, "num_labels", 2) or 2)
+        if n == 3:
+            return {0: -1, 1: 0, 2: 1}.get(idx, 0)
+        return 1 if idx == 1 else -1
+    if "NEU" in lab or "NOTR" in lab or "NÖTR" in lab:
+        return 0
+    if "NEG" in lab or "OLUMSUZ" in lab:
+        return -1
+    if "POS" in lab or "OLUMLU" in lab:
+        return 1
+    return 0
 
 
 def lexicon_sentiment(text: str) -> SentimentResult:
@@ -170,8 +200,11 @@ def _lexicon_core(text: str) -> tuple[SentimentResult, int]:
 # --------------------------------------------------------------------------- #
 # Esikler baslangic tahminidir; RSS basliklariyla kalibre edilmelidir
 # (bkz. scripts/bert_kalibrasyon.py).
-BERT_MIN_CONF = 0.75     # bunun altinda BERT "yazi-tura atiyor" sayilir
-BERT_STRONG_CONF = 0.90  # bunun ustunde BERT lexicon'u ezebilir
+# 0.75 ikili model (savasy, sans seviyesi 0.50) icin secilmisti. FinTurkBERT 3 sinifli
+# (sans seviyesi 0.33); 2026-12-14 RSS denemesinde 0.74 guvenli dogru bir olumsuz karar
+# ("kârlılık uyarısı") esigin altinda kalip lexicon'un yanlis olumlu kararina dustu.
+BERT_MIN_CONF = 0.60     # bunun altinda BERT "yazi-tura atiyor" sayilir
+BERT_STRONG_CONF = 0.90  # lexicon yon bulamadiginda BERT'e tek basina guvenme esigi
 
 
 def _sign(x: float, eps: float = 0.05) -> int:
@@ -180,6 +213,28 @@ def _sign(x: float, eps: float = 0.05) -> int:
 
 def _label(polarity: float) -> str:
     return "pozitif" if polarity > 0.05 else "negatif" if polarity < -0.05 else "notr"
+
+
+_QUESTION_RE = re.compile(r"\b(ne kadar|kaç tl|kac tl|son durum|ne zaman)\b")
+
+
+def _is_question_headline(text: str) -> bool:
+    """Baslik soru/bilgi kalibinda mi? ("Dolar ne kadar oldu?", "... zam var mi?")
+
+    Bu tip basliklar fiyat/bilgi duyurusudur, yon tasimaz. Sadece basliga
+    (ilk cumle) bakilir; NewsItem.text = "baslik. govde" seklindedir.
+    """
+    head = text.split(". ", 1)[0]
+    return "?" in head or bool(_QUESTION_RE.search(_normalize(head)))
+
+
+def hybrid_for_text(text: str, bert: SentimentResult) -> SentimentResult:
+    """Metin uzerinden hibrit karar: once soru-basligi kurali, sonra kurallar."""
+    if _is_question_headline(text):
+        return SentimentResult(polarity=0.0, label="notr", confidence=0.5,
+                               backend="hybrid:question")
+    lex, hits = _lexicon_core(text)
+    return hybrid_sentiment(lex, hits, bert)
 
 
 def hybrid_sentiment(
@@ -196,17 +251,34 @@ def hybrid_sentiment(
     s = (guven - 0.5) / 0.5 kullanilir; boylece kararsiz BERT ~0 polarite verir.
 
     Kurallar (sirayla, ilk uyan kazanir; backend alaninda hangisi oldugu yazar):
+      0. (hybrid_for_text) Soru/bilgi basligi -> notr (hybrid:question)
+      0b. BERT "notr" dedi (3 sinifli model): lexicon >= 2 kelime -> lexicon,
+          degilse notr                       (hybrid:bert-neutral)
       1. Lexicon yon bulamadi (kelime yok / dengeli):
            BERT >= strong -> BERT yonu        (hybrid:bert-only)
            degilse        -> notr             (hybrid:no-signal)
       2. BERT < min      -> lexicon yonu, dusuk guven (hybrid:lexicon)
       3. Ayni yon        -> o yon, yuksek guven       (hybrid:agree)
       4. Ters yon:
-           BERT >= strong -> BERT yonu        (hybrid:bert-override)
-           degilse        -> notr             (hybrid:conflict)
+           lexicon >= 2 kelime -> lexicon yonu, dusuk guven (hybrid:lexicon-strong)
+           degilse             -> notr                      (hybrid:conflict)
+
+    Not (2026-12-14 kalibrasyonu): BERT'in lexicon'a ters dustugu durumda onu
+    kazandirmak ("bert-override") kaldirildi. Model film/urun yorumlariyla
+    egitildigi icin finans basliklarinda yuksek guvenle yanilabiliyor
+    ("Sirket guclu kar acikladi" ve "rekor kar" basliklarini olumsuz buldu).
     """
     b_conf = float(bert.confidence)
     b_dir = _sign(bert.polarity)
+    if bert.label == "notr":
+        # 3 sinifli modeller (or. FinTurkBERT) notr diyebilir.
+        if lex_hits >= 2 and b_conf < strong_conf:
+            return SentimentResult(
+                polarity=lex.polarity, label=lex.label,
+                confidence=round(lex.confidence * 0.6, 4), backend="hybrid:lexicon-strong",
+            )
+        return SentimentResult(polarity=0.0, label="notr",
+                               confidence=round(b_conf, 4), backend="hybrid:bert-neutral")
     b_strength = max(0.0, min(1.0, (b_conf - 0.5) / 0.5))
     l_dir = _sign(lex.polarity) if lex_hits > 0 else 0
 
@@ -229,8 +301,8 @@ def hybrid_sentiment(
         pol = l_dir * (b_strength + abs(lex.polarity)) / 2
         conf = (b_conf + lex.confidence) / 2 + 0.1
         return out(pol, conf, "agree")
-    if b_conf >= strong_conf:
-        return out(b_dir * b_strength, b_conf * 0.7, "bert-override")
+    if lex_hits >= 2:
+        return out(lex.polarity, lex.confidence * 0.6, "lexicon-strong")
     return out(0.0, 0.3, "conflict")
 
 
@@ -238,7 +310,7 @@ def analyze_sentiment(
     text: str,
     *,
     backend: str = "auto",
-    model_name: str = "savasy/bert-base-turkish-sentiment-cased",
+    model_name: str = "ff112/FinTurkBERT",
 ) -> SentimentResult:
     """Duygu analizi. backend: auto | hybrid | bert | lexicon (bkz. modul notu)."""
     if backend in {"auto", "hybrid", "bert"}:
@@ -246,8 +318,7 @@ def analyze_sentiment(
         if bert is not None:
             if backend == "bert":
                 return bert
-            lex, hits = _lexicon_core(text)
-            return hybrid_sentiment(lex, hits, bert)
+            return hybrid_for_text(text, bert)
         if backend in {"hybrid", "bert"}:
             # BERT istendi ama yuklenemedi -> lexicon'a dus (uyari niteliginde backend)
             fallback = lexicon_sentiment(text)
