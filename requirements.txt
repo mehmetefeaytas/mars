@@ -11,7 +11,11 @@ requests>=2.31
 streamlit>=1.30
 plotly>=5.18
 
-# NLP - Turkce BERT duygu modeli (opsiyonel, agir)
+# NLP - Turkce BERT duygu modeli (opsiyonel, agir). Kurulursa duygu analizi
+# otomatik olarak hibrit (BERT + lexicon) moda gecer; kurulmazsa sadece lexicon.
+# Kurulum (CPU, Windows): pip install torch --index-url https://download.pytorch.org/whl/cpu
+#                         pip install transformers   (ya da: bert_kur.bat)
+# Kontrol: scripts/bert_kalibrasyon.py
 # transformers>=4.40
 # torch>=2.2
 

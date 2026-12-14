@@ -46,3 +46,8 @@ data/settings.local.json
 docs/video/demo/beat_*.wav
 docs/video/demo/beat_*.mp3
 docs/video/demo/beat_*.m4a
+
+# BERT kurulum / kalibrasyon ciktilari (yerel)
+bert_kurulum_log.txt
+bert_kalibrasyon.csv
+_yedek_hibrit_oncesi/
