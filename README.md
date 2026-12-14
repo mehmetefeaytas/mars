@@ -43,8 +43,12 @@ Haber sinyali iki eksende modellenir:
 1. **Güvenilirlik (0–1):** [VeriShield](https://github.com/mehmetefeaytas/verishield-core)
    motoru (6 kanal: metin, görsel, mekân-zaman, çapraz doğrulama, koordinasyon,
    resmi kaynak) **gömülü kütüphane** olarak kullanılır (git submodule, AGPL-3.0).
-2. **Polarite & şiddet:** Türkçe **BERT** duygu modeli (birincil) → **lexicon**
-   fallback → opsiyonel **LLM** fallback.
+2. **Polarite & şiddet:** Türkçe **BERT** duygu modeli (*FinTurkBERT*, finans
+   metniyle eğitilmiş, 3 sınıf) + **lexicon** hibrit kararı → BERT yoksa yalnızca
+   lexicon (sistem bozulmaz) → opsiyonel **LLM** fallback. Hibrit kural seti
+   ("ikisi aynı yönde", "BERT nötr", "çelişki → nötr") polaritedeki aşırı
+   uçları törpüler: `rekor kâr` gibi başlıklar artık yanlışlıkla olumsuz
+   sayılmıyor. Kurulum: `./bert_kur.sh` (macOS/Linux) · `bert_kur.bat` (Windows).
 3. **RSS akışları:** BloombergHT ve CNN Türk Ekonomi canlı çekilir; haberler
    BIST şirket adlarıyla otomatik eşleştirilir (52 hisse eşlemesi).
 4. **Borsa dışı filtre:** magazin, spor, sağlık ve genel siyaset haberleri
@@ -252,6 +256,18 @@ VeriShield gömülü modu için submodule'ü çekin:
 ```bash
 git submodule update --init --depth 1
 ```
+
+BERT duygu modelini (FinTurkBERT, ~190 MB) kurmak **opsiyoneldir** — kurulmazsa
+sistem lexicon ile çalışır:
+
+```bash
+./bert_kur.sh          # macOS/Linux: torch + transformers + modeli indirir, doğrular
+./bert_kur.sh --test   # yalnızca mevcut kurulumu sınar
+bert_kur.bat           # Windows
+```
+
+Kurulumdan sonra `.env` içinde `MARS_SENTIMENT_BACKEND=hybrid` (veya `auto`) olmalı.
+`lexicon` zorlanırsa BERT kurulu olsa bile kullanılmaz.
 
 ## Kullanım
 
